@@ -9211,20 +9211,6 @@ export default function QuanLyPage() {
                   ))}
                 </div>
               </div>
-              {/* Search tên */}
-              <div className="relative z-[200] flex-1 min-w-0">
-                <div className="flex items-center gap-1 px-2 py-1" style={{ backgroundColor: '#FFFFFF', border: '1px solid #065F46' }}>
-                  <Search className="w-3 h-3 text-emerald-700 flex-shrink-0" />
-                  <input
-                    type="text"
-                    placeholder="Tìm tên TVV..."
-                    value={nameFilter}
-                    onChange={e => setNameFilter(e.target.value)}
-                    className="text-[10px] bg-transparent outline-none flex-1 min-w-0 text-gray-800 placeholder:text-gray-500"
-                  />
-                  {nameFilter && <button onClick={() => setNameFilter('')} className="text-gray-500 hover:text-red-600 flex-shrink-0"><X className="w-3 h-3" /></button>}
-                </div>
-              </div>
             </div>
           )}
 
@@ -9378,7 +9364,7 @@ export default function QuanLyPage() {
                   </>
                 )}
               </div>
-              {/* TVV policies: bộ lọc nhóm + tìm tên */}
+              {/* Bộ lọc tháng + nhóm dùng chung cho các chính sách */}
               {true && (
                 <div className="flex items-center gap-1 -mt-2 relative z-[950] sticky top-0">
                   <div className="relative flex-1 min-h-0 z-[200] flex items-center gap-1">
@@ -9400,17 +9386,6 @@ export default function QuanLyPage() {
                         <button key={n} aria-pressed={nhomFilter.includes(n)} onClick={(e) => { setNhomFilter(prev => prev.includes(n) ? prev.filter(value => value !== n) : [...prev, n]); }} className={`w-full flex items-center justify-between gap-2 text-left px-2 py-0.5 text-[9px] hover:bg-emerald-500/20 ${nhomFilter.includes(n) ? 'text-emerald-300 font-bold' : 'text-emerald-200/70'}`}><span className="flex-1 truncate">{n}</span>{nhomFilter.includes(n) && <span aria-hidden="true" className="ml-2 flex-shrink-0 text-[11px] font-black leading-none">✓</span>}</button>
                       ))}
                     </div>
-                  </div>
-                  <div className="flex items-center gap-1 px-1.5 py-1 flex-1 min-h-0" style={{ backgroundColor: '#F9FAFB', border: '1px solid #6B7280', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }}>
-                    <Search className="w-2.5 h-2.5 text-gray-600 flex-shrink-0" />
-                    <input
-                      type="text"
-                      placeholder="Tìm tên TVV..."
-                      value={nameFilter}
-                      onChange={e => setNameFilter(e.target.value)}
-                      className="text-[9px] bg-transparent outline-none flex-1 min-w-0 text-gray-800 placeholder:text-gray-500"
-                    />
-                    {nameFilter && <button onClick={() => setNameFilter('')} className="text-gray-500 hover:text-red-600 flex-shrink-0"><X className="w-2.5 h-2.5" /></button>}
                   </div>
                 </div>
               )}
