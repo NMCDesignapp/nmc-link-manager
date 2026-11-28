@@ -6872,7 +6872,7 @@ export default function QuanLyPage() {
         </div>
 
         {/* Filters — top right of table */}
-        <div className="hidden flex items-center justify-end gap-2 flex-wrap">
+        <div className="hidden flex items-center justify-end gap-2 flex-wrap" style={{ display: 'none' }}>
           <div className="flex items-center gap-1.5 bg-white border shadow-sm px-2 py-1" style={{ borderColor: '#A7F3D0', borderRadius: 0 }}>
             <Search className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
             <input
@@ -7116,7 +7116,7 @@ export default function QuanLyPage() {
         </div>
 
         {/* Filters — top right of table */}
-        <div className="hidden flex items-center justify-end gap-2 flex-wrap">
+        <div className="hidden flex items-center justify-end gap-2 flex-wrap" style={{ display: 'none' }}>
           <div className="flex items-center gap-1.5 bg-white border shadow-sm px-2 py-1" style={{ borderColor: '#A7F3D0', borderRadius: 0 }}>
             <Search className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
             <input
@@ -7393,7 +7393,7 @@ export default function QuanLyPage() {
         </div>
 
         {/* Filters — top right of table */}
-        <div className="hidden flex items-center justify-end gap-2 flex-wrap">
+        <div className="hidden flex items-center justify-end gap-2 flex-wrap" style={{ display: 'none' }}>
           <div className="flex items-center gap-1.5 bg-white border shadow-sm px-2 py-1" style={{ borderColor: '#A7F3D0', borderRadius: 0 }}>
             <Search className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
             <input
@@ -7710,7 +7710,7 @@ export default function QuanLyPage() {
         </div>
 
         {/* Filters */}
-        <div className="hidden flex items-center justify-end gap-2 flex-wrap">
+        <div className="hidden flex items-center justify-end gap-2 flex-wrap" style={{ display: 'none' }}>
           <div className="flex items-center gap-1.5 bg-white border shadow-sm px-2 py-1" style={{ borderColor: '#A7F3D0', borderRadius: 0 }}>
             <Search className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
             <input type="text" placeholder="Tìm tên / mã TB/TN..." value={tuyenLuyenNameFilter} onChange={e => setTuyenLuyenNameFilter(e.target.value)} className="text-[11px] bg-transparent outline-none w-[130px] text-gray-700 placeholder:text-gray-400" />
@@ -7992,7 +7992,7 @@ export default function QuanLyPage() {
           Đồng Hành: ≥3 TVVm HĐC = 200% thưởng TVVm • 2 TVVm = 100% • Vượt Trội: FYP ≥ 45tr → 5tr/3tr • FYP ≥ 35tr → 3tr
         </div>
 
-        <div className="hidden flex items-center justify-end gap-2 flex-wrap">
+        <div className="hidden flex items-center justify-end gap-2 flex-wrap" style={{ display: 'none' }}>
           <div className="flex items-center gap-1.5 bg-white border shadow-sm px-2 py-1" style={{ borderColor: '#A7F3D0', borderRadius: 0 }}>
             <Search className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
             <input type="text" placeholder="Tìm tên / mã TTN..." value={dongHanhNameFilter} onChange={e => setDongHanhNameFilter(e.target.value)} className="text-[11px] bg-transparent outline-none w-[130px] text-gray-700 placeholder:text-gray-400" />
@@ -8238,7 +8238,7 @@ export default function QuanLyPage() {
           </div>
         </div>
 
-        <div className="hidden flex items-center justify-end gap-2 flex-wrap">
+        <div className="hidden flex items-center justify-end gap-2 flex-wrap" style={{ display: 'none' }}>
           <div className="flex items-center gap-1.5 bg-white border shadow-sm px-2 py-1" style={{ borderColor: '#A7F3D0', borderRadius: 0 }}>
             <Search className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
             <input type="text" placeholder="Tìm tên / mã TN..." value={quyTnNameFilter} onChange={e => setQuyTnNameFilter(e.target.value)} className="text-[11px] bg-transparent outline-none w-[130px] text-gray-700 placeholder:text-gray-400" />
@@ -8509,7 +8509,7 @@ export default function QuanLyPage() {
         </div>
 
         {/* Filters */}
-        <div className="hidden flex items-center justify-end gap-2 flex-wrap">
+        <div className="hidden flex items-center justify-end gap-2 flex-wrap" style={{ display: 'none' }}>
           <div className="flex items-center gap-1.5 bg-white border shadow-sm px-2 py-1" style={{ borderColor: '#A7F3D0', borderRadius: 0 }}>
             <Search className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
             <input type="text" placeholder="Tìm tên / mã TN..." value={ptkdNameFilter} onChange={e => setPtkdNameFilter(e.target.value)} className="text-[11px] bg-transparent outline-none w-[130px] text-gray-700 placeholder:text-gray-400" />
