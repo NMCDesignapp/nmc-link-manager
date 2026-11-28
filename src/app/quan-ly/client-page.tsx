@@ -9179,7 +9179,7 @@ export default function QuanLyPage() {
 
           {/* Compact filter row — 2 cols, mỏng (chỉ TVV policy có filter) */}
           {true && (
-            <div className="flex flex-shrink-0 items-center gap-1 px-1 py-1 border-b -mt-3 relative z-[950] sticky top-0" style={{ backgroundColor: '#D1FAE5', borderColor: '#10B981' }}>
+            <div className="flex flex-shrink-0 items-center gap-1 px-1 py-1 border rounded-md -mt-7 mx-1 relative z-[950] sticky top-0 shadow-lg" style={{ backgroundColor: '#0B2538', borderColor: '#34D399' }}>
               {renderPolicyMonthPicker()}
               {/* Nhóm dropdown */}
               <div className="relative z-[200] flex-1 min-w-0">
@@ -9366,7 +9366,7 @@ export default function QuanLyPage() {
               </div>
               {/* Bộ lọc tháng + nhóm dùng chung cho các chính sách */}
               {true && (
-                <div className="flex items-center gap-1 -mt-2 relative z-[950] sticky top-0">
+                <div className="flex items-center gap-1 -mt-5 relative z-[950] sticky top-0 rounded-md border border-emerald-400/70 bg-slate-900/95 p-1 shadow-lg">
                   <div className="relative flex-1 min-h-0 z-[200] flex items-center gap-1">
                     {renderPolicyMonthPicker(true)}
                     <button
