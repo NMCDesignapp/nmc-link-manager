@@ -6872,7 +6872,7 @@ export default function QuanLyPage() {
         </div>
 
         {/* Filters — top right of table */}
-        {false && (<div className="hidden flex items-center justify-end gap-2 flex-wrap" style={{ display: 'none' }}>
+        <div className="hidden flex items-center justify-end gap-2 flex-wrap" style={{ display: 'none' }}>
           <div className="flex items-center gap-1.5 bg-white border shadow-sm px-2 py-1" style={{ borderColor: '#A7F3D0', borderRadius: 0 }}>
             <Search className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
             <input
@@ -6915,7 +6915,7 @@ export default function QuanLyPage() {
               </button>
             ))}
           </div>
-        </div>)}
+        </div>
 
         {/* Result Table — green dark header + green dark total (consistent with Quý TVV) */
         <div className="bg-white border shadow-xl h-full" style={{ borderColor: '#A7F3D0', borderRadius: 0 }}>
@@ -7116,7 +7116,7 @@ export default function QuanLyPage() {
         </div>
 
         {/* Filters — top right of table */}
-        {false && (<div className="hidden flex items-center justify-end gap-2 flex-wrap" style={{ display: 'none' }}>
+        <div className="hidden flex items-center justify-end gap-2 flex-wrap" style={{ display: 'none' }}>
           <div className="flex items-center gap-1.5 bg-white border shadow-sm px-2 py-1" style={{ borderColor: '#A7F3D0', borderRadius: 0 }}>
             <Search className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
             <input
@@ -7159,7 +7159,7 @@ export default function QuanLyPage() {
               </button>
             ))}
           </div>
-        </div>)}
+        </div>
 
         {/* Table */}
         <div className="bg-white border shadow-xl h-full" style={{ borderColor: '#A7F3D0', borderRadius: 0 }}>
@@ -7393,7 +7393,7 @@ export default function QuanLyPage() {
         </div>
 
         {/* Filters — top right of table */}
-        {false && (<div className="hidden flex items-center justify-end gap-2 flex-wrap" style={{ display: 'none' }}>
+        <div className="hidden flex items-center justify-end gap-2 flex-wrap" style={{ display: 'none' }}>
           <div className="flex items-center gap-1.5 bg-white border shadow-sm px-2 py-1" style={{ borderColor: '#A7F3D0', borderRadius: 0 }}>
             <Search className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
             <input
@@ -7436,7 +7436,7 @@ export default function QuanLyPage() {
               </button>
             ))}
           </div>
-        </div>)}
+        </div>
 
         {/* Result Table */}
         <div className="bg-white border shadow-xl h-full" style={{ borderColor: '#A7F3D0', borderRadius: 0 }}>
