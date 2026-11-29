@@ -1,6 +1,7 @@
 export type CombinedTopCondition =
   | 'per_contract_ip'
   | 'per_contract_afyp'
+  | 'contract_count'
   | 'total_ip'
   | 'total_afyp';
 
@@ -37,6 +38,7 @@ export function supportsCombinedTopRanking(conditionType: string): conditionType
 export function normalizeCombinedTopEligibilityType(value: unknown): CombinedTopEligibilityType {
   if (value === 'per_contract_ip'
     || value === 'per_contract_afyp'
+    || value === 'contract_count'
     || value === 'total_ip'
     || value === 'total_afyp') return value;
   return 'none';
@@ -70,9 +72,20 @@ export function passesCombinedTopEligibility(
   minimum: number,
   rows: CombinedTopContractMetric[],
   focusRow?: CombinedTopContractMetric,
+  contractIPMinimum = 0,
+  contractAFYPMinimum = 0,
 ): boolean {
   const normalizedMinimum = Math.max(0, Number(minimum) || 0);
   if (eligibilityType === 'none' || normalizedMinimum <= 0) return true;
+  if (eligibilityType === 'contract_count') {
+    const ipMinimum = Math.max(0, Number(contractIPMinimum) || 0);
+    const afypMinimum = Math.max(0, Number(contractAFYPMinimum) || 0);
+    const matchingContracts = rows.filter(row =>
+      Math.max(0, Number(row.pdt10DT) || 0) >= ipMinimum
+      && Math.max(0, Number(row.afyp) || 0) >= afypMinimum
+    );
+    return matchingContracts.length >= normalizedMinimum;
+  }
   return getCombinedTopEligibilityValue(eligibilityType, rows, focusRow) >= normalizedMinimum;
 }
 

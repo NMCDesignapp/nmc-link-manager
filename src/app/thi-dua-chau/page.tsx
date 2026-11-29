@@ -872,8 +872,10 @@ function ThiDuaPageInner() {
   // ${MARKER}: TOP bổ sung chạy song song với điều kiện chính; tiền TOP chỉ ghi ở Ghi chú.
   const [useTopRanking, setUseTopRanking] = useState(false);
   const [topRewardAmounts, setTopRewardAmounts] = useState<number[]>([1_000_000, 500_000, 300_000]);
-  const [topEligibilityType, setTopEligibilityType] = useState<'none' | 'per_contract_ip' | 'per_contract_afyp' | 'total_ip' | 'total_afyp'>('none');
+  const [topEligibilityType, setTopEligibilityType] = useState<'none' | 'per_contract_ip' | 'per_contract_afyp' | 'contract_count' | 'total_ip' | 'total_afyp'>('none');
   const [topEligibilityMin, setTopEligibilityMin] = useState(0);
+  const [topEligibilityContractIPMin, setTopEligibilityContractIPMin] = useState(0);
+  const [topEligibilityContractAFYPMin, setTopEligibilityContractAFYPMin] = useState(0);
   // Filter by effective date — khi true: chỉ tính TVV có ngày LV (DS TVV) bằng hoặc sau ngày hiệu lực chức vụ gần nhất của NTD recruiter
   const [filterByEffectiveDate, setFilterByEffectiveDate] = useState(false);
   // Với hình thức NTD: chọn rõ tổng/lượt lấy từ toàn bộ TVV hay chỉ TVVm do từng NTD tuyển.
@@ -2012,7 +2014,7 @@ function ThiDuaPageInner() {
     }, tvvStructList).passed;
 
     const passesTopEligibility = (rows: Contract[], focusContract?: Contract) =>
-      passesCombinedTopEligibility(topEligibilityType, topEligibilityMin, rows, focusContract);
+      passesCombinedTopEligibility(topEligibilityType, topEligibilityMin, rows, focusContract, topEligibilityContractIPMin, topEligibilityContractAFYPMin);
 
     const candidates: { key: string; value: number; qualified: boolean }[] = [];
     if (targetType === 'tvv' && isPerContractMode(conditionType)) {
@@ -2053,7 +2055,7 @@ function ThiDuaPageInner() {
     useSecondaryCondition, secondaryTotalAFYPMin, secondaryTotalIPMin,
     secondaryContractCountMin, secondaryContractIPMin, secondaryLuotHDMin, secondaryLuotHDCMin,
     secondaryLuotHDFilter, secondaryLuotHDCFilter, luotHDThreshold, luotHDCTThreshold, tvvStructList,
-    topEligibilityType, topEligibilityMin, usePhase2, phase2StartDate, bonusTiers, bonusTiers2, phaseConfig, calculateBonusWithTiers,
+    topEligibilityType, topEligibilityMin, topEligibilityContractIPMin, topEligibilityContractAFYPMin, usePhase2, phase2StartDate, bonusTiers, bonusTiers2, phaseConfig, calculateBonusWithTiers,
   ]);
 
   const getCombinedTopNote = useCallback((key: string) => combinedTopRankByKey.get(key)?.note || '', [combinedTopRankByKey]);
@@ -2238,6 +2240,8 @@ function ThiDuaPageInner() {
           rewards: topRewardAmounts.slice(0, Math.max(0, topN)),
           eligibilityType: topEligibilityType,
           eligibilityMin: Math.max(0, Number(topEligibilityMin) || 0),
+          contractIPMin: Math.max(0, Number(topEligibilityContractIPMin) || 0),
+          contractAFYPMin: Math.max(0, Number(topEligibilityContractAFYPMin) || 0),
         }),
         filterByEffectiveDate, recruitedAgentScope, recruitedAgentEffectiveDateFrom: recruitedAgentEffectiveDateFrom || null, recruitmentConfig,
         secondaryIPMin: (conditionType === 'pass_count_ip_afyp' || conditionType === 'pass_count_contracts') ? passCountIPMin : secondaryIPMin,
@@ -2457,14 +2461,18 @@ function ThiDuaPageInner() {
         ? rewards.map((value: unknown) => Math.max(0, Number(value) || 0))
         : [1_000_000, 500_000, 300_000]);
       const rawEligibilityType = Array.isArray(parsedTopRewards) ? 'none' : parsedTopRewards?.eligibilityType;
-      setTopEligibilityType(rawEligibilityType === 'per_contract_ip' || rawEligibilityType === 'per_contract_afyp' || rawEligibilityType === 'total_ip' || rawEligibilityType === 'total_afyp'
+      setTopEligibilityType(rawEligibilityType === 'per_contract_ip' || rawEligibilityType === 'per_contract_afyp' || rawEligibilityType === 'contract_count' || rawEligibilityType === 'total_ip' || rawEligibilityType === 'total_afyp'
         ? rawEligibilityType
         : 'none');
       setTopEligibilityMin(Array.isArray(parsedTopRewards) ? 0 : Math.max(0, Number(parsedTopRewards?.eligibilityMin) || 0));
+      setTopEligibilityContractIPMin(Array.isArray(parsedTopRewards) ? 0 : Math.max(0, Number(parsedTopRewards?.contractIPMin) || 0));
+      setTopEligibilityContractAFYPMin(Array.isArray(parsedTopRewards) ? 0 : Math.max(0, Number(parsedTopRewards?.contractAFYPMin) || 0));
     } catch {
       setTopRewardAmounts([1_000_000, 500_000, 300_000]);
       setTopEligibilityType('none');
       setTopEligibilityMin(0);
+      setTopEligibilityContractIPMin(0);
+      setTopEligibilityContractAFYPMin(0);
     }
     // Filter by effective date
     setFilterByEffectiveDate(contest.filterByEffectiveDate ?? false);
@@ -4925,13 +4933,14 @@ function ThiDuaPageInner() {
                           <Label className="text-[10px] font-bold text-amber-200">Điều kiện được xét TOP</Label>
                           <select
                             value={topEligibilityType}
-                            onChange={(e) => setTopEligibilityType(e.target.value as 'none' | 'per_contract_ip' | 'per_contract_afyp' | 'total_ip' | 'total_afyp')}
+                            onChange={(e) => setTopEligibilityType(e.target.value as 'none' | 'per_contract_ip' | 'per_contract_afyp' | 'contract_count' | 'total_ip' | 'total_afyp')}
                             style={{ colorScheme: 'dark' }}
                             className="h-8 w-full rounded-md border border-amber-400/30 bg-gray-950 px-2 text-xs text-white outline-none"
                           >
                             <option value="none" className="bg-slate-950 text-white">Không yêu cầu thêm</option>
                             <option value="per_contract_ip" className="bg-slate-950 text-white">IP</option>
                             <option value="per_contract_afyp" className="bg-slate-950 text-white">AFYP</option>
+                            <option value="contract_count" className="bg-slate-950 text-white">Đếm số lượng HĐ (IP + AFYP)</option>
                             <option value="total_ip" className="bg-slate-950 text-white">Tổng IP</option>
                             <option value="total_afyp" className="bg-slate-950 text-white">Tổng AFYP</option>
                           </select>
@@ -4946,13 +4955,25 @@ function ThiDuaPageInner() {
                               disabled={topEligibilityType === 'none'}
                               value={topEligibilityType === 'none' ? '' : (topEligibilityMin || '')}
                               onChange={(e) => setTopEligibilityMin(Math.max(0, Number(e.target.value) || 0))}
-                              placeholder={topEligibilityType === 'none' ? 'Không áp dụng' : 'Nhập ngưỡng'}
+                              placeholder={topEligibilityType === 'contract_count' ? 'Số HĐ tối thiểu' : topEligibilityType === 'none' ? 'Không áp dụng' : 'Nhập ngưỡng'}
                               className="h-8 pr-8 text-xs border-amber-400/30 bg-gray-950 text-white disabled:opacity-45"
                             />
                             <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-amber-300">đ</span>
                           </div>
                         </div>
-                        <p className="sm:col-span-2 text-[10px] leading-4 text-amber-100/70">Chỉ đối tượng đã đạt điều kiện chính và đạt thêm ngưỡng này mới được đưa vào danh sách xét TOP. IP/AFYP là điều kiện theo từng hợp đồng; Tổng IP/Tổng AFYP là tổng của đối tượng.</p>
+                        {topEligibilityType === 'contract_count' && (
+                          <>
+                            <div className="space-y-1">
+                              <Label className="text-[10px] font-bold text-amber-200">IP tối thiểu / HĐ</Label>
+                              <Input type="number" min={0} inputMode="numeric" value={topEligibilityContractIPMin || ''} onChange={(e) => setTopEligibilityContractIPMin(Math.max(0, Number(e.target.value) || 0))} placeholder="Nhập IP" className="h-8 text-xs border-amber-400/30 bg-gray-950 text-white" />
+                            </div>
+                            <div className="space-y-1">
+                              <Label className="text-[10px] font-bold text-amber-200">AFYP tối thiểu / HĐ</Label>
+                              <Input type="number" min={0} inputMode="numeric" value={topEligibilityContractAFYPMin || ''} onChange={(e) => setTopEligibilityContractAFYPMin(Math.max(0, Number(e.target.value) || 0))} placeholder="Nhập AFYP" className="h-8 text-xs border-amber-400/30 bg-gray-950 text-white" />
+                            </div>
+                          </>
+                        )}
+                        <p className="sm:col-span-2 text-[10px] leading-4 text-amber-100/70">Chỉ đối tượng đã đạt điều kiện chính và đạt thêm ngưỡng này mới được đưa vào danh sách xét TOP. Với “Đếm số lượng HĐ”, mỗi HĐ phải đồng thời đạt IP và AFYP tối thiểu; mỗi HĐ chỉ được đếm một lần.</p>
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                         {Array.from({ length: Math.max(1, topN) }, (_, index) => (
