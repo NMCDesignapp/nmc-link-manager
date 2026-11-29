@@ -4928,7 +4928,7 @@ function ThiDuaPageInner() {
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
                       <Label className="text-xs font-bold text-rose-300">Kết hợp xét TOP</Label>
-                      <p className="text-[10px] text-rose-200/70 mt-0.5">Chỉ xếp TOP trong số đối tượng đã đạt điều kiện chính; xếp theo đúng {conditionType.includes('afyp') ? 'AFYP' : 'IP'} của bảng này.</p>
+                      <p className="text-[10px] text-rose-200/70 mt-0.5">Chỉ xếp TOP trong số đối tượng đã đạt điều kiện chính; {topEligibilityType === 'contract_count' ? 'xếp hoàn toàn theo số HĐ đạt điều kiện, không xếp theo IP tổng.' : `xếp theo đúng ${conditionType.includes('afyp') ? 'AFYP' : 'IP'} của bảng này.`}</p>
                     </div>
                     <Checkbox checked={useTopRanking} onCheckedChange={(checked) => setUseTopRanking(Boolean(checked))} className="border-rose-400 data-[state=checked]:bg-rose-500" />
                   </div>
