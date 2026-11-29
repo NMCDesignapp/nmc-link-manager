@@ -4211,6 +4211,9 @@ function ThiDuaPageInner() {
     const rows = tvvTotalRows.filter(row => (!hideNotAchieved || (row.tier && checkSecondaryTotalCondition(displayContractsByAgent.get(row.agent.agentCode) || []).passed)) && (row.agent.nhom || row.agent.maNhom));
     if (useTopRanking && topEligibilityType === 'contract_count') {
       return [...rows].sort((a, b) => {
+        const aRank = combinedTopRankByKey.get(`tvv:${a.agent.agentCode}`)?.rank ?? Number.POSITIVE_INFINITY;
+        const bRank = combinedTopRankByKey.get(`tvv:${b.agent.agentCode}`)?.rank ?? Number.POSITIVE_INFINITY;
+        if (aRank !== bRank) return aRank - bRank;
         const aContracts = displayContractsByAgent.get(a.agent.agentCode) || [];
         const bContracts = displayContractsByAgent.get(b.agent.agentCode) || [];
         const aCount = aContracts.filter(contract => contract.pdt10DT >= topEligibilityContractIPMin && contract.afyp >= topEligibilityContractAFYPMin).length;
@@ -4224,7 +4227,7 @@ function ThiDuaPageInner() {
       row => Boolean(row.tier) && checkSecondaryTotalCondition(displayContractsByAgent.get(row.agent.agentCode) || []).passed,
       row => row.value,
     );
-  }, [hideNotAchieved, tvvTotalRows, checkSecondaryTotalCondition, displayContractsByAgent, contestTitle, conditionType, targetType, useTopRanking, topEligibilityType, topEligibilityContractIPMin, topEligibilityContractAFYPMin]);
+  }, [hideNotAchieved, tvvTotalRows, checkSecondaryTotalCondition, displayContractsByAgent, contestTitle, conditionType, targetType, useTopRanking, topEligibilityType, topEligibilityContractIPMin, topEligibilityContractAFYPMin, combinedTopRankByKey]);
   const paginatedResultTotal = targetType === 'tvv'
     ? (isPerContractMode(conditionType) ? filteredPerContractResultRows.length : filteredTvvTotalRows.length)
     : 0;
