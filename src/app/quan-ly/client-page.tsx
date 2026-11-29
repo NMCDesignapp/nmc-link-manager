@@ -6917,7 +6917,7 @@ export default function QuanLyPage() {
           </div>
         </div>
 
-        {/* Result Table — green dark header + green dark total (consistent with Quý TVV) */
+        {/* Result Table — green dark header + green dark total (consistent with Quý TVV) */}
         <div className="bg-white border shadow-xl h-full" style={{ borderColor: '#A7F3D0', borderRadius: 0 }}>
           <table className="w-full text-xs bg-white h-full" style={{ borderRadius: 0 }}>
             <thead className="sticky top-0 z-10">
