@@ -2031,7 +2031,10 @@ function ThiDuaPageInner() {
         const combinedTopValue = topEligibilityType === 'contract_count'
           ? agentContracts.filter(contract => contract.pdt10DT >= topEligibilityContractIPMin && contract.afyp >= topEligibilityContractAFYPMin).length
           : row.value;
-        candidates.push({ key: `tvv:${row.agent.agentCode}`, value: combinedTopValue, qualified: Boolean(row.tier) && passesSecondaryConditions(agentContracts) && passesTopEligibility(agentContracts) });
+        const combinedTopQualified = topEligibilityType === 'contract_count'
+          ? passesTopEligibility(agentContracts)
+          : Boolean(row.tier) && passesSecondaryConditions(agentContracts) && passesTopEligibility(agentContracts);
+        candidates.push({ key: `tvv:${row.agent.agentCode}`, value: combinedTopValue, qualified: combinedTopQualified });
       }
     } else if (targetType === 'nhom') {
       for (const group of groupedData) {
