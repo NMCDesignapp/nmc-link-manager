@@ -2028,7 +2028,10 @@ function ThiDuaPageInner() {
     } else if (targetType === 'tvv') {
       for (const row of tvvTotalRows) {
         const agentContracts = displayContractsByAgent.get(row.agent.agentCode) || [];
-        candidates.push({ key: `tvv:${row.agent.agentCode}`, value: row.value, qualified: Boolean(row.tier) && passesSecondaryConditions(agentContracts) && passesTopEligibility(agentContracts) });
+        const combinedTopValue = topEligibilityType === 'contract_count'
+          ? agentContracts.filter(contract => contract.pdt10DT >= topEligibilityContractIPMin && contract.afyp >= topEligibilityContractAFYPMin).length
+          : row.value;
+        candidates.push({ key: `tvv:${row.agent.agentCode}`, value: combinedTopValue, qualified: Boolean(row.tier) && passesSecondaryConditions(agentContracts) && passesTopEligibility(agentContracts) });
       }
     } else if (targetType === 'nhom') {
       for (const group of groupedData) {
@@ -4203,13 +4206,22 @@ function ThiDuaPageInner() {
   );
   const filteredTvvTotalRows = useMemo(() => {
     const rows = tvvTotalRows.filter(row => (!hideNotAchieved || (row.tier && checkSecondaryTotalCondition(displayContractsByAgent.get(row.agent.agentCode) || []).passed)) && (row.agent.nhom || row.agent.maNhom));
+    if (useTopRanking && topEligibilityType === 'contract_count') {
+      return [...rows].sort((a, b) => {
+        const aContracts = displayContractsByAgent.get(a.agent.agentCode) || [];
+        const bContracts = displayContractsByAgent.get(b.agent.agentCode) || [];
+        const aCount = aContracts.filter(contract => contract.pdt10DT >= topEligibilityContractIPMin && contract.afyp >= topEligibilityContractAFYPMin).length;
+        const bCount = bContracts.filter(contract => contract.pdt10DT >= topEligibilityContractIPMin && contract.afyp >= topEligibilityContractAFYPMin).length;
+        return bCount - aCount || b.value - a.value;
+      });
+    }
     if (!usesMienTayDaySongTvvOrder(contestTitle, conditionType, targetType)) return rows;
     return achievedFirstThenIp(
       rows,
       row => Boolean(row.tier) && checkSecondaryTotalCondition(displayContractsByAgent.get(row.agent.agentCode) || []).passed,
       row => row.value,
     );
-  }, [hideNotAchieved, tvvTotalRows, checkSecondaryTotalCondition, displayContractsByAgent, contestTitle, conditionType, targetType]);
+  }, [hideNotAchieved, tvvTotalRows, checkSecondaryTotalCondition, displayContractsByAgent, contestTitle, conditionType, targetType, useTopRanking, topEligibilityType, topEligibilityContractIPMin, topEligibilityContractAFYPMin]);
   const paginatedResultTotal = targetType === 'tvv'
     ? (isPerContractMode(conditionType) ? filteredPerContractResultRows.length : filteredTvvTotalRows.length)
     : 0;
