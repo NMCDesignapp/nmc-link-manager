@@ -5797,12 +5797,14 @@ function ThiDuaPageInner() {
                         const phongSuffix = selectedPhong ? ` ${selectedPhong.tenPhong || selectedPhong.maPhong}` : '';
                         if (isTopNResult && effectiveTier) {
                           const qualifierRank = qualifiedIdxMap.get(agent.agentCode) ?? -1;
+                          const topReward = Math.max(0, Number(topRewardAmounts[qualifierRank]) || 0);
+                          const rewardText = topReward > 0 ? ` - ${formatCurrency(topReward)}` : '';
                           if (qualifierRank === 0) {
-                            noteLabel = <span className="inline-flex items-center gap-1 text-amber-600 font-bold text-sm"><Crown className="w-4 h-4" />Quán quân{phongSuffix}</span>;
+                            noteLabel = <span className="inline-flex items-center gap-1 text-amber-600 font-bold text-sm"><Crown className="w-4 h-4" />Quán quân{phongSuffix}{rewardText}</span>;
                           } else if (qualifierRank === 1) {
-                            noteLabel = <span className="inline-flex items-center gap-1 text-slate-500 font-bold text-sm"><Medal className="w-4 h-4" />Á quân{phongSuffix}</span>;
+                            noteLabel = <span className="inline-flex items-center gap-1 text-slate-500 font-bold text-sm"><Medal className="w-4 h-4" />Á quân{phongSuffix}{rewardText}</span>;
                           } else {
-                            noteLabel = <span className="inline-flex items-center gap-1 text-amber-700 font-bold text-sm"><Trophy className="w-4 h-4" />Hạng {qualifierRank + 1}{phongSuffix}</span>;
+                            noteLabel = <span className="inline-flex items-center gap-1 text-amber-700 font-bold text-sm"><Trophy className="w-4 h-4" />Hạng {qualifierRank + 1}{phongSuffix}{rewardText}</span>;
                           }
                         } else if (isTopNResult && !effectiveTier && remaining !== null) {
                           noteLabel = <span className="text-[10px] italic text-gray-400">{!secondaryPassed && tier ? secondaryDeficitNote(secondaryCheck) : `- ${formatNumber(remaining)}`}</span>;
@@ -5815,6 +5817,7 @@ function ThiDuaPageInner() {
                           : !effectiveTier
                             ? <span className="text-[10px] italic text-gray-400">{!secondaryPassed && tier ? secondaryDeficitNote(secondaryCheck) : 'Chưa đạt'}</span>
                             : null;
+                        const combinedNote = getCombinedTopNote(`tvv:${agent.agentCode}`);
                         return (
                           <TableRow key={agent.agentCode} className={`${effectiveTier ? 'bg-white' : 'bg-red-50'} hover:bg-emerald-50 border-b border-gray-200`}>
                             <TableCell className="text-center text-gray-400 text-xs whitespace-nowrap">{resultPageStart + idx + 1}</TableCell>
@@ -5835,7 +5838,7 @@ function ThiDuaPageInner() {
                             ) : (
                               <TableCell className="text-right bg-emerald-50 whitespace-nowrap">{effectiveTier ? <span className="flex items-center justify-end gap-1">{effectiveTier.bonusType === 'gift' ? <Gift className="w-4 h-4 text-pink-500" /> : <Award className="w-4 h-4 text-amber-500" />}<span className="font-bold text-emerald-600 text-sm">{formatBonusAmountFromContracts(effectiveTier, agentContracts, isActivityRoundMode(conditionType) ? value : undefined)}</span></span> : <span className="text-gray-400 text-xs">—</span>}</TableCell>
                             )}
-                            <TableCell className="whitespace-nowrap">{isTopNResult ? noteLabel : nonTopNoteCell}</TableCell>
+                            <TableCell className="whitespace-nowrap">{combinedNote ? <span className="inline-flex items-center gap-1 text-amber-700 font-bold text-sm"><Crown className="w-4 h-4" />{combinedNote}</span> : isTopNResult ? noteLabel : nonTopNoteCell}</TableCell>
                           </TableRow>
                         );
                       });
