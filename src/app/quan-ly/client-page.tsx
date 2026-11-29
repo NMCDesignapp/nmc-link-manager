@@ -6871,52 +6871,6 @@ export default function QuanLyPage() {
           </div>
         </div>
 
-        {/* Filters — top right of table */}
-        <div className="hidden flex items-center justify-end gap-2 flex-wrap" style={{ display: 'none' }}>
-          <div className="flex items-center gap-1.5 bg-white border shadow-sm px-2 py-1" style={{ borderColor: '#A7F3D0', borderRadius: 0 }}>
-            <Search className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
-            <input
-              type="text"
-              placeholder="Tìm tên / mã TVV..."
-              value={tvvmNameFilter}
-              onChange={e => setTvvmNameFilter(e.target.value)}
-              className="text-[11px] bg-transparent outline-none w-[130px] text-gray-700 placeholder:text-gray-400"
-            />
-            {tvvmNameFilter && (
-              <button onClick={() => setTvvmNameFilter('')} className="text-gray-400 hover:text-red-500">
-                <X className="w-3 h-3" />
-              </button>
-            )}
-          </div>
-          <div className="flex items-center gap-1 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
-            <button
-              onClick={() => setTvvmNhomFilter([])}
-              className={`px-2 py-1 text-[10px] font-bold transition-colors whitespace-nowrap flex-shrink-0 ${
-                !tvvmNhomFilter
-                  ? 'bg-emerald-700 text-white shadow-sm'
-                  : 'bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-50'
-              }`}
-              style={{ borderRadius: 0 }}
-            >
-              Tất cả
-            </button>
-            {uniqueTvvmNhomList.map(nhom => (
-              <button
-                key={nhom}
-                onClick={() => setTvvmNhomFilter(prev => prev.includes(nhom) ? prev.filter(value => value !== nhom) : [...prev, nhom])}
-                className={`px-2 py-1 text-[10px] font-bold transition-colors whitespace-nowrap flex-shrink-0 ${
-                  tvvmNhomFilter.includes(nhom)
-                    ? 'bg-emerald-700 text-white shadow-sm'
-                    : 'bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-50'
-                }`}
-                style={{ borderRadius: 0 }}
-              >
-                {nhom}
-              </button>
-            ))}
-          </div>
-        </div>
-
         {/* Result Table — green dark header + green dark total (consistent with Quý TVV) */}
         <div className="bg-white border shadow-xl h-full" style={{ borderColor: '#A7F3D0', borderRadius: 0 }}>
           <table className="w-full text-xs bg-white h-full" style={{ borderRadius: 0 }}>
@@ -7112,52 +7066,6 @@ export default function QuanLyPage() {
                 <p className="text-base font-black text-emerald-700">{formatSmartCurrency(totalTienThuong)}</p>
               </div>
             </div>
-          </div>
-        </div>
-
-        {/* Filters — top right of table */}
-        <div className="hidden flex items-center justify-end gap-2 flex-wrap" style={{ display: 'none' }}>
-          <div className="flex items-center gap-1.5 bg-white border shadow-sm px-2 py-1" style={{ borderColor: '#A7F3D0', borderRadius: 0 }}>
-            <Search className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
-            <input
-              type="text"
-              placeholder="Tìm tên / mã TVV..."
-              value={quyTvvNameFilter}
-              onChange={e => setQuyTvvNameFilter(e.target.value)}
-              className="text-[11px] bg-transparent outline-none w-[130px] text-gray-700 placeholder:text-gray-400"
-            />
-            {quyTvvNameFilter && (
-              <button onClick={() => setQuyTvvNameFilter('')} className="text-gray-400 hover:text-red-500">
-                <X className="w-3 h-3" />
-              </button>
-            )}
-          </div>
-          <div className="flex items-center gap-1 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
-            <button
-              onClick={() => setQuyTvvNhomFilter([])}
-              className={`px-2 py-1 text-[10px] font-bold transition-colors whitespace-nowrap flex-shrink-0 ${
-                !quyTvvNhomFilter
-                  ? 'bg-emerald-700 text-white shadow-sm'
-                  : 'bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-50'
-              }`}
-              style={{ borderRadius: 0 }}
-            >
-              Tất cả
-            </button>
-            {uniqueNhomList.map(nhom => (
-              <button
-                key={nhom}
-                onClick={() => setQuyTvvNhomFilter(prev => prev.includes(nhom) ? prev.filter(value => value !== nhom) : [...prev, nhom])}
-                className={`px-2 py-1 text-[10px] font-bold transition-colors whitespace-nowrap flex-shrink-0 ${
-                  quyTvvNhomFilter.includes(nhom)
-                    ? 'bg-emerald-700 text-white shadow-sm'
-                    : 'bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-50'
-                }`}
-                style={{ borderRadius: 0 }}
-              >
-                {nhom}
-              </button>
-            ))}
           </div>
         </div>
 
@@ -7389,52 +7297,6 @@ export default function QuanLyPage() {
                 <p className="text-base font-black text-emerald-700">{formatSmartCurrency(totalTienThuong)}</p>
               </div>
             </div>
-          </div>
-        </div>
-
-        {/* Filters — top right of table */}
-        <div className="hidden flex items-center justify-end gap-2 flex-wrap" style={{ display: 'none' }}>
-          <div className="flex items-center gap-1.5 bg-white border shadow-sm px-2 py-1" style={{ borderColor: '#A7F3D0', borderRadius: 0 }}>
-            <Search className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
-            <input
-              type="text"
-              placeholder="Tìm tên / mã TVV..."
-              value={nsTvvNameFilter}
-              onChange={e => setNsTvvNameFilter(e.target.value)}
-              className="text-[11px] bg-transparent outline-none w-[130px] text-gray-700 placeholder:text-gray-400"
-            />
-            {nsTvvNameFilter && (
-              <button onClick={() => setNsTvvNameFilter('')} className="text-gray-400 hover:text-red-500">
-                <X className="w-3 h-3" />
-              </button>
-            )}
-          </div>
-          <div className="flex items-center gap-1 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
-            <button
-              onClick={() => setNsTvvNhomFilter([])}
-              className={`px-2 py-1 text-[10px] font-bold transition-colors whitespace-nowrap flex-shrink-0 ${
-                !nsTvvNhomFilter
-                  ? 'bg-emerald-700 text-white shadow-sm'
-                  : 'bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-50'
-              }`}
-              style={{ borderRadius: 0 }}
-            >
-              Tất cả
-            </button>
-            {uniqueNhomList.map(nhom => (
-              <button
-                key={nhom}
-                onClick={() => setNsTvvNhomFilter(prev => prev.includes(nhom) ? prev.filter(value => value !== nhom) : [...prev, nhom])}
-                className={`px-2 py-1 text-[10px] font-bold transition-colors whitespace-nowrap flex-shrink-0 ${
-                  nsTvvNhomFilter.includes(nhom)
-                    ? 'bg-emerald-700 text-white shadow-sm'
-                    : 'bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-50'
-                }`}
-                style={{ borderRadius: 0 }}
-              >
-                {nhom}
-              </button>
-            ))}
           </div>
         </div>
 
@@ -7709,21 +7571,6 @@ export default function QuanLyPage() {
           TL: 1 TVVm = 100% • 2 TVVm = 125% • ≥3 TVVm = 150% • TIỀN THƯỞNG = Tỷ lệ × Tổng thưởng TVVm
         </div>
 
-        {/* Filters */}
-        <div className="hidden flex items-center justify-end gap-2 flex-wrap" style={{ display: 'none' }}>
-          <div className="flex items-center gap-1.5 bg-white border shadow-sm px-2 py-1" style={{ borderColor: '#A7F3D0', borderRadius: 0 }}>
-            <Search className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
-            <input type="text" placeholder="Tìm tên / mã TB/TN..." value={tuyenLuyenNameFilter} onChange={e => setTuyenLuyenNameFilter(e.target.value)} className="text-[11px] bg-transparent outline-none w-[130px] text-gray-700 placeholder:text-gray-400" />
-            {tuyenLuyenNameFilter && <button onClick={() => setTuyenLuyenNameFilter('')} className="text-gray-400 hover:text-red-500"><X className="w-3 h-3" /></button>}
-          </div>
-          <div className="flex items-center gap-1 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
-            <button onClick={() => setTuyenLuyenNhomFilter([])} className={`px-2 py-1 text-[10px] font-bold whitespace-nowrap flex-shrink-0 ${tuyenLuyenNhomFilter.length === 0 ? 'bg-emerald-700 text-white' : 'bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-50'}`} style={{ borderRadius: 0 }}>Tất cả</button>
-            {uniqueNhomList.map(nhom => (
-              <button key={nhom} onClick={() => setTuyenLuyenNhomFilter(prev => prev.includes(nhom) ? prev.filter(value => value !== nhom) : [...prev, nhom])} className={`px-2 py-1 text-[10px] font-bold whitespace-nowrap flex-shrink-0 ${tuyenLuyenNhomFilter.includes(nhom) ? 'bg-emerald-700 text-white' : 'bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-50'}`} style={{ borderRadius: 0 }}>{nhom}</button>
-            ))}
-          </div>
-        </div>
-
         {/* Table */}
         <div className="bg-white border shadow-xl h-full" style={{ borderColor: '#A7F3D0', borderRadius: 0 }}>
           <table className="w-full text-xs bg-white h-full" style={{ borderRadius: 0 }}>
@@ -7991,21 +7838,6 @@ export default function QuanLyPage() {
         <div className="hidden text-[10px] text-gray-500 italic">
           Đồng Hành: ≥3 TVVm HĐC = 200% thưởng TVVm • 2 TVVm = 100% • Vượt Trội: FYP ≥ 45tr → 5tr/3tr • FYP ≥ 35tr → 3tr
         </div>
-
-        <div className="hidden flex items-center justify-end gap-2 flex-wrap" style={{ display: 'none' }}>
-          <div className="flex items-center gap-1.5 bg-white border shadow-sm px-2 py-1" style={{ borderColor: '#A7F3D0', borderRadius: 0 }}>
-            <Search className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
-            <input type="text" placeholder="Tìm tên / mã TTN..." value={dongHanhNameFilter} onChange={e => setDongHanhNameFilter(e.target.value)} className="text-[11px] bg-transparent outline-none w-[130px] text-gray-700 placeholder:text-gray-400" />
-            {dongHanhNameFilter && <button onClick={() => setDongHanhNameFilter('')} className="text-gray-400 hover:text-red-500"><X className="w-3 h-3" /></button>}
-          </div>
-          <div className="flex items-center gap-1 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
-            <button onClick={() => setDongHanhNhomFilter([])} className={`px-2 py-1 text-[10px] font-bold whitespace-nowrap flex-shrink-0 ${dongHanhNhomFilter.length === 0 ? 'bg-emerald-700 text-white' : 'bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-50'}`} style={{ borderRadius: 0 }}>Tất cả</button>
-            {uniqueNhomList.map(nhom => (
-              <button key={nhom} onClick={() => setDongHanhNhomFilter(prev => prev.includes(nhom) ? prev.filter(value => value !== nhom) : [...prev, nhom])} className={`px-2 py-1 text-[10px] font-bold whitespace-nowrap flex-shrink-0 ${dongHanhNhomFilter.includes(nhom) ? 'bg-emerald-700 text-white' : 'bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-50'}`} style={{ borderRadius: 0 }}>{nhom}</button>
-            ))}
-          </div>
-        </div>
-
         <div className="bg-white border shadow-xl h-full" style={{ borderColor: '#A7F3D0', borderRadius: 0 }}>
           <table className="w-full text-xs bg-white h-full" style={{ borderRadius: 0 }}>
             <thead className="sticky top-0 z-10">
@@ -8237,21 +8069,6 @@ export default function QuanLyPage() {
             </div>
           </div>
         </div>
-
-        <div className="hidden flex items-center justify-end gap-2 flex-wrap" style={{ display: 'none' }}>
-          <div className="flex items-center gap-1.5 bg-white border shadow-sm px-2 py-1" style={{ borderColor: '#A7F3D0', borderRadius: 0 }}>
-            <Search className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
-            <input type="text" placeholder="Tìm tên / mã TN..." value={quyTnNameFilter} onChange={e => setQuyTnNameFilter(e.target.value)} className="text-[11px] bg-transparent outline-none w-[130px] text-gray-700 placeholder:text-gray-400" />
-            {quyTnNameFilter && <button onClick={() => setQuyTnNameFilter('')} className="text-gray-400 hover:text-red-500"><X className="w-3 h-3" /></button>}
-          </div>
-          <div className="flex items-center gap-1 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
-            <button onClick={() => setQuyTnNhomFilter([])} className={`px-2 py-1 text-[10px] font-bold whitespace-nowrap flex-shrink-0 ${quyTnNhomFilter.length === 0 ? 'bg-emerald-700 text-white' : 'bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-50'}`} style={{ borderRadius: 0 }}>Tất cả</button>
-            {uniqueNhomList.map(nhom => (
-              <button key={nhom} onClick={() => setQuyTnNhomFilter(prev => prev.includes(nhom) ? prev.filter(value => value !== nhom) : [...prev, nhom])} className={`px-2 py-1 text-[10px] font-bold whitespace-nowrap flex-shrink-0 ${quyTnNhomFilter.includes(nhom) ? 'bg-emerald-700 text-white' : 'bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-50'}`} style={{ borderRadius: 0 }}>{nhom}</button>
-            ))}
-          </div>
-        </div>
-
         <div className="bg-white border shadow-xl h-full" style={{ borderColor: '#A7F3D0', borderRadius: 0 }}>
           <table className="w-full text-xs bg-white h-full" style={{ borderRadius: 0 }}>
             <thead className="sticky top-0 z-10">
@@ -8506,21 +8323,6 @@ export default function QuanLyPage() {
         {/* Tier matrix hint */}
         <div className="hidden text-[10px] text-gray-500 italic">
           Ma trận TL: FYP ≥ 400tr (30/28/26/10%) • ≥ 200tr (26/22/20/10%) • ≥ 100tr (22/20/18/10%) • ≥ 50tr (20/18/14/10%) • &lt; 50tr (16/14/10/10%) — theo lượt HĐ: ≥5, 3-4, 2, &lt;2
-        </div>
-
-        {/* Filters */}
-        <div className="hidden flex items-center justify-end gap-2 flex-wrap" style={{ display: 'none' }}>
-          <div className="flex items-center gap-1.5 bg-white border shadow-sm px-2 py-1" style={{ borderColor: '#A7F3D0', borderRadius: 0 }}>
-            <Search className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
-            <input type="text" placeholder="Tìm tên / mã TN..." value={ptkdNameFilter} onChange={e => setPtkdNameFilter(e.target.value)} className="text-[11px] bg-transparent outline-none w-[130px] text-gray-700 placeholder:text-gray-400" />
-            {ptkdNameFilter && <button onClick={() => setPtkdNameFilter('')} className="text-gray-400 hover:text-red-500"><X className="w-3 h-3" /></button>}
-          </div>
-          <div className="flex items-center gap-1 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
-            <button onClick={() => setPtkdNhomFilter([])} className={`px-2 py-1 text-[10px] font-bold whitespace-nowrap flex-shrink-0 ${ptkdNhomFilter.length === 0 ? 'bg-emerald-700 text-white' : 'bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-50'}`} style={{ borderRadius: 0 }}>Tất cả</button>
-            {Array.from(new Set(tnRows.map(r => r.nhom).filter(Boolean))).sort().map(nhom => (
-              <button key={nhom} onClick={() => setPtkdNhomFilter(prev => prev.includes(nhom) ? prev.filter(value => value !== nhom) : [...prev, nhom])} className={`px-2 py-1 text-[10px] font-bold whitespace-nowrap flex-shrink-0 ${ptkdNhomFilter.includes(nhom) ? 'bg-emerald-700 text-white' : 'bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-50'}`} style={{ borderRadius: 0 }}>{nhom}</button>
-            ))}
-          </div>
         </div>
 
         {/* Table */}
