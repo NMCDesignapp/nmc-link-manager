@@ -4946,7 +4946,7 @@ function ThiDuaPageInner() {
                           </select>
                         </div>
                         <div className="space-y-1">
-                          <Label className="text-[10px] font-bold text-amber-200">Ngưỡng tối thiểu (≥)</Label>
+                          <Label className="text-[10px] font-bold text-amber-200">{topEligibilityType === 'contract_count' ? 'Số lượng HĐ tối thiểu (≥)' : 'Ngưỡng tối thiểu (≥)'}</Label>
                           <div className="relative">
                             <Input
                               type="number"
