@@ -187,7 +187,7 @@ interface SavedContest {
   groupLeaderScope?: 'leader' | 'ttn';
   topN?: number;
   topNMinIP?: number;
-  topNValueType?: 'ip' | 'afyp';
+  topNValueType?: 'ip' | 'afyp' | 'contracts';
   useTopRanking?: boolean;
   topRewardAmounts?: string;
   filterByEffectiveDate?: boolean;
@@ -868,7 +868,7 @@ function ThiDuaPageInner() {
   const [topN, setTopN] = useState(3);
   const [topNMinIP, setTopNMinIP] = useState(50_000_000);
   // Top N value type: 'ip' (default) hoặc 'afyp' — cho phép user chọn chỉ tiêu xét Top N
-  const [topNValueType, setTopNValueType] = useState<'ip' | 'afyp'>('ip');
+  const [topNValueType, setTopNValueType] = useState<'ip' | 'afyp' | 'contracts'>('ip');
   // ${MARKER}: TOP bổ sung chạy song song với điều kiện chính; tiền TOP chỉ ghi ở Ghi chú.
   const [useTopRanking, setUseTopRanking] = useState(false);
   const [topRewardAmounts, setTopRewardAmounts] = useState<number[]>([1_000_000, 500_000, 300_000]);
@@ -1686,7 +1686,7 @@ function ThiDuaPageInner() {
     const allRows = Array.from(agentMap.values()).map(agent => {
       // Top N mode: chọn giá trị theo topNValueType ('ip' hoặc 'afyp')
       const value = isTopN
-        ? (topNValueType === 'afyp' ? agent.totalAFYP : agent.totalFYP)
+        ? (topNValueType === 'afyp' ? agent.totalAFYP : topNValueType === 'contracts' ? agent.contractCount : agent.totalFYP)
         : (isAFYP ? agent.totalAFYP : (isActivityMode ? agent.activityRounds : agent.totalFYP));
       let tier: BonusTier | null = null;
       let remaining: number | null = null;
@@ -2450,7 +2450,7 @@ function ThiDuaPageInner() {
     // Top N mode
     setTopN(contest.topN ?? 3);
     setTopNMinIP(contest.topNMinIP ?? 50_000_000);
-    setTopNValueType(contest.topNValueType === 'afyp' ? 'afyp' : 'ip');
+    setTopNValueType(contest.topNValueType === 'afyp' || contest.topNValueType === 'contracts' ? contest.topNValueType : 'ip');
     setUseTopRanking(contest.useTopRanking ?? false);
     try {
       const parsedTopRewards = JSON.parse(contest.topRewardAmounts || '[]');
@@ -4854,7 +4854,7 @@ function ThiDuaPageInner() {
                   <p className="text-[10px] text-emerald-300/70 font-medium uppercase tracking-wider">Xếp hạng</p>
                   <button type="button" onClick={() => { setConditionType('top_n_ip'); setTargetType('tvv'); }}
                     className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer w-full ${conditionType === 'top_n_ip' ? 'bg-rose-700 text-white shadow-lg brightness-110 ring-2 ring-white/30' : 'bg-rose-700/50 text-emerald-200 hover:brightness-110 hover:text-white/90'}`}
-                  ><Trophy className="w-3 h-3 shrink-0" /><span>Xét Top N IP</span><span className="text-[9px] opacity-60">(Top {topN} · IP≥{vndToNgan(topNMinIP)}kđ)</span></button>
+                  ><Trophy className="w-3 h-3 shrink-0" /><span>Xét Top N</span><span className="text-[9px] opacity-60">(Top {topN} · {topNValueType === 'contracts' ? `HĐ≥${topNMinIP}` : `${topNValueType === 'afyp' ? 'AFYP' : 'IP'}≥${vndToNgan(topNMinIP)}kđ`})</span></button>
                   {conditionType === 'top_n_ip' && (
                     <div className="space-y-1.5 pl-3 border-l-2 border-rose-500/30">
                       <p className="text-[9px] text-rose-300/80 italic">Xếp Top N TVV có tổng IP/AFYP cao nhất. TVV phải đạt chỉ tiêu tối thiểu mới được xét thưởng. Mức thưởng áp dụng theo thứ tự hạng (Mức 1 = Hạng 1, Mức 2 = Hạng 2, ...). Hạng 1 = Quán quân, Hạng 2 = Á quân.</p>
@@ -4863,12 +4863,13 @@ function ThiDuaPageInner() {
                           <Label className="text-[9px] text-rose-400/70">Chỉ tiêu xét</Label>
                           <select
                             value={topNValueType}
-                            onChange={(e) => setTopNValueType(e.target.value as 'ip' | 'afyp')}
+                            onChange={(e) => setTopNValueType(e.target.value as 'ip' | 'afyp' | 'contracts')}
                             style={{ colorScheme: 'dark' }}
                             className="h-6 w-full text-xs border border-rose-500/30 bg-gray-800 text-white rounded px-1"
                           >
                             <option value="ip" className="bg-slate-950 text-white">IP (PĐT + 10% ĐT)</option>
                             <option value="afyp" className="bg-slate-950 text-white">AFYP</option>
+                            <option value="contracts" className="bg-slate-950 text-white">Số lượng HĐ</option>
                           </select>
                         </div>
                         <div className="space-y-0.5">
@@ -4876,8 +4877,8 @@ function ThiDuaPageInner() {
                           <Input type="number" inputMode="numeric" placeholder="3" value={topN || ''} onChange={(e) => setTopN(parseInt(e.target.value) || 3)} className="h-6 text-xs border-rose-500/30 bg-gray-800 text-white" />
                         </div>
                         <div className="space-y-0.5">
-                          <Label className="text-[9px] text-rose-400/70">{topNValueType === 'afyp' ? 'AFYP tối thiểu (nđ)' : 'IP tối thiểu (nđ)'}</Label>
-                          <Input type="number" inputMode="decimal" placeholder="50000" value={vndToNgan(topNMinIP) || ''} onChange={(e) => setTopNMinIP(nganToVnd(parseFloat(e.target.value) || 0))} className="h-6 text-xs border-rose-500/30 bg-gray-800 text-white" />
+                          <Label className="text-[9px] text-rose-400/70">{topNValueType === 'contracts' ? 'Số HĐ tối thiểu' : topNValueType === 'afyp' ? 'AFYP tối thiểu (nđ)' : 'IP tối thiểu (nđ)'}</Label>
+                          <Input type="number" inputMode="decimal" placeholder={topNValueType === 'contracts' ? '3' : '50000'} value={topNValueType === 'contracts' ? (topNMinIP || '') : (vndToNgan(topNMinIP) || '')} onChange={(e) => setTopNMinIP(topNValueType === 'contracts' ? Math.max(0, parseInt(e.target.value) || 0) : nganToVnd(parseFloat(e.target.value) || 0))} className="h-6 text-xs border-rose-500/30 bg-gray-800 text-white" />
                         </div>
                       </div>
                       <p className="text-[9px] text-amber-400/70 italic">Ví dụ: Top 3 TVV có tổng {topNValueType === 'afyp' ? 'AFYP' : 'IP'} cao nhất, {topNValueType === 'afyp' ? 'AFYP' : 'IP'} tối thiểu 50 triệu → Hạng 1 (Quán quân) thưởng 2tr, Hạng 2 (Á quân) - Hạng 3 thưởng 1tr/TDV. Nếu chỉ 1 TVV đủ điều kiện → mặc nhiên là Quán quân. Bảng kết quả hiển thị TẤT CẢ TVV tham gia (dùng "Ẩn chưa đạt mức" để ẩn người k có doanh số).</p>

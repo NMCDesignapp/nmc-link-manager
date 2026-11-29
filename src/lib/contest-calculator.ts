@@ -209,12 +209,12 @@ export interface ContestConfig {
   groupLeaderScope?: 'leader' | 'ttn';
   topN?: number;
   topNMinIP?: number;
-  topNValueType?: 'ip' | 'afyp'; // Loại chỉ tiêu xét Top N: 'ip' (mặc định) hoặc 'afyp'
+  topNValueType?: 'ip' | 'afyp' | 'contracts'; // Loại chỉ tiêu xét Top N
   // ${MARKER}: TOP bổ sung; thưởng TOP tách khỏi bonusTiers của điều kiện chính
   useTopRanking?: boolean;
   topRewardAmounts: number[];
   // ${MARKER}: điều kiện đủ riêng trước khi đưa đối tượng vào pool xét TOP
-  topEligibilityType?: 'none' | 'per_contract_ip' | 'per_contract_afyp' | 'total_ip' | 'total_afyp';
+  topEligibilityType?: 'none' | 'per_contract_ip' | 'per_contract_afyp' | 'contract_count' | 'total_ip' | 'total_afyp';
   topEligibilityMin?: number;
   filterByEffectiveDate?: boolean; // true: chỉ tính TVV có ngày LV >= ngày hiệu lực chức vụ gần nhất của NTD recruiter
   recruitedAgentScope?: RecruitedAgentScope; // NTD: toàn bộ TVV hoặc chỉ TVVm do chính NTD tuyển
@@ -345,14 +345,14 @@ export function computeRecruitmentContestRows(args: {
 /** Nhãn chỉ tiêu dùng chung cho bảng kết quả và file Excel. */
 export function getContestMetricLabel(
   conditionType: ConditionType,
-  topNValueType: 'ip' | 'afyp' = 'ip',
+  topNValueType: 'ip' | 'afyp' | 'contracts' = 'ip',
   targetType: TargetType = 'tvv'
 ): string {
   if (targetType !== 'tvv' && isPerContractMode(conditionType)) {
     return conditionType === 'per_contract_afyp' ? 'Tổng AFYP' : 'Tổng IP';
   }
   if (conditionType === 'top_n_ip') {
-    return topNValueType === 'afyp' ? 'Tổng AFYP' : 'Tổng IP';
+    return topNValueType === 'afyp' ? 'Tổng AFYP' : topNValueType === 'contracts' ? 'Số lượng HĐ' : 'Tổng IP';
   }
   return getConditionLabel(conditionType);
 }
@@ -989,7 +989,7 @@ export function parseContestConfig(raw: any): ContestConfig {
   } catch { /* ignore */ }
 
   let topRewardAmounts: number[] = [];
-  let topEligibilityType: 'none' | 'per_contract_ip' | 'per_contract_afyp' | 'total_ip' | 'total_afyp' = 'none';
+  let topEligibilityType: 'none' | 'per_contract_ip' | 'per_contract_afyp' | 'contract_count' | 'total_ip' | 'total_afyp' = 'none';
   let topEligibilityMin = 0;
   try {
     const parsed = JSON.parse(raw.topRewardAmounts || '[]');
@@ -1000,7 +1000,7 @@ export function parseContestConfig(raw: any): ContestConfig {
       const rewards = Array.isArray(parsed.rewards) ? parsed.rewards : [];
       topRewardAmounts = rewards.map((value: unknown) => Math.max(0, Number(value) || 0));
       const rawType = parsed.eligibilityType;
-      if (rawType === 'per_contract_ip' || rawType === 'per_contract_afyp' || rawType === 'total_ip' || rawType === 'total_afyp') {
+      if (rawType === 'per_contract_ip' || rawType === 'per_contract_afyp' || rawType === 'contract_count' || rawType === 'total_ip' || rawType === 'total_afyp') {
         topEligibilityType = rawType;
       }
       topEligibilityMin = Math.max(0, Number(parsed.eligibilityMin) || 0);
@@ -1055,7 +1055,7 @@ export function parseContestConfig(raw: any): ContestConfig {
     groupLeaderScope: raw.groupLeaderScope === 'ttn' ? 'ttn' : 'leader',
     topN: raw.topN ?? 3,
     topNMinIP: raw.topNMinIP ?? 50_000_000,
-    topNValueType: raw.topNValueType === 'afyp' ? 'afyp' : 'ip',
+    topNValueType: raw.topNValueType === 'afyp' || raw.topNValueType === 'contracts' ? raw.topNValueType : 'ip',
     useTopRanking: raw.useTopRanking ?? false,
     topRewardAmounts,
     topEligibilityType,
@@ -1637,7 +1637,7 @@ export function computeTVVTotalRows(
   const topN = config.topN ?? 3;
   const topNMinIP = config.topNMinIP ?? 50_000_000;
   // Top N value type: 'ip' (default) or 'afyp'
-  const topNValueType = config.topNValueType === 'afyp' ? 'afyp' : 'ip';
+  const topNValueType = config.topNValueType === 'afyp' || config.topNValueType === 'contracts' ? config.topNValueType : 'ip';
   const luotThreshold = isStandardMode(conditionType)
     ? config.luotHDCTThreshold
     : config.luotHDThreshold;
@@ -1787,7 +1787,7 @@ export function computeTVVTotalRows(
     .map((agent) => {
       // Top N mode: choose value source based on topNValueType ('ip' or 'afyp')
       const value = isTopN
-        ? (topNValueType === 'afyp' ? agent.totalAFYP : agent.totalFYP)
+        ? (topNValueType === 'afyp' ? agent.totalAFYP : topNValueType === 'contracts' ? agent.contractCount : agent.totalFYP)
         : isAFYP
         ? agent.totalAFYP
         : isActivityMode
