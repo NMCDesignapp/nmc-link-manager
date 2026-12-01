@@ -45,7 +45,7 @@ start "" wscript.exe "%TARGET%\RUN-DATA-HUB-HIDDEN.vbs"
 
  echo [5/5] Kiem tra ket noi...
 timeout /t 8 /nobreak >nul
-powershell -NoProfile -ExecutionPolicy Bypass -Command "try { $r=Invoke-RestMethod 'https://nc-link.vercel.app/api/sync-source' -TimeoutSec 20; Write-Host ('source=' + $r.source); Write-Host ('dataHubOnline=' + $r.dataHubOnline); Write-Host ('lastSeenAt=' + $r.lastSeenAt); if(-not $r.dataHubOnline){ exit 9 } } catch { Write-Host ('LOI KIEM TRA: ' + $_.Exception.Message); exit 10 }"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "try { $r=Invoke-RestMethod 'https://nmc-link-manager.onrender.com/api/sync-source' -TimeoutSec 20; Write-Host ('source=' + $r.source); Write-Host ('dataHubOnline=' + $r.dataHubOnline); Write-Host ('lastSeenAt=' + $r.lastSeenAt); if(-not $r.dataHubOnline){ exit 9 } } catch { Write-Host ('LOI KIEM TRA: ' + $_.Exception.Message); exit 10 }"
 
 if errorlevel 1 (
   echo.

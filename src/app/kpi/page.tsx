@@ -14,9 +14,9 @@ import { AppLoader } from '@/components/app-loader';
 import { KpiContestNotice } from '@/components/kpi-contest-notice';
 import { useAppData } from '@/lib/app-data-context';
 
-// === KPI standalone app: link back to main nc-link app ===
+// === KPI standalone app: link back to main NMC Link Manager app ===
 // Used by standalone kpi-app (angiang2026-nhom.vercel.app) to open /quan-ly sheets
-// in an iframe overlay (cross-origin to nc-link.vercel.app).
+// in an iframe overlay (cross-origin to the main Render app).
 // In main app (standalone=false), unused — iframe src uses relative '/quan-ly?sheet=xxx&admin=1'.
 const MAIN_APP_URL = 'https://nmc-link-manager.onrender.com';
 const buildMainUrl = (path: string) => MAIN_APP_URL.endsWith('/') ? MAIN_APP_URL + path.replace(/^\//, '') : MAIN_APP_URL + path;

@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: nc-link
+    name: nmc-link-manager
     runtime: docker
     plan: free
     region: singapore

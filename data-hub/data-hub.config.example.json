@@ -1,5 +1,5 @@
 {
-  "appUrl": "https://nc-link.vercel.app",
+  "appUrl": "https://nmc-link-manager.onrender.com",
   "tokenEnv": "NMC_DATA_HUB_TOKEN",
   "watchIntervalSeconds": 15,
   "activationSource": "all",

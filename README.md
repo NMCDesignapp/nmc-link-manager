@@ -4,8 +4,8 @@
 
 ## Production
 
-- URL duy nhất: https://nc-link.onrender.com
-- Hosting: Render Web Service `angiang2026`
+- URL duy nhất: https://nmc-link-manager.onrender.com
+- Hosting: Render Web Service `nmc-link-manager`
 - Source: repository root, branch `main`
 - Build: Dockerfile `./Dockerfile` (Node.js 22, Next.js standalone)
 - Deploy: Render tự động triển khai khi có commit mới trên `main`

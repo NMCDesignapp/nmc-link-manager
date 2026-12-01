@@ -11,7 +11,7 @@ Data Hub chạy trên máy quản trị và là nguồn ưu tiên cho toàn bộ
 
 ## Kiến trúc production
 
-Ứng dụng web duy nhất chạy trên Render tại https://nc-link.onrender.com. Data Hub là tiến trình riêng chạy trên máy quản trị và gửi dữ liệu vào API của ứng dụng Render; cập nhật web app không tự cập nhật tiến trình Data Hub trên Windows.
+Ứng dụng web duy nhất chạy trên Render tại https://nmc-link-manager.onrender.com. Data Hub là tiến trình riêng chạy trên máy quản trị và gửi dữ liệu vào API của ứng dụng Render; cập nhật web app không tự cập nhật tiến trình Data Hub trên Windows.
 
 Khi Data Hub mất kết nối, Sao Việt mất dòng đầu hoặc Tamthu báo sai số dòng, kiểm tra cấu hình local, heartbeat và trạng thái nguồn trước khi thay đổi dữ liệu production.
 
