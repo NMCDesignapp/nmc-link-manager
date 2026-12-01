@@ -12134,6 +12134,8 @@ export default function QuanLyPage() {
           )}
         </div>
       </div>
+      {/* Đột phá số lượng – Bùng nổ Sao Việt: chỉ hiện ở Quản lý; ẩn khi xem từ app KPI */}
+      {!isEmbedded && (
       <button
         type="button"
         onClick={() => navigateTo({ sheet: 'clb-saoviet', clbsvOpen: 'bung-no-sao-viet' })}
@@ -12147,6 +12149,7 @@ export default function QuanLyPage() {
         </div>
         <ChevronRight className="w-4 h-4 text-amber-300" />
       </button>
+      )}
       <div className="mb-5">
         <h3 className="mb-2 text-[11px] font-extrabold uppercase tracking-[0.14em] text-amber-300">
           Sao Việt toàn chặng
@@ -12197,11 +12200,14 @@ export default function QuanLyPage() {
           })}
         </div>
       </div>
+      {/* isEmbedded (app KPI): đã ẩn Đột phá + Tiến độ gia nhập — khối chỉ còn thi đua chuyển sang CLB */}
+      {(!isEmbedded || savedContestsList.some(isClbTransferredContest)) && (
+      <>
       <h3 className="mb-2 text-[11px] font-extrabold uppercase tracking-[0.14em] text-blue-200">
         Chương trình CLB Sao Việt
       </h3>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {(isEmbedded ? visibleClbSaoVietItems : CLBSV_ITEMS).map(item => {
+        {(isEmbedded ? visibleClbSaoVietItems.filter((item) => item.key !== 'tien-do') : CLBSV_ITEMS).map(item => {
           const IIcon = item.icon;
           const posterUrl = clbsvPosters[item.key] || '';
           return (
@@ -12255,7 +12261,14 @@ export default function QuanLyPage() {
             </React.Fragment>
           );
         })}
+        {isEmbedded && savedContestsList.some(isClbTransferredContest) && (
+          <div className="sm:col-span-3 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {savedContestsList.filter(isClbTransferredContest).map(contest => renderSavedProgramCard(contest, 'clb-saoviet'))}
+          </div>
+        )}
       </div>
+      </>
+      )}
     </div>
   );
 
@@ -12366,6 +12379,8 @@ export default function QuanLyPage() {
 
   const renderCLBSaoViet = () => {
     if (clbsvOpen?.startsWith('saved-')) return renderSavedContest(clbsvOpen.slice(6));
+    // Xem từ app KPI (isEmbedded): Đột phá + Tiến độ gia nhập đã ẩn → luôn quay về danh sách tổng quan.
+    if (isEmbedded && (clbsvOpen === 'bung-no-sao-viet' || clbsvOpen === 'tien-do')) return renderCLBSaoVietList();
     if (clbsvOpen === 'bung-no-sao-viet') return <SaoVietBreakthrough
       sources={saovietManualData}
       personalTiers={SV1_THRESHOLDS}
