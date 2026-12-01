@@ -9142,9 +9142,10 @@ export default function QuanLyPage() {
                   </>
                 )}
               </div>
-              {/* Bộ lọc tháng + nhóm dùng chung cho các chính sách */}
+              {/* Bộ lọc tháng + nhóm dùng chung cho các chính sách — nằm gọn trong cột phải,
+                  cạnh poster, căn đối với ô tổng hợp phía trên (bỏ lớp đè -mt-5 cũ) */}
               {true && (
-                <div className="flex items-center gap-1 -mt-5 relative z-[950] sticky top-0 rounded-md border border-emerald-400/70 bg-slate-900/95 p-1 shadow-lg">
+                <div className="flex flex-1 items-center gap-1 relative z-[950] rounded-md border border-emerald-400/70 bg-slate-900/95 p-1 shadow-lg">
                   <div className="relative flex-1 min-h-0 z-[200] flex items-center gap-1">
                     {renderPolicyMonthPicker(true)}
                     <button
