@@ -2,7 +2,7 @@
 /* Compare AFYP between KPI page and quan-ly page using live API data */
 // Use built-in fetch (Node 18+)
 
-const PROD = 'https://nc-link.vercel.app';
+const PROD = 'https://nmc-link-manager.onrender.com';
 
 async function getJSON(path: string): Promise<any> {
   const res = await fetch(PROD + path);

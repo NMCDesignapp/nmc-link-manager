@@ -22,7 +22,7 @@ test('only acknowledged sync, never heartbeat/export time; missing, invalid and 
   assert.match(buildContestCommunication(config(),{},now).text,/Chưa xác định/);
 });
 test('communication keeps the progress essentials and omits contest mechanics', () => {
-  const detailUrl = contestProgramUrl('https://nc-link.onrender.com', 'contest 42');
+  const detailUrl = contestProgramUrl('https://nmc-link-manager.onrender.com', 'contest 42');
   const result = buildContestCommunication(config(),settings,now,undefined,detailUrl);
   assert.match(result.text,/27\/10\/2026/);
   assert.match(result.text,/HÔM NAY VÀ NGÀY MAI/);
@@ -33,7 +33,7 @@ test('communication keeps the progress essentials and omits contest mechanics', 
   assert.equal(result.lines.at(-1)?.text, `🔗 Địa chỉ chương trình: ${detailUrl}`);
   assert.ok(result.text.includes(`🔗 Địa chỉ chương trình: ${detailUrl}`));
   assert.equal(result.text, result.lines.map(line => line.text).join('\n\n'));
-  assert.equal(detailUrl, 'https://nc-link.onrender.com/c/contest%2042');
+  assert.equal(detailUrl, 'https://nmc-link-manager.onrender.com/c/contest%2042');
   assert.equal(result.lines.find(x=>x.tone==='urgent')?.emphasis,true);
   assert.equal(result.text.split('\n\n').length, result.lines.length);
 });

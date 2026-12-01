@@ -108,7 +108,7 @@ echo Neu can khoi dong lai thu cong: %TARGET%\RESTART-DATA-HUB.cmd
 echo ============================================================
 
 timeout /t 8 /nobreak >nul
-powershell -NoProfile -ExecutionPolicy Bypass -Command "try { $r=Invoke-RestMethod 'https://nc-link.vercel.app/api/sync-source' -TimeoutSec 20; Write-Host ('Main App: source=' + $r.source + ', dataHubOnline=' + $r.dataHubOnline + ', lastSeenAt=' + $r.lastSeenAt + ', lastSyncAt=' + $r.lastSyncAt) } catch { Write-Host ('Khong doc duoc trang thai Main App: ' + $_.Exception.Message) }"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "try { $r=Invoke-RestMethod 'https://nmc-link-manager.onrender.com/api/sync-source' -TimeoutSec 20; Write-Host ('Main App: source=' + $r.source + ', dataHubOnline=' + $r.dataHubOnline + ', lastSeenAt=' + $r.lastSeenAt + ', lastSyncAt=' + $r.lastSyncAt) } catch { Write-Host ('Khong doc duoc trang thai Main App: ' + $_.Exception.Message) }"
 
 echo.
 echo Neu dong tren hien dataHubOnline=True thi ket noi da thanh cong.

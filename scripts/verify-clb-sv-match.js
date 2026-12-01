@@ -1,7 +1,7 @@
 // Verify CLB SAO VIỆT TN-KTM + TN-TD columns match SAO VIỆT TOÀN CHẶNG TN-KTM + TN-TD
 // Reads both APIs and checks data alignment by agentCode.
 
-const BASE = process.env.NEXT_PUBLIC_BASE_URL || 'https://nc-link.vercel.app';
+const BASE = process.env.NEXT_PUBLIC_BASE_URL || 'https://nmc-link-manager.onrender.com';
 
 async function fetchJson(path) {
   const url = `${BASE}${path}`;

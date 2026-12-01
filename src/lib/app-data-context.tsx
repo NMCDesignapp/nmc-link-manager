@@ -4,7 +4,7 @@
  * AppDataContext — Bộ tải dữ liệu toàn cục.
  *
  * Mục tiêu:
- *  - Khi ứng dụng nc-link.vercel.app được mở, preload tất cả dữ liệu 1 lần
+ *  - Khi ứng dụng chính được mở, preload tất cả dữ liệu 1 lần
  *    (contracts, leaders, revenue, staff, recruiters, tuyen-ngang,
  *     structure: phong/ad/bannhom/tvv, clb-members, pending-members,
  *     quan-ly/all, settings, contests).

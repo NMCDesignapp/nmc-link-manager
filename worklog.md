@@ -26,14 +26,14 @@ Work Log:
 Stage Summary — CÁC QUY TẮC CỐ ĐỊNH (đọc kỹ mỗi lần làm việc):
 
 ## 1. Hosting hiện hành (RENDER + CLOUDFLARE — quy tắc thay thế Vercel, cập nhật 20/11/2026)
-- **Main App: https://nc-link.onrender.com** (Render Free, Dockerfile, region singapore, project `nc-link`; autoDeploy từ main ~15-20 phút, KHÔNG phải 90s Vercel nữa)
+- **Main App: https://nmc-link-manager.onrender.com** (Render Free, Dockerfile, region singapore, project `nmc-link-manager` — cập nhật 01/12/2026: nc-link.onrender.com đã chết 404); autoDeploy từ main ~15-20 phút, KHÔNG phải 90s Vercel nữa)
 - **KPI standalone: https://kpi-nc-link.chaunm2312.workers.dev** (Cloudflare Workers, OpenNext; CI: `.github/workflows/deploy-kpi-cloudflare.yml` — workflow_dispatch, secrets `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` đã cấu hình)
 - **Redirect domain: angiang2026.vercel.app + angiang2026-nhom.vercel.app + angiang2026-kpi.vercel.app → KPI** (Vercel team `domain8-87a6` — thyphuonghuynh@gmail.com, project `angiang2026`)
 - **Địa chỉ CŨ ĐÃ CHẾT (402 pause, TUYỆT ĐỐI KHÔNG dùng trong code mới): nc-link.vercel.app, nc-link-ashen.vercel.app**
 - **DB: Supabase Postgres giữ nguyên mọi host** (POSTGRES_PRISMA_URL, transaction pooler 6543, connection_limit 3)
 
 ## 1b. Quy trình deploy hiện hành
-- Main App: `git push origin main` → Render autoDeploy → verify: curl `https://nc-link.onrender.com/api/health` phải HTTP 200 + `db.status = connected`
+- Main App: `git push origin main` → Render autoDeploy → verify: curl `https://nmc-link-manager.onrender.com/api/health` phải HTTP 200 + `db.status = connected`
 - KPI: GitHub Actions → "Deploy standalone KPI to Cloudflare" → **Run workflow trên branch main LATEST commit** → chờ đủ 8-12 phút (run xong chỉ trong ~1 phút là có vấn đề) → verify:
   - fetch `https://kpi-nc-link.chaunm2312.workers.dev/` + mọi chunk `/_next/static/chunks/*.js` → đếm `nc-link.vercel.app` = **0** và `nc-link.onrender.com` > 0
   - `https://kpi-nc-link.chaunm2312.workers.dev/api/health` = HTTP 200 + db connected

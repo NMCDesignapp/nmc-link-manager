@@ -5,7 +5,7 @@
 //
 // Usage: node scripts/migrate-posters-to-bytea.js
 
-const BASE = process.env.NEXT_PUBLIC_BASE_URL || 'https://nc-link.vercel.app';
+const BASE = process.env.NEXT_PUBLIC_BASE_URL || 'https://nmc-link-manager.onrender.com';
 
 async function fetchJson(path, opts = {}) {
   const r = await fetch(`${BASE}${path}`, opts);

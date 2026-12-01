@@ -8,7 +8,7 @@ import { join } from 'path';
 // Backup files nằm trong /backups/20260712_195857/ (checkout từ branch db-backups).
 //
 // Cách dùng:
-//   curl -X POST https://nc-link.vercel.app/api/admin/restore-data
+//   curl -X POST https://nmc-link-manager.onrender.com/api/admin/restore-data
 //
 // Logic:
 //   1. Đọc tất cả file JSON trong backups/20260712_195857/
@@ -367,7 +367,7 @@ export async function GET() {
   return NextResponse.json({
     message: 'POST to this endpoint to restore data from backup (2026-07-12)',
     backupPath: '/backups/20260712_195857/',
-    usage: 'curl -X POST https://nc-link.vercel.app/api/admin/restore-data',
+    usage: 'curl -X POST https://nmc-link-manager.onrender.com/api/admin/restore-data',
     warning: 'This will DELETE all existing data and replace with backup data!',
   });
 }
