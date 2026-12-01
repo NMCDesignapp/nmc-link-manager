@@ -185,6 +185,18 @@ npm run build
 
 Dockerfile production ở root dùng Node 22, build bằng `npm run build`, sau đó chạy Next standalone bằng `node server.js`. Mọi thay đổi phải tương thích Dockerfile này. Không chạy lệnh deploy Vercel/Cloudflare/Netlify.
 
+### Xác thực API (proxy.ts + src/lib/api-write-guard.ts)
+
+Mọi request tới `/api/*` đi qua `proxy.ts` (middleware Next 16 chạy trên Node runtime; `middleware.ts` cũ sẽ bị đóng gói cho Edge và không đọc được biến môi trường lúc chạy) với thứ tự:
+
+- GET/HEAD/OPTIONS công khai cho người xem, trừ nhóm chỉ admin được đọc: `/api/admin/*` (không gồm `/api/admin/session`), `/api/import-csv`, `/api/proxy`.
+- Cookie phiên quản trị `nmc_contest_admin` (do `/api/admin/session` cấp) mở mọi route. Đây là cách KPI lưu Kế hoạch khung (`/api/kpi-target-registrations`) sau khi người dùng nhập mật khẩu.
+- Token Data Hub (`x-nmc-data-hub-token`) chỉ được chấp nhận trên `/api/sync`, `/api/structure/sync`, `/api/saoviet-data/sync`, `/api/tamthu-detail`, `/api/data-hub/*`, `/api/sync-source`.
+- Nhóm ghi dùng chung chỉ cần cùng origin: `/api/calendar`, `/api/saoviet-data/sync(-all)` (AppDataContext khi nguồn Google), `/api/contests` (trang Thi đua lưu chương trình; dấu duyệt vẫn do admin kiểm tra).
+- Còn lại trả 401 `Cần đăng nhập quản trị`; thiếu/cross-origin trả 403.
+
+Khi thêm route ghi mới, mặc định route đó cần phiên quản trị; chỉ đưa vào danh sách dùng chung trong `api-write-guard.ts` khi người xem thường thật sự phải ghi. Kiểm tra bằng `npm run test:api-guard`.
+
 ## 9. Khi tài liệu và mã không khớp
 
 Thứ tự tin cậy:
