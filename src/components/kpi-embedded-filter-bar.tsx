@@ -94,6 +94,9 @@ const findPrimaryTarget = (): FilterTarget | null => {
   const params = new URLSearchParams(window.location.search);
   if (window.location.pathname !== '/quan-ly' || !SUPPORTED_SHEETS.has(params.get('sheet') || '')) return null;
   if (document.documentElement.getAttribute('data-kpi-embed') !== '1') return null;
+  // Trang Chính sách (sheet=report) đã có sẵn bộ lọc Tháng + Nhóm trong giao diện trang,
+  // nên không render thanh lọc nhóm/tìm tên đè lên poster (chỉ Sao Việt / CLB / Thi đua dùng).
+  if (params.get('sheet') === 'report') return null;
 
   const seen = new Set<HTMLTableElement>();
   const candidates: Array<{ root: HTMLElement; table: HTMLTableElement; score: number }> = [];
