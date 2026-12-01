@@ -2367,7 +2367,6 @@ export default function QuanLyPage() {
   const [settingsNhomFilter, setSettingsNhomFilter] = useState<string>('');
 
   // Report state
-  const [reportSubject, setReportSubject] = useState<'phong' | 'ad' | 'nhom' | 'ntd'>('nhom');
   const [reportColumn, setReportColumn] = useState<string>('pdt10DT');
   const [reportColumn2, setReportColumn2] = useState<string>('');
   const [reportTVVm, setReportTVVm] = useState<boolean>(false);
@@ -5575,25 +5574,18 @@ export default function QuanLyPage() {
 
   // Thưởng Quý TVV filters
   const [quyTvvNhomFilter, setQuyTvvNhomFilter] = useState<string[]>([]);
-  const [quyTvvNameFilter, setQuyTvvNameFilter] = useState<string>('');
   // Thưởng TVVm filters
   const [tvvmNhomFilter, setTvvmNhomFilter] = useState<string[]>([]);
-  const [tvvmNameFilter, setTvvmNameFilter] = useState<string>('');
   // Thưởng NS tháng TVV filters
   const [nsTvvNhomFilter, setNsTvvNhomFilter] = useState<string[]>([]);
-  const [nsTvvNameFilter, setNsTvvNameFilter] = useState<string>('');
   // Thưởng Tuyển Luyện filters
   const [tuyenLuyenNhomFilter, setTuyenLuyenNhomFilter] = useState<string[]>([]);
-  const [tuyenLuyenNameFilter, setTuyenLuyenNameFilter] = useState<string>('');
   // Thưởng Đồng Hành filters
   const [dongHanhNhomFilter, setDongHanhNhomFilter] = useState<string[]>([]);
-  const [dongHanhNameFilter, setDongHanhNameFilter] = useState<string>('');
   // Thưởng Quý TN filters
   const [quyTnNhomFilter, setQuyTnNhomFilter] = useState<string[]>([]);
-  const [quyTnNameFilter, setQuyTnNameFilter] = useState<string>('');
   // Thưởng PTKD TN filters
   const [ptkdNhomFilter, setPtkdNhomFilter] = useState<string[]>([]);
-  const [ptkdNameFilter, setPtkdNameFilter] = useState<string>('');
   // Tháng báo cáo chính sách: dữ liệu vẫn dùng cùng nguồn contracts, chỉ thay đổi kỳ tính.
   const [policyMonth, setPolicyMonth] = useState(() => new Date().getMonth() + 1);
   const [policyMonthLoading, setPolicyMonthLoading] = useState(false);
@@ -5746,13 +5738,13 @@ export default function QuanLyPage() {
     activeSheet,
     policyOpen,
     // Filter state của TẤT CẢ policy (TVV + TN) — trước đây thiếu 3 TN policy
-    tvvmNhomFilter, tvvmNameFilter,
-    nsTvvNhomFilter, nsTvvNameFilter,
-    quyTvvNhomFilter, quyTvvNameFilter,
-    ptkdNhomFilter, ptkdNameFilter,
-    tuyenLuyenNhomFilter, tuyenLuyenNameFilter,
-    dongHanhNhomFilter, dongHanhNameFilter,
-    quyTnNhomFilter, quyTnNameFilter,
+    tvvmNhomFilter,
+    nsTvvNhomFilter,
+    quyTvvNhomFilter,
+    ptkdNhomFilter,
+    tuyenLuyenNhomFilter,
+    dongHanhNhomFilter,
+    quyTnNhomFilter,
     // Data sources — khi fetch xong, bảng re-render với data-policy-count mới,
     // useEffect phải fire lại để đọc giá trị mới và update ô tổng hợp + footer
     contracts, tvvStructList, leaders, recruiters, banNhomList, adList,
@@ -6807,7 +6799,6 @@ export default function QuanLyPage() {
     // Apply filters (TVVm)
     const filteredTvvmRows = tvvmRows.filter(row => {
       if (tvvmNhomFilter.length > 0 && !tvvmNhomFilter.includes(row.nhom)) return false;
-      if (tvvmNameFilter && !row.hoTen.toLowerCase().includes(tvvmNameFilter.toLowerCase()) && !row.maTVV.toLowerCase().includes(tvvmNameFilter.toLowerCase())) return false;
       return true;
     });
     // Re-assign STT after filter
@@ -7031,7 +7022,6 @@ export default function QuanLyPage() {
     // Apply NHÓM filter
     const filteredRows = tvvRows.filter(row => {
       if (quyTvvNhomFilter.length > 0 && !quyTvvNhomFilter.includes(row.nhom)) return false;
-      if (quyTvvNameFilter && !row.hoTen.toLowerCase().includes(quyTvvNameFilter.toLowerCase()) && !row.maTVV.toLowerCase().includes(quyTvvNameFilter.toLowerCase())) return false;
       return true;
     });
 
@@ -7159,8 +7149,9 @@ export default function QuanLyPage() {
 
   // ========== THƯỞNG NĂNG SUẤT THÁNG TVV ==========
   const renderThuongNSThangTVV = () => {
-    const currentYear = new Date().getFullYear();
-    const currentMonth = new Date().getMonth() + 1; // 1-12
+    // Dùng tháng đang chọn ở bộ lọc tháng (không dùng new Date()) để bảng chạy theo tháng đã chọn.
+    const currentYear = policyYear;
+    const currentMonth = policyMonth; // 1-12
     const prevMonth = currentMonth === 1 ? 12 : currentMonth - 1;
     const prevMonthYear = currentMonth === 1 ? currentYear - 1 : currentYear;
 
@@ -7253,7 +7244,6 @@ export default function QuanLyPage() {
     // Apply filters
     const filteredRows = tvvRows.filter(row => {
       if (nsTvvNhomFilter.length > 0 && !nsTvvNhomFilter.includes(row.nhom)) return false;
-      if (nsTvvNameFilter && !row.hoTen.toLowerCase().includes(nsTvvNameFilter.toLowerCase()) && !row.maTVV.toLowerCase().includes(nsTvvNameFilter.toLowerCase())) return false;
       return true;
     });
 
@@ -7524,7 +7514,6 @@ export default function QuanLyPage() {
     // File doanh số chỉ để tính toán, không filter đối tượng
     const filteredRows = ntdRows.filter(row => {
       if (tuyenLuyenNhomFilter.length > 0 && !tuyenLuyenNhomFilter.includes(row.nhom)) return false;
-      if (tuyenLuyenNameFilter && !row.hoTen.toLowerCase().includes(tuyenLuyenNameFilter.toLowerCase()) && !row.maNTD.toLowerCase().includes(tuyenLuyenNameFilter.toLowerCase())) return false;
       return true;
     });
     filteredRows.forEach((row, idx) => { row.stt = idx + 1; });
@@ -7791,7 +7780,6 @@ export default function QuanLyPage() {
       // NGUYÊN TẮC: hiển thị TẤT CẢ đối tượng TTN (trưởng nhóm từ cấu trúc)
       // File doanh số chỉ để tính toán, không filter đối tượng
       if (dongHanhNhomFilter.length > 0 && !dongHanhNhomFilter.includes(row.nhom)) return false;
-      if (dongHanhNameFilter && !row.hoTen.toLowerCase().includes(dongHanhNameFilter.toLowerCase()) && !row.maTTN.toLowerCase().includes(dongHanhNameFilter.toLowerCase())) return false;
       return true;
     });
     filteredRows.forEach((row, idx) => { row.stt = idx + 1; });
@@ -8028,7 +8016,6 @@ export default function QuanLyPage() {
       // File doanh số chỉ để tính toán (FYP, tiền thưởng), KHÔNG dùng để filter đối tượng
       // Chỉ filter theo NHÓM và search — không filter theo FYP/IP/SLTVVm
       if (quyTnNhomFilter.length > 0 && !quyTnNhomFilter.includes(row.nhom)) return false;
-      if (quyTnNameFilter && !row.hoTen.toLowerCase().includes(quyTnNameFilter.toLowerCase()) && !row.maTN.toLowerCase().includes(quyTnNameFilter.toLowerCase())) return false;
       return true;
     });
     filteredRows.forEach((row, idx) => { row.stt = idx + 1; });
@@ -8281,7 +8268,6 @@ export default function QuanLyPage() {
     const filteredRows = tnRows.filter(row => {
       // NGUYÊN TẮC: hiển thị TẤT CẢ đối tượng TN từ DS TB/TN
       if (ptkdNhomFilter.length > 0 && !ptkdNhomFilter.includes(row.nhom)) return false;
-      if (ptkdNameFilter && !row.hoTen.toLowerCase().includes(ptkdNameFilter.toLowerCase()) && !row.maTN.toLowerCase().includes(ptkdNameFilter.toLowerCase())) return false;
       return true;
     });
     filteredRows.forEach((row, idx) => { row.stt = idx + 1; });
@@ -8410,8 +8396,8 @@ export default function QuanLyPage() {
   //   - relMonth 3-5: nếu đạt cum3 → 24tr - tổng thưởng tháng 1-3
   //   - relMonth < 3: —
   const renderThuongTuyenNgang = () => {
-    const currentYear = new Date().getFullYear();
-    const currentMonth = new Date().getMonth() + 1;
+    const currentYear = policyYear;
+    const currentMonth = policyMonth;
     const HEADER_BG = '#065F46';
     const SUB_HEADER_BG = '#047857';
     const HDC_IP_THRESHOLD = 12_000_000;
@@ -8907,16 +8893,6 @@ export default function QuanLyPage() {
     const isTvvPolicy = ['tvvm', 'ns-tvv', 'quy-tvv'].includes(policyOpen);
 
     // Determine filter state + nhom list based on policy
-    const nameFilter = isTvvPolicy ? (
-      policyOpen === 'tvvm' ? tvvmNameFilter :
-      policyOpen === 'ns-tvv' ? nsTvvNameFilter :
-      quyTvvNameFilter
-    ) : '';
-    const setNameFilter = isTvvPolicy ? (
-      policyOpen === 'tvvm' ? setTvvmNameFilter :
-      policyOpen === 'ns-tvv' ? setNsTvvNameFilter :
-      setQuyTvvNameFilter
-    ) : () => {};
     const nhomFilter = isTvvPolicy ? (
       policyOpen === 'tvvm' ? tvvmNhomFilter :
       policyOpen === 'ns-tvv' ? nsTvvNhomFilter :
@@ -11964,10 +11940,10 @@ export default function QuanLyPage() {
   const handleDownloadCommunicationCollection = async (kind: 'policy' | 'contest') => {
     if (isEmbedded || clbsvImageExporting || bulkImageExporting) return;
     const original = { activeSheet, policyOpen, saovietOpen, savedContestsList,
-      quyTvvNhomFilter, quyTvvNameFilter, tvvmNhomFilter, tvvmNameFilter,
-      nsTvvNhomFilter, nsTvvNameFilter, tuyenLuyenNhomFilter, tuyenLuyenNameFilter,
-      dongHanhNhomFilter, dongHanhNameFilter, quyTnNhomFilter, quyTnNameFilter,
-      ptkdNhomFilter, ptkdNameFilter };
+      quyTvvNhomFilter, tvvmNhomFilter,
+      nsTvvNhomFilter, tuyenLuyenNhomFilter,
+      dongHanhNhomFilter, quyTnNhomFilter,
+      ptkdNhomFilter };
     const paint = async () => {
       await new Promise<void>(resolve => window.requestAnimationFrame(() => window.requestAnimationFrame(() => resolve())));
       await new Promise<void>(resolve => window.setTimeout(resolve, 0));
@@ -11987,13 +11963,13 @@ export default function QuanLyPage() {
     try {
       // Hủy lọc tạm thời để bộ ảnh của từng chính sách lấy toàn bộ danh sách.
       if (kind === 'policy') {
-        setQuyTvvNhomFilter([]); setQuyTvvNameFilter('');
-        setTvvmNhomFilter([]); setTvvmNameFilter('');
-        setNsTvvNhomFilter([]); setNsTvvNameFilter('');
-        setTuyenLuyenNhomFilter([]); setTuyenLuyenNameFilter('');
-        setDongHanhNhomFilter([]); setDongHanhNameFilter('');
-        setQuyTnNhomFilter([]); setQuyTnNameFilter('');
-        setPtkdNhomFilter([]); setPtkdNameFilter('');
+        setQuyTvvNhomFilter([]);
+        setTvvmNhomFilter([]);
+        setNsTvvNhomFilter([]);
+        setTuyenLuyenNhomFilter([]);
+        setDongHanhNhomFilter([]);
+        setQuyTnNhomFilter([]);
+        setPtkdNhomFilter([]);
       }
 
       let contestPrograms: any[] = [];
@@ -12083,13 +12059,13 @@ export default function QuanLyPage() {
       if (kind === 'policy') setPolicyOpen(null);
       else setSaovietOpen(null);
       await paint();
-      setQuyTvvNhomFilter(original.quyTvvNhomFilter); setQuyTvvNameFilter(original.quyTvvNameFilter);
-      setTvvmNhomFilter(original.tvvmNhomFilter); setTvvmNameFilter(original.tvvmNameFilter);
-      setNsTvvNhomFilter(original.nsTvvNhomFilter); setNsTvvNameFilter(original.nsTvvNameFilter);
-      setTuyenLuyenNhomFilter(original.tuyenLuyenNhomFilter); setTuyenLuyenNameFilter(original.tuyenLuyenNameFilter);
-      setDongHanhNhomFilter(original.dongHanhNhomFilter); setDongHanhNameFilter(original.dongHanhNameFilter);
-      setQuyTnNhomFilter(original.quyTnNhomFilter); setQuyTnNameFilter(original.quyTnNameFilter);
-      setPtkdNhomFilter(original.ptkdNhomFilter); setPtkdNameFilter(original.ptkdNameFilter);
+      setQuyTvvNhomFilter(original.quyTvvNhomFilter);
+      setTvvmNhomFilter(original.tvvmNhomFilter);
+      setNsTvvNhomFilter(original.nsTvvNhomFilter);
+      setTuyenLuyenNhomFilter(original.tuyenLuyenNhomFilter);
+      setDongHanhNhomFilter(original.dongHanhNhomFilter);
+      setQuyTnNhomFilter(original.quyTnNhomFilter);
+      setPtkdNhomFilter(original.ptkdNhomFilter);
       setSavedContestsList(original.savedContestsList);
       setPolicyOpen(original.policyOpen);
       setSaovietOpen(original.saovietOpen);
