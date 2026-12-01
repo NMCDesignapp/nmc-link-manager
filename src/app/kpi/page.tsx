@@ -3893,6 +3893,8 @@ interface GroupDetail { name: string; maBanNhom: string; tenAD: string; maAD: st
 
 /* ================= CONSTANTS ================= */
 const MONTHS = ['01','02','03','04','05','06','07','08','09','10','11','12'];
+// Năm xem được trong mục Kế hoạch khung (mặc định = năm hiện tại).
+const CAL_YEARS = [2026, 2027];
 const WEEKDAY_NAMES = ['CN','T2','T3','T4','T5','T6','T7'];
 
 /* ================= CUSTOM DATE PICKER (light theme, matches cal-field-input) ================= */
@@ -5256,6 +5258,8 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   const NOW = useMemo(() => new Date(), []);
   const CUR_YEAR = NOW.getFullYear();
   const CUR_MONTH = String(NOW.getMonth() + 1).padStart(2, '0');
+  // Năm đang xem trong Kế hoạch khung — cho phép xem trước 2027, không ảnh hưởng dữ liệu 2026.
+  const [calYear, setCalYear] = useState(CUR_YEAR);
 
   /* Fetch data — dùng dữ liệu đã preload từ AppDataContext (load 1 lần khi app mở).
      Trang KPI chỉ đọc context, không tự fetch lại khi mount. */
@@ -5514,11 +5518,11 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   }, []);
 
   const refreshCalendarEvents = useCallback(async (force = false) => {
-    const month = `${CUR_YEAR}-${calMonth}`;
+    const month = `${calYear}-${calMonth}`;
     const events = await loadCalendarMonth(month, force);
-    if (`${CUR_YEAR}-${calMonthRef.current}` === month) setCalendarEvents(events);
+    if (`${calYear}-${calMonthRef.current}` === month) setCalendarEvents(events);
     return events;
-  }, [calMonth, CUR_YEAR, loadCalendarMonth]);
+  }, [calMonth, calYear, loadCalendarMonth]);
 
   // Tải nền riêng tháng hiện tại ngay khi KPI mount để mở Kế hoạch khung gần như tức thì.
   useEffect(() => {
@@ -5531,7 +5535,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   // Các tháng khác chỉ được tải khi người dùng đang xem và chọn đúng tháng đó.
   useEffect(() => {
     if (view !== 'calendar') return;
-    const month = `${CUR_YEAR}-${calMonth}`;
+    const month = `${calYear}-${calMonth}`;
     const cached = calendarEventsCacheRef.current.get(month);
     if (cached) {
       setCalendarEvents(cached);
@@ -5539,7 +5543,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
     }
     setCalendarEvents([]);
     void refreshCalendarEvents();
-  }, [view, calMonth, CUR_YEAR, refreshCalendarEvents]);
+  }, [view, calMonth, calYear, refreshCalendarEvents]);
 
   /* Calendar edit handlers */
   const CAL_PLAN_SCOPES = ['Công ty', 'Phòng PTKD 1', 'Phòng PTKD 2', 'Phòng PTKD 3', 'Phòng HTKD'];
@@ -5681,7 +5685,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
         });
         setCalPendingEdit(null);
       } else {
-        setCalEditForm({ id: null, date: `${CUR_YEAR}-${calMonth}-01`, title: '', owners: [], ownerCustom: '' });
+        setCalEditForm({ id: null, date: `${calYear}-${calMonth}-01`, title: '', owners: [], ownerCustom: '' });
       }
       setCalEditError(null);
       setCalEditOpen(true);
@@ -5713,7 +5717,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   };
 
   const openCalEditForNew = () => {
-    setCalEditForm({ id: null, date: `${CUR_YEAR}-${calMonth}-01`, title: '', owners: [], ownerCustom: '' });
+    setCalEditForm({ id: null, date: `${calYear}-${calMonth}-01`, title: '', owners: [], ownerCustom: '' });
     setCalEditError(null);
     setCalEditOpen(true);
   };
@@ -6463,23 +6467,23 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   const calendarRows = useMemo(() => {
     const monthNum = parseInt(calMonth, 10);
     if (!monthNum) return [];
-    const daysInMonth = new Date(CUR_YEAR, monthNum, 0).getDate();
+    const daysInMonth = new Date(calYear, monthNum, 0).getDate();
     const rows: { day: number; weekday: number; events: CalendarEvent[]; isToday: boolean; isWeekend: boolean; isSunday: boolean }[] = [];
 
     for (let day = 1; day <= daysInMonth; day++) {
-      const dateObj = new Date(CUR_YEAR, monthNum - 1, day);
+      const dateObj = new Date(calYear, monthNum - 1, day);
       const weekday = dateObj.getDay();
-      const dateStr = `${CUR_YEAR}-${calMonth}-${String(day).padStart(2, '0')}`;
+      const dateStr = `${calYear}-${calMonth}-${String(day).padStart(2, '0')}`;
       const dayEvents = calendarEvents.filter(e => e.date === dateStr && eventMatchesCalScope(e, calScope));
       rows.push({
         day, weekday, events: dayEvents,
-        isToday: day === NOW.getDate() && calMonth === CUR_MONTH,
+        isToday: calYear === CUR_YEAR && day === NOW.getDate() && calMonth === CUR_MONTH,
         isWeekend: weekday === 6,
         isSunday: weekday === 0,
       });
     }
     return rows;
-  }, [calMonth, calScope, CUR_YEAR, calendarEvents, NOW, CUR_MONTH]);
+  }, [calMonth, calScope, calYear, CUR_YEAR, CUR_MONTH, calendarEvents, NOW]);
 
   /* Render AFYP Chart SVG — with KH line */
   const renderChart = () => {
@@ -7963,6 +7967,20 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
             </button>
           </div>
           <div className="sub-line-wrap"><div className="sub-line" /></div>
+          {/* Bộ chọn năm Kế hoạch khung: 2026 giữ nguyên như hiện tại, 2027 để xem/lập kế hoạch năm tới */}
+          <div className="cal-filter" aria-label="Chọn năm kế hoạch khung">
+            {CAL_YEARS.map(y => (
+              <button
+                key={y}
+                type="button"
+                className={`cal-fbtn ${calYear === y ? 'on' : ''}`}
+                onClick={() => setCalYear(y)}
+                title={`Xem kế hoạch khung năm ${y}`}
+              >
+                {y}
+              </button>
+            ))}
+          </div>
           <div className="cal-filter">
             {MONTHS.map(m => (
               <button key={m} className={`cal-fbtn ${calMonth === m ? 'on' : ''}`} onClick={() => setCalMonth(m)}>T{parseInt(m)}</button>
