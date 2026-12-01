@@ -12,6 +12,7 @@
     "lint": "eslint .",
     "test:contest-excel": "node --experimental-strip-types --test tests/contest-excel-matrix.test.ts",
     "test:contest-top": "node --experimental-strip-types --test tests/contest-combined-top-ranking.test.ts",
+    "test:api-guard": "node --experimental-strip-types --test tests/api-write-guard.test.ts tests/contest-approval-security.test.ts",
     "postinstall": "node scripts/prepare-contest-combined-top-ranking.js && node scripts/apply-contest-combined-top-ranking.js --schema-only && node scripts/ensure-render-prisma-binary-target.js && prisma generate"
   },
   "dependencies": {
