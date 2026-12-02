@@ -178,7 +178,7 @@ interface SavedContest {
   secondaryLuotHDMin?: number; secondaryLuotHDCMin?: number;
   secondaryLuotHDFilter?: string; secondaryLuotHDCFilter?: string;
   secondaryTotalAFYPMin?: number; secondaryTotalIPMin?: number;
-  secondaryContractCountMin?: number; secondaryContractIPMin?: number;
+  secondaryContractCountMin?: number; secondaryContractIPMin?: number; secondaryContractAFYPMin?: number;
   hideNotAchieved?: boolean; includeIndividualNTD?: boolean; includeIndividualTN?: boolean;
   luotHDThreshold?: number; luotHDCTThreshold?: number;
   tvv90MaxMonths?: number; tvv90MinIP?: number;
@@ -846,6 +846,7 @@ function ThiDuaPageInner() {
   const [secondaryTotalIPMin, setSecondaryTotalIPMin] = useState(0);
   const [secondaryContractCountMin, setSecondaryContractCountMin] = useState(0);
   const [secondaryContractIPMin, setSecondaryContractIPMin] = useState(0);
+  const [secondaryContractAFYPMin, setSecondaryContractAFYPMin] = useState(0);
   // Options
   const [hideNotAchieved, setHideNotAchieved] = useState(false);
   const [includeIndividualNTD, setIncludeIndividualNTD] = useState(false);
@@ -1950,8 +1951,8 @@ function ThiDuaPageInner() {
   }, [displayContracts, targetType, conditionType, leadersList, recruiterList, subjectCodes, includeIndividualTN, groupLeaderScope, luotHDThreshold, luotHDCTThreshold, tvv90MaxMonths, tvv90MinIP, tvvStructList, calculateLuotWithStructure]);
 
   const phaseConfig = useMemo(() => parseContestConfig({
-    conditionType, targetType, includeIndividualNTD, recruitedAgentScope, usePhase2, phase2StartDate, phase2EndDate, luotHDThreshold, luotHDCTThreshold, tvv90MaxMonths, tvv90MinIP, useSecondaryCondition, secondaryTotalAFYPMin, secondaryTotalIPMin, secondaryContractCountMin, secondaryContractIPMin, secondaryLuotHDMin, secondaryLuotHDCMin, secondaryLuotHDFilter, secondaryLuotHDCFilter, bonusTiers: JSON.stringify(bonusTiers), bonusTiers2: JSON.stringify(bonusTiers2),
-  }), [conditionType, targetType, includeIndividualNTD, recruitedAgentScope, usePhase2, phase2StartDate, phase2EndDate, luotHDThreshold, luotHDCTThreshold, tvv90MaxMonths, tvv90MinIP, useSecondaryCondition, secondaryTotalAFYPMin, secondaryTotalIPMin, secondaryContractCountMin, secondaryContractIPMin, secondaryLuotHDMin, secondaryLuotHDCMin, secondaryLuotHDFilter, secondaryLuotHDCFilter, bonusTiers, bonusTiers2]);
+    conditionType, targetType, includeIndividualNTD, recruitedAgentScope, usePhase2, phase2StartDate, phase2EndDate, luotHDThreshold, luotHDCTThreshold, tvv90MaxMonths, tvv90MinIP, useSecondaryCondition, secondaryTotalAFYPMin, secondaryTotalIPMin, secondaryContractCountMin, secondaryContractIPMin, secondaryContractAFYPMin, secondaryLuotHDMin, secondaryLuotHDCMin, secondaryLuotHDFilter, secondaryLuotHDCFilter, bonusTiers: JSON.stringify(bonusTiers), bonusTiers2: JSON.stringify(bonusTiers2),
+  }), [conditionType, targetType, includeIndividualNTD, recruitedAgentScope, usePhase2, phase2StartDate, phase2EndDate, luotHDThreshold, luotHDCTThreshold, tvv90MaxMonths, tvv90MinIP, useSecondaryCondition, secondaryTotalAFYPMin, secondaryTotalIPMin, secondaryContractCountMin, secondaryContractIPMin, secondaryContractAFYPMin, secondaryLuotHDMin, secondaryLuotHDCMin, secondaryLuotHDFilter, secondaryLuotHDCFilter, bonusTiers, bonusTiers2]);
 
   // Phase 2: Split contracts by date and compute bonus — dùng Contracts (nguồn duy nhất) cho TẤT CẢ chế độ
   const phase2Results = useMemo(() => {
@@ -2008,7 +2009,7 @@ function ThiDuaPageInner() {
 
     const passesSecondaryConditions = (rows: Contract[]) => evaluateSecondaryConditions(rows, {
       useSecondaryCondition, secondaryTotalAFYPMin, secondaryTotalIPMin,
-      secondaryContractCountMin, secondaryContractIPMin,
+      secondaryContractCountMin, secondaryContractIPMin, secondaryContractAFYPMin,
       secondaryLuotHDMin, secondaryLuotHDCMin, secondaryLuotHDFilter, secondaryLuotHDCFilter,
       luotHDThreshold, luotHDCTThreshold,
     }, tvvStructList).passed;
@@ -2059,7 +2060,7 @@ function ThiDuaPageInner() {
     useTopRanking, conditionType, targetType, perContractDisplayContracts, tvvTotalRows, groupedData, nydData,
     displayContracts, displayContractsByAgent, getContractValue, getGroupValue, calculateBonus, includeIndividualNTD, topN, topRewardAmounts,
     useSecondaryCondition, secondaryTotalAFYPMin, secondaryTotalIPMin,
-    secondaryContractCountMin, secondaryContractIPMin, secondaryLuotHDMin, secondaryLuotHDCMin,
+    secondaryContractCountMin, secondaryContractIPMin, secondaryContractAFYPMin, secondaryLuotHDMin, secondaryLuotHDCMin,
     secondaryLuotHDFilter, secondaryLuotHDCFilter, luotHDThreshold, luotHDCTThreshold, tvvStructList,
     topEligibilityType, topEligibilityMin, topEligibilityContractIPMin, topEligibilityContractAFYPMin, usePhase2, phase2StartDate, bonusTiers, bonusTiers2, phaseConfig, calculateBonusWithTiers,
   ]);
@@ -2157,6 +2158,7 @@ function ThiDuaPageInner() {
       secondaryTotalIPMin,
       secondaryContractCountMin,
       secondaryContractIPMin,
+      secondaryContractAFYPMin,
       secondaryLuotHDMin,
       secondaryLuotHDCMin,
       secondaryLuotHDFilter,
@@ -2170,6 +2172,7 @@ function ThiDuaPageInner() {
     secondaryTotalIPMin,
     secondaryContractCountMin,
     secondaryContractIPMin,
+    secondaryContractAFYPMin,
     secondaryLuotHDMin,
     secondaryLuotHDCMin,
     secondaryLuotHDFilter,
@@ -2235,7 +2238,7 @@ function ThiDuaPageInner() {
         useSecondaryCondition: registeredProgram ? false : useSecondaryCondition,
         secondaryLuotHDMin, secondaryLuotHDCMin, secondaryLuotHDFilter, secondaryLuotHDCFilter,
         secondaryTotalAFYPMin, secondaryTotalIPMin,
-        secondaryContractCountMin, secondaryContractIPMin,
+        secondaryContractCountMin, secondaryContractIPMin, secondaryContractAFYPMin,
         hideNotAchieved, includeIndividualNTD, includeIndividualTN,
         luotHDThreshold, luotHDCTThreshold, tvv90MaxMonths, tvv90MinIP,
         referenceContestId: referenceContestId || undefined,
@@ -2440,6 +2443,7 @@ function ThiDuaPageInner() {
     setSecondaryTotalIPMin(contest.secondaryTotalIPMin ?? 0);
     setSecondaryContractCountMin(contest.secondaryContractCountMin ?? 0);
     setSecondaryContractIPMin(contest.secondaryContractIPMin ?? 0);
+    setSecondaryContractAFYPMin(contest.secondaryContractAFYPMin ?? 0);
     // Options
     setHideNotAchieved(contest.hideNotAchieved ?? false);
     setIncludeIndividualNTD(contest.includeIndividualNTD ?? false);
@@ -2673,7 +2677,7 @@ function ThiDuaPageInner() {
     const expSecLuotHDC = showSecondaryRoundColumn && secondaryLuotHDCMin > 0;
     const expSecCount = showSecondaryContractCountColumn;
     const extraMetricHeaders: string[] = [
-      ...(expSecCount ? [`SL HĐ (≥ ${secondaryContractCountMin} HĐ · IP/HĐ ≥ ${formatContestConditionValue(secondaryContractIPMin)})`] : []),
+      ...(expSecCount ? [`SL HĐ (≥ ${secondaryContractCountMin} HĐ · IP/HĐ ≥ ${formatContestConditionValue(secondaryContractIPMin)}${secondaryContractAFYPMin > 0 ? ` · AFYP/HĐ ≥ ${formatContestConditionValue(secondaryContractAFYPMin)}` : ''})`] : []),
       ...(expSecLuotHD ? [`Lượt HĐ (≥ ${secondaryLuotHDMin} lượt)`] : []),
       ...(expSecLuotHDC ? [`Lượt HĐC (≥ ${secondaryLuotHDCMin} lượt)`] : []),
     ];
@@ -2690,6 +2694,7 @@ function ThiDuaPageInner() {
       secondaryTotalIPMin,
       secondaryContractCountMin,
       secondaryContractIPMin,
+      secondaryContractAFYPMin,
       secondaryLuotHDMin,
       secondaryLuotHDCMin,
     });
@@ -4029,6 +4034,7 @@ function ThiDuaPageInner() {
     secondaryTotalIPMin,
     secondaryContractCountMin,
     secondaryContractIPMin,
+    secondaryContractAFYPMin,
     secondaryLuotHDMin,
     secondaryLuotHDCMin,
   };
@@ -5050,7 +5056,7 @@ function ThiDuaPageInner() {
                     {/* Đếm số HĐ có IP đạt ngưỡng — độc lập với lượt HĐ/HĐC và Tổng IP. */}
                     <div className="rounded-lg border border-orange-400/25 bg-orange-950/10 p-2 space-y-2">
                       <div className="text-[10px] font-bold text-orange-200">Đếm số lượng hợp đồng đạt IP</div>
-                      <div className="grid grid-cols-2 gap-2">
+                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                         <div className="space-y-1">
                           <Label className="text-[10px] text-orange-200/80">Số HĐ tối thiểu</Label>
                           <Input type="number" min={0} step={1} placeholder="VD: 2" value={secondaryContractCountMin || ''} onChange={(e) => setSecondaryContractCountMin(Math.max(0, Math.floor(Number(e.target.value) || 0)))} className="h-7 text-xs border-orange-500/30 bg-gray-800 text-white" />
@@ -5059,8 +5065,12 @@ function ThiDuaPageInner() {
                           <Label className="text-[10px] text-orange-200/80">IP mỗi HĐ từ (nđ)</Label>
                           <Input type="number" min={0} inputMode="decimal" placeholder="VD: 12000" value={secondaryContractIPMin ? vndToNgan(secondaryContractIPMin) : ''} onChange={(e) => setSecondaryContractIPMin(Math.max(0, nganToVnd(Number(e.target.value) || 0)))} className="h-7 text-xs border-orange-500/30 bg-gray-800 text-white" />
                         </div>
+                        <div className="space-y-1">
+                          <Label className="text-[10px] text-orange-200/80">AFYP mỗi HĐ từ (nđ)</Label>
+                          <Input type="number" min={0} inputMode="decimal" placeholder="Bỏ trống = không xét" value={secondaryContractAFYPMin ? vndToNgan(secondaryContractAFYPMin) : ''} onChange={(e) => setSecondaryContractAFYPMin(Math.max(0, nganToVnd(Number(e.target.value) || 0)))} className="h-7 text-xs border-orange-500/30 bg-gray-800 text-white" />
+                        </div>
                       </div>
-                      <p className="text-[10px] leading-4 text-orange-100/70">Chỉ đếm các HĐ có IP đạt ngưỡng; mỗi số HĐ chỉ đếm một lần. Tổng IP của điều kiện chính vẫn tính toàn bộ HĐ hợp lệ trong kỳ.</p>
+                      <p className="text-[10px] leading-4 text-orange-100/70">Chỉ đếm các HĐ có IP và AFYP (nếu đặt ngưỡng) đạt ngưỡng; mỗi số HĐ chỉ đếm một lần. Tổng IP của điều kiện chính vẫn tính toàn bộ HĐ hợp lệ trong kỳ.</p>
                     </div>
                     {/* Điều kiện bổ sung nhận thưởng — phải đạt mới được thưởng */}
                     <div className="text-[10px] text-amber-400/60 font-medium uppercase tracking-wider mt-2">Điều kiện nhận thưởng</div>
