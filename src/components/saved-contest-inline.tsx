@@ -1174,7 +1174,7 @@ export const SavedContestInline: React.FC<SavedContestInlineProps> = ({ contest 
   //   - total_ip / total_afyp: tổng FYP/AFYP tuyển dụng (+ ownFYP nếu includeIndividualNTD)
   //   - pass_count_*: recruitCount (số TVV do NTD tuyển có FYP ≥ luotHDThreshold)
   const renderNYDTable = () => {
-    const isActivity = isActivityRoundMode(config.conditionType);
+    const isActivity = isActivityRoundMode(config.conditionType) || config.conditionType === 'pass_count_tvvm_nyd';
     const includeIndividualNTD = config.includeIndividualNTD ?? false;
     const getSecondaryDeficitNote = (row: (typeof nydResultRows)[number]): string => secondaryDeficitNote(row.secondaryCheck);
     const filteredRows = nydResultRows.filter((row) => {
@@ -1251,7 +1251,7 @@ export const SavedContestInline: React.FC<SavedContestInlineProps> = ({ contest 
                       {row.effectiveTier.bonusType === 'gift' ? <Gift className="w-4 h-4 text-pink-500" /> : <Award className="w-4 h-4 text-amber-500" />}
                       <span className="font-bold text-emerald-600 text-sm">{formatBonusAmountFromContracts(
                         row.effectiveTier,
-                        getNYDContributingContracts(row.nyd.contracts, row.nyd.nydCode, includeIndividualNTD, config.recruitedAgentScope, structureStartDates),
+                        config.conditionType === 'pass_count_tvvm_nyd' ? row.nyd.contracts : getNYDContributingContracts(row.nyd.contracts, row.nyd.nydCode, includeIndividualNTD, config.recruitedAgentScope, structureStartDates),
                         isActivity ? row.value : row.nyd.recruitCount,
                       )}</span>
                     </span>
@@ -1264,7 +1264,7 @@ export const SavedContestInline: React.FC<SavedContestInlineProps> = ({ contest 
                 ) : !row.effectiveTier && row.tier && !row.secondaryPassed ? (
                   <span className="text-[10px] italic text-gray-400">{getSecondaryDeficitNote(row)}</span>
                 ) : !row.effectiveTier && row.remaining !== null ? (
-                  <span className="text-[10px] italic text-gray-400">{isActivity ? `- ${String(Math.ceil(row.remaining)).padStart(2, '0')} lượt` : `- ${formatNumber(row.remaining)}`}</span>
+                  <span className="text-[10px] italic text-gray-400">{config.conditionType === 'pass_count_tvvm_nyd' ? `- ${String(Math.ceil(row.remaining)).padStart(2, '0')} TVVm` : isActivity ? `- ${String(Math.ceil(row.remaining)).padStart(2, '0')} lượt` : `- ${formatNumber(row.remaining)}`}</span>
                 ) : !row.effectiveTier ? (
                   <span className="text-[10px] italic text-gray-400">Chưa đạt</span>
                 ) : null}

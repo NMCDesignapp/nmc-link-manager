@@ -76,7 +76,7 @@ async function saveSelectedSubjectTypes(id: string, value: string): Promise<void
   await db.setting.upsert({ where: { key }, update: { value }, create: { key, value } });
 }
 
-type ExtraContractCount = { secondaryContractCountMin: number; secondaryContractIPMin: number; secondaryContractAFYPMin: number; tvvContractCountMin: number };
+type ExtraContractCount = { secondaryContractCountMin: number; secondaryContractIPMin: number; secondaryContractAFYPMin: number; tvvContractCountMin: number; tvvmStartYear: number };
 const secondaryContractCountKey = (id: string) => `contest-secondary-contract-count-${id}`;
 // Tương thích schema hiện tại: lưu mốc cuối Ngày phát hành theo từng chương trình,
 // không thêm cột Prisma hoặc thay dữ liệu của các chương trình đã tồn tại.
@@ -121,6 +121,7 @@ const normalizeExtraContractCount = (value: any): ExtraContractCount => ({
   secondaryContractCountMin: Math.floor(nonNegativeNumber(value?.secondaryContractCountMin)),
   secondaryContractIPMin: nonNegativeNumber(value?.secondaryContractIPMin),
   secondaryContractAFYPMin: nonNegativeNumber(value?.secondaryContractAFYPMin),
+  tvvmStartYear: Math.max(2000, Math.floor(Number(value?.tvvmStartYear) || 2026)),
 });
 async function loadExtraContractCount<T extends { id: string }>(contests: T[]): Promise<Array<T & ExtraContractCount>> {
   if (!contests.length) return [];
@@ -401,7 +402,7 @@ export async function POST(request: NextRequest) {
       secondaryLuotHDMin, secondaryLuotHDCMin,
       secondaryLuotHDFilter, secondaryLuotHDCFilter,
       secondaryTotalAFYPMin, secondaryTotalIPMin,
-      secondaryContractCountMin, secondaryContractIPMin, secondaryContractAFYPMin, tvvContractCountMin,
+      secondaryContractCountMin, secondaryContractIPMin, secondaryContractAFYPMin, tvvContractCountMin, tvvmStartYear,
       hideNotAchieved, includeIndividualNTD, includeIndividualTN,
       luotHDThreshold, luotHDCTThreshold, tvv90MaxMonths, tvv90MinIP,
       referenceContestId, includeTNInPassCount,
@@ -497,7 +498,7 @@ export async function POST(request: NextRequest) {
     await saveRecruitedAgentEffectiveDate(contest.id, recruitedAgentEffectiveDateFrom);
     await saveSelectedSubjectTypes(contest.id, selectedSubjectTypes || '[]');
     await saveRecruitmentConfig(contest.id, recruitmentConfig);
-    const extraContractCount = await saveExtraContractCount(contest.id, { secondaryContractCountMin, secondaryContractIPMin, secondaryContractAFYPMin, tvvContractCountMin });
+    const extraContractCount = await saveExtraContractCount(contest.id, { secondaryContractCountMin, secondaryContractIPMin, secondaryContractAFYPMin, tvvContractCountMin, tvvmStartYear });
     // Nếu trình chỉnh sửa khác chưa hỗ trợ trường mới, không xóa mốc đã lưu.
     if (Object.prototype.hasOwnProperty.call(body, 'issueEndDate')) {
       await saveIssueEndDate(contest.id, normalizedIssueEnd);
@@ -582,6 +583,7 @@ export async function PATCH(request: NextRequest) {
     const extraCountUpdate = updates.secondaryContractCountMin;
     const extraIPUpdate = updates.secondaryContractIPMin;
     const extraAFYPUpdate = updates.secondaryContractAFYPMin;
+    const tvvmStartYearUpdate = updates.tvvmStartYear;
     const issueEndUpdate = updates.issueEndDate;
     const normalizedIssueEnd = normalizeIssueEndDate(issueEndUpdate);
     if (issueEndUpdate !== undefined && issueEndUpdate !== null && issueEndUpdate !== '' && !normalizedIssueEnd) {
@@ -595,6 +597,7 @@ export async function PATCH(request: NextRequest) {
     delete updates.secondaryContractCountMin;
     delete updates.secondaryContractIPMin;
     delete updates.secondaryContractAFYPMin;
+    delete updates.tvvmStartYear;
     delete updates.issueEndDate;
     if (typeof updates.posterUrl === 'string' && updates.posterUrl.startsWith('data:')) {
       updates.posterUrl = await persistContestPoster(id, updates.posterUrl);
@@ -606,13 +609,14 @@ export async function PATCH(request: NextRequest) {
     if (recruitmentConfigUpdate !== undefined) await saveRecruitmentConfig(id, recruitmentConfigUpdate);
     if (selectedSubjectTypesUpdate !== undefined) await saveSelectedSubjectTypes(id, selectedSubjectTypesUpdate || '[]');
     if (issueEndUpdate !== undefined) await saveIssueEndDate(id, normalizedIssueEnd);
-    if (extraCountUpdate !== undefined || extraIPUpdate !== undefined || extraAFYPUpdate !== undefined || tvvCountUpdate !== undefined) {
+    if (extraCountUpdate !== undefined || extraIPUpdate !== undefined || extraAFYPUpdate !== undefined || tvvCountUpdate !== undefined || tvvmStartYearUpdate !== undefined) {
       const [current] = await loadExtraContractCount([{ id }]);
       await saveExtraContractCount(id, {
         tvvContractCountMin: tvvCountUpdate ?? current.tvvContractCountMin,
         secondaryContractCountMin: extraCountUpdate ?? current.secondaryContractCountMin,
         secondaryContractIPMin: extraIPUpdate ?? current.secondaryContractIPMin,
         secondaryContractAFYPMin: extraAFYPUpdate ?? current.secondaryContractAFYPMin,
+        tvvmStartYear: tvvmStartYearUpdate ?? current.tvvmStartYear,
       });
     }
     const [withState] = await loadContestStates([contest]);

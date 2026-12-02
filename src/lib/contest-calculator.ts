@@ -161,6 +161,7 @@ export type ConditionType =
   | 'tvv_pass_count'
   | 'pass_count_ip_afyp'
   | 'pass_count_contracts'
+  | 'pass_count_tvvm_nyd'
   | 'top_n_ip'
   | 'recruitment_count';
 
@@ -197,6 +198,7 @@ export interface ContestConfig {
   secondaryContractCountMin?: number;
   secondaryContractIPMin?: number;
   secondaryContractAFYPMin?: number;
+  tvvmStartYear?: number;
   hideNotAchieved?: boolean;
   includeIndividualNTD?: boolean;
   includeIndividualTN?: boolean;
@@ -957,6 +959,7 @@ export function getConditionLabel(ct: ConditionType): string {
     case 'tvv_pass_count': return 'TVV đạt CTĐK';
     case 'pass_count_contracts': return 'Đếm TVV đủ số HĐ';
     case 'pass_count_ip_afyp': return 'Đếm TVV đạt IP+AFYP';
+    case 'pass_count_tvvm_nyd': return 'Đếm TVVm đạt IP (NTD)';
     case 'top_n_ip': return 'Xét Top N IP';
     case 'recruitment_count': return 'Tuyển dụng TVVm';
   }
@@ -1046,6 +1049,7 @@ export function parseContestConfig(raw: any): ContestConfig {
     secondaryContractCountMin: raw.secondaryContractCountMin ?? 0,
     secondaryContractIPMin: raw.secondaryContractIPMin ?? 0,
     secondaryContractAFYPMin: raw.secondaryContractAFYPMin ?? 0,
+    tvvmStartYear: Math.max(2000, Math.floor(Number(raw.tvvmStartYear) || 2026)),
     hideNotAchieved: raw.hideNotAchieved ?? false,
     includeIndividualNTD: raw.includeIndividualNTD ?? false,
     includeIndividualTN: raw.includeIndividualTN ?? false,
@@ -2345,7 +2349,46 @@ export function computeNYDData(
   };
 
   // Step 3: For each NTD, find recruited TVV and compute recruit data
+  // pass_count_tvvm_nyd: TVVm (định nghĩa mới) = TVV do NTD tuyển có ngày BĐLV trong năm tvvmStartYear,
+  // được đếm khi Tổng IP trong kỳ >= secondaryIPMin. Nguồn TVVm = DS TVV (maTVVTuyendung + ngayBatDau).
+  const isTVVmNydCount = conditionType === 'pass_count_tvvm_nyd';
+  const tvvmNydStartYear = config.tvvmStartYear ?? 2026;
+  const tvvmNydIPMin = config.secondaryIPMin ?? 0;
+  const displayTotalsByAgent = new Map<string, { ip: number; afyp: number }>();
+  for (const c of displayContracts) {
+    const key = normalizeAgentCode(c.agentCode);
+    if (!key) continue;
+    const total = displayTotalsByAgent.get(key) || { ip: 0, afyp: 0 };
+    total.ip += c.pdt10DT;
+    total.afyp += c.afyp;
+    displayTotalsByAgent.set(key, total);
+  }
   for (const [nydCode, nyd] of nydMap) {
+    if (isTVVmNydCount) {
+      let tvvmPassCount = 0;
+      const tvvmPassingContracts: Contract[] = [];
+      const seenTvvmCodes = new Set<string>();
+      for (const member of (tvvStructList || [])) {
+        if (normalizeAgentCode(member.maTVVTuyendung) !== normalizeAgentCode(nydCode)) continue;
+        if (String(member.ghiChu || '').trim().toLowerCase() === 'x') continue;
+        const joinedAt = dateOnlyTime(member.ngayBatDau);
+        if (joinedAt === null || new Date(joinedAt).getUTCFullYear() !== tvvmNydStartYear) continue;
+        const code = normalizeAgentCode(member.agentCode);
+        if (!code || seenTvvmCodes.has(code)) continue;
+        seenTvvmCodes.add(code);
+        if ((displayTotalsByAgent.get(code)?.ip || 0) < tvvmNydIPMin) continue;
+        tvvmPassCount++;
+        for (const c of displayContracts) {
+          if (normalizeAgentCode(c.agentCode) === code) tvvmPassingContracts.push(c);
+        }
+      }
+      nyd.recruitCount = tvvmPassCount;
+      nyd.recruitFYP = 0;
+      nyd.ownFYP = 0;
+      nyd.ownActivityRounds = 0;
+      nyd.contracts = tvvmPassingContracts;
+      continue;
+    }
     const recruitedContracts = filterRecruitedContractsByScope(
       displayContracts,
       nydCode,
@@ -2440,12 +2483,16 @@ export function computeNYDResultRows(
 
   return nydData
     .map((n) => {
-      const value = isActivityMode
-        ? n.recruitCount + (includeIndividualNTD ? n.ownActivityRounds : 0)
-        : n.recruitFYP + (includeIndividualNTD ? n.ownFYP : 0);
+      const value = conditionType === 'pass_count_tvvm_nyd'
+        ? n.recruitCount
+        : isActivityMode
+          ? n.recruitCount + (includeIndividualNTD ? n.ownActivityRounds : 0)
+          : n.recruitFYP + (includeIndividualNTD ? n.ownFYP : 0);
       const { tier, tierIndex } = calculateBonusWithTiers(value, bonusTiers);
       const remaining = getRemainingToNextTier(value, bonusTiers);
-      const entityContracts = getNYDContributingContracts(n.contracts, n.nydCode, includeIndividualNTD, config.recruitedAgentScope, buildStructureStartDateMap(tvvStructList));
+      const entityContracts = conditionType === 'pass_count_tvvm_nyd'
+        ? n.contracts
+        : getNYDContributingContracts(n.contracts, n.nydCode, includeIndividualNTD, config.recruitedAgentScope, buildStructureStartDateMap(tvvStructList));
       const secondaryCheck = evaluateSecondaryConditions(entityContracts, config, tvvStructList);
       const secondaryPassed = secondaryCheck.passed;
       const phase = config.usePhase2 && config.phase2StartDate ? calculateEntityPhaseOutcome(entityContracts, config, tvvStructList, n.nydCode) : null;
