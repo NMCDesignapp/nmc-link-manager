@@ -62,6 +62,7 @@ export async function GET(request: NextRequest) {
     let tvvContractCountMin = 2;
     let secondaryContractCountMin = 0;
     let secondaryContractIPMin = 0;
+    let secondaryContractAFYPMin = 0;
     try {
       const setting = await db.setting.findUnique({ where: { key: secondaryContractCountKey(id) }, select: { value: true } });
       const parsed = JSON.parse(setting?.value || 'null');
@@ -69,8 +70,10 @@ export async function GET(request: NextRequest) {
       if (Number.isFinite(tvvCount) && tvvCount >= 1) tvvContractCountMin = Math.floor(tvvCount);
       const count = Number(parsed?.secondaryContractCountMin);
       const ip = Number(parsed?.secondaryContractIPMin);
+      const afyp = Number(parsed?.secondaryContractAFYPMin);
       if (Number.isFinite(count)) secondaryContractCountMin = Math.max(0, Math.floor(count));
       if (Number.isFinite(ip)) secondaryContractIPMin = Math.max(0, ip);
+      if (Number.isFinite(afyp)) secondaryContractAFYPMin = Math.max(0, afyp);
     } catch (error) {
       console.warn('[contest-detail-lite] secondary contract count read failed:', (error as Error)?.message);
     }
@@ -98,6 +101,7 @@ export async function GET(request: NextRequest) {
         tvvContractCountMin,
         secondaryContractCountMin,
         secondaryContractIPMin,
+        secondaryContractAFYPMin,
         posterUrl: `/api/contest-poster/${encodeURIComponent(contest.id)}?v=${Number.isFinite(version) ? version : 0}`,
       },
       { headers: { 'Cache-Control': 'no-store, max-age=0, must-revalidate' } },

@@ -196,6 +196,7 @@ export interface ContestConfig {
   secondaryTotalIPMin?: number;
   secondaryContractCountMin?: number;
   secondaryContractIPMin?: number;
+  secondaryContractAFYPMin?: number;
   hideNotAchieved?: boolean;
   includeIndividualNTD?: boolean;
   includeIndividualTN?: boolean;
@@ -545,6 +546,7 @@ export interface SecondaryConditionOptions {
   secondaryTotalIPMin?: number;
   secondaryContractCountMin?: number;
   secondaryContractIPMin?: number;
+  secondaryContractAFYPMin?: number;
   secondaryLuotHDMin?: number;
   secondaryLuotHDCMin?: number;
   secondaryLuotHDFilter?: string;
@@ -580,8 +582,9 @@ export function evaluateSecondaryConditions(
   // Một số hợp đồng có thể xuất hiện nhiều dòng nhập; chỉ đếm 1 lần theo số HĐ.
   const qualifyingContractKeys = new Set<string>();
   const contractIPMin = Math.max(0, Number(options.secondaryContractIPMin) || 0);
+  const contractAFYPMin = Math.max(0, Number(options.secondaryContractAFYPMin) || 0);
   contracts.forEach((contract, index) => {
-    if (contract.pdt10DT < contractIPMin) return;
+    if (contract.pdt10DT < contractIPMin || contract.afyp < contractAFYPMin) return;
     const number = (contract.contractNumber || '').trim().toUpperCase();
     qualifyingContractKeys.add(number ? `number:${number}` : `row:${contract.id || index}`);
   });
@@ -1042,6 +1045,7 @@ export function parseContestConfig(raw: any): ContestConfig {
     secondaryTotalIPMin: raw.secondaryTotalIPMin ?? 0,
     secondaryContractCountMin: raw.secondaryContractCountMin ?? 0,
     secondaryContractIPMin: raw.secondaryContractIPMin ?? 0,
+    secondaryContractAFYPMin: raw.secondaryContractAFYPMin ?? 0,
     hideNotAchieved: raw.hideNotAchieved ?? false,
     includeIndividualNTD: raw.includeIndividualNTD ?? false,
     includeIndividualTN: raw.includeIndividualTN ?? false,
