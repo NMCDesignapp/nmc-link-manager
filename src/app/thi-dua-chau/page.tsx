@@ -184,6 +184,7 @@ interface SavedContest {
   tvv90MaxMonths?: number; tvv90MinIP?: number;
   referenceContestId?: string;
   includeTNInPassCount?: boolean; tvvContractCountMin?: number;
+  tvvmStartYear?: number;
   groupLeaderScope?: 'leader' | 'ttn';
   topN?: number;
   topNMinIP?: number;
@@ -215,7 +216,7 @@ interface LockedContestSnapshot {
   approvedCodes: string[];
 }
 
-type ConditionType = 'per_contract_ip' | 'per_contract_afyp' | 'total_ip' | 'total_afyp' | 'activity_round' | 'activity_round_tvvm' | 'activity_round_standard' | 'activity_round_standard_tvvm' | 'activity_round_tvv90' | 'tvv_pass_count' | 'top_n_ip' | 'pass_count_contracts' | 'pass_count_ip_afyp' | 'recruitment_count';
+type ConditionType = 'per_contract_ip' | 'per_contract_afyp' | 'total_ip' | 'total_afyp' | 'activity_round' | 'activity_round_tvvm' | 'activity_round_standard' | 'activity_round_standard_tvvm' | 'activity_round_tvv90' | 'tvv_pass_count' | 'top_n_ip' | 'pass_count_contracts' | 'pass_count_ip_afyp' | 'pass_count_tvvm_nyd' | 'recruitment_count';
 type TargetType = 'tvv' | 'nhom' | 'nyd';
 type RecruitedAgentScope = 'all' | 'tvvm';
 type ContestKind = 'sales' | 'recruitment' | 'top' | 'pass_count' | 'two_phase';
@@ -268,6 +269,9 @@ function getNYDContestValue(
 ): number {
   if (!includeIndividual) return recruitValue;
   return recruitValue + (isActivityRoundMode(ct) ? ownActivityRounds : ownRevenue);
+}
+function isNYDCountValueMode(ct: ConditionType): boolean {
+  return isActivityRoundMode(ct) || ct === 'pass_count_tvvm_nyd';
 }
 function isTVVPassCountMode(ct: ConditionType): boolean {
   return ct === 'tvv_pass_count' || ct === 'pass_count_ip_afyp' || ct === 'pass_count_contracts';
@@ -462,6 +466,7 @@ function getConditionLabel(ct: ConditionType): string {
     case 'tvv_pass_count': return 'TVV đạt CTĐK';
     case 'pass_count_contracts': return 'Đếm TVV đủ số HĐ';
     case 'pass_count_ip_afyp': return 'Đếm TVV đạt IP+AFYP';
+    case 'pass_count_tvvm_nyd': return 'Đếm TVVm đạt IP (NTD)';
     case 'top_n_ip': return 'Xét Top N IP';
     case 'recruitment_count': return 'Tuyển dụng TVVm';
   }
@@ -865,6 +870,9 @@ function ThiDuaPageInner() {
   const [groupLeaderScope, setGroupLeaderScope] = useState<'leader' | 'ttn'>('leader');
   const [passCountIPMin, setPassCountIPMin] = useState(6000000);    // 6 triệu
   const [passCountAFYPMin, setPassCountAFYPMin] = useState(12000000); // 12 triệu
+  // pass_count_tvvm_nyd: đếm TVVm (ngày BĐLV trong năm N) do NTD tuyển, Tổng IP >= ngưỡng
+  const [tvvmNydIPMin, setTVVmNydIPMin] = useState(6000000);
+  const [tvvmStartYearNyd, setTVVmStartYearNyd] = useState(2026);
   // Top N mode config (top_n_ip)
   const [topN, setTopN] = useState(3);
   const [topNMinIP, setTopNMinIP] = useState(50_000_000);
@@ -963,6 +971,7 @@ function ThiDuaPageInner() {
   const visibleSubjectKeys = useMemo(() => {
     if (contestKind === 'recruitment') return new Set(['ttn', 'leader', 'ntd']);
     if (conditionType === 'pass_count_contracts' && groupLeaderScope === 'ttn') return new Set(['ttn']);
+    if (conditionType === 'pass_count_tvvm_nyd') return new Set(['ttn', 'leader', 'ntd']);
     if (contestKind === 'pass_count' || targetType === 'nhom') return new Set(['nhom']);
     if (targetType === 'nyd') return new Set(['ttn', 'leader', 'ntd']);
     return new Set(['allTvv', 'tvvm', 'tvvCu']);
@@ -979,7 +988,7 @@ function ThiDuaPageInner() {
     }
     if (kind === 'two_phase') {
       setUsePhase2(true);
-      if (isRecruitmentMode(conditionType) || isTopNMode(conditionType) || isTVVPassCountMode(conditionType)) setConditionType('total_ip');
+      if (isRecruitmentMode(conditionType) || isTopNMode(conditionType) || isTVVPassCountMode(conditionType) || conditionType === 'pass_count_tvvm_nyd') setConditionType('total_ip');
       setBonusTiers2(current => current.length > 0 ? current : bonusTiers.map(tier => ({ ...tier, id: crypto.randomUUID() })));
       return;
     }
@@ -995,7 +1004,7 @@ function ThiDuaPageInner() {
     } else if (kind === 'pass_count') {
       setConditionType('tvv_pass_count');
       setTargetType('nhom');
-    } else if (isRecruitmentMode(conditionType) || isTopNMode(conditionType) || isTVVPassCountMode(conditionType)) {
+    } else if (isRecruitmentMode(conditionType) || isTopNMode(conditionType) || isTVVPassCountMode(conditionType) || conditionType === 'pass_count_tvvm_nyd') {
       setConditionType('total_ip');
     }
   }, [bonusTiers, conditionType, contestKind]);
@@ -1451,8 +1460,10 @@ function ThiDuaPageInner() {
   const nydData: NYDData[] = useMemo(() => computeNYDData(displayContracts, {
     targetType, conditionType, participants: subjectCodes, includeIndividualNTD, recruitedAgentScope,
     luotHDThreshold, luotHDCTThreshold, tvv90MaxMonths, tvv90MinIP,
+    secondaryIPMin: conditionType === 'pass_count_tvvm_nyd' ? tvvmNydIPMin : 0,
+    tvvmStartYear: conditionType === 'pass_count_tvvm_nyd' ? tvvmStartYearNyd : 2026,
   } as import('@/lib/contest-calculator').ContestConfig, ntdCandidates, staffList, tvvStructList),
-  [displayContracts, targetType, conditionType, subjectCodes, includeIndividualNTD, recruitedAgentScope, luotHDThreshold, luotHDCTThreshold, tvv90MaxMonths, tvv90MinIP, ntdCandidates, staffList, tvvStructList]);
+  [displayContracts, targetType, conditionType, subjectCodes, includeIndividualNTD, recruitedAgentScope, luotHDThreshold, luotHDCTThreshold, tvv90MaxMonths, tvv90MinIP, tvvmNydIPMin, tvvmStartYearNyd, ntdCandidates, staffList, tvvStructList]);
 
   // Nhóm hiển thị luôn lấy theo Cấu trúc. Dữ liệu hợp đồng chỉ là nguồn doanh
   // số nên có thể thiếu tên/mã nhóm, nhưng không được làm trống cột Nhóm.
@@ -2046,7 +2057,7 @@ function ThiDuaPageInner() {
       }
     } else if (targetType === 'nyd') {
       for (const person of nydData) {
-        const value = getNYDContestValue(conditionType, isActivityRoundMode(conditionType) ? person.recruitCount : person.recruitFYP, person.ownFYP, person.ownActivityRounds, includeIndividualNTD);
+        const value = getNYDContestValue(conditionType, isNYDCountValueMode(conditionType) ? person.recruitCount : person.recruitFYP, person.ownFYP, person.ownActivityRounds, includeIndividualNTD);
         const tier = calculateBonus(value).tier;
         const personContracts = getNYDContributingContracts(person.contracts || displayContracts, person.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode);
         const phase = usePhase2 && phase2StartDate ? calculateEntityPhaseOutcome(personContracts, phaseConfig, tvvStructList, person.nydCode) : null;
@@ -2233,7 +2244,7 @@ function ThiDuaPageInner() {
         conditionType: registeredProgram ? (registeredProgram.metric === 'ip' ? 'total_ip' : 'total_afyp') : conditionType, targetType: registeredProgram ? (registeredProgram.scope === 'nhom' ? 'nhom' : 'tvv') : (conditionType === 'tvv_pass_count' || (conditionType === 'pass_count_ip_afyp' || conditionType === 'pass_count_contracts')) ? 'nhom' : targetType, bonusTiers: JSON.stringify(bonusTiers),
         posterUrl, participants: JSON.stringify(registeredProgram || subjectCodes),
         selectedSubjectTypes: JSON.stringify(Array.from(selectedSubjectTypes)),
-        usePhase2: registeredProgram || conditionType === 'pass_count_contracts' ? false : usePhase2, phase2StartDate: phase2StartDate || undefined, phase2EndDate: phase2EndDate || undefined,
+        usePhase2: registeredProgram || conditionType === 'pass_count_contracts' || conditionType === 'pass_count_tvvm_nyd' ? false : usePhase2, phase2StartDate: phase2StartDate || undefined, phase2EndDate: phase2EndDate || undefined,
         bonusTiers2: JSON.stringify(bonusTiers2),
         useSecondaryCondition: registeredProgram ? false : useSecondaryCondition,
         secondaryLuotHDMin, secondaryLuotHDCMin, secondaryLuotHDFilter, secondaryLuotHDCFilter,
@@ -2243,6 +2254,7 @@ function ThiDuaPageInner() {
         luotHDThreshold, luotHDCTThreshold, tvv90MaxMonths, tvv90MinIP,
         referenceContestId: referenceContestId || undefined,
         includeTNInPassCount, tvvContractCountMin, groupLeaderScope,
+        tvvmStartYear: conditionType === 'pass_count_tvvm_nyd' ? Math.max(2000, Math.floor(Number(tvvmStartYearNyd) || 2026)) : undefined,
         topN, topNMinIP, topNValueType,
         useTopRanking: supportsCombinedTopRanking(conditionType) ? useTopRanking : false,
         topRewardAmounts: JSON.stringify({
@@ -2253,7 +2265,7 @@ function ThiDuaPageInner() {
           contractAFYPMin: Math.max(0, Number(topEligibilityContractAFYPMin) || 0),
         }),
         filterByEffectiveDate, recruitedAgentScope, recruitedAgentEffectiveDateFrom: recruitedAgentEffectiveDateFrom || null, recruitmentConfig,
-        secondaryIPMin: (conditionType === 'pass_count_ip_afyp' || conditionType === 'pass_count_contracts') ? passCountIPMin : secondaryIPMin,
+        secondaryIPMin: (conditionType === 'pass_count_ip_afyp' || conditionType === 'pass_count_contracts') ? passCountIPMin : conditionType === 'pass_count_tvvm_nyd' ? tvvmNydIPMin : secondaryIPMin,
         secondaryAFYPMin: (conditionType === 'pass_count_ip_afyp' || conditionType === 'pass_count_contracts') ? passCountAFYPMin : secondaryAFYPMin,
       }) });
       if (res.ok) {
@@ -2496,6 +2508,8 @@ function ThiDuaPageInner() {
     setTVVContractCountMin(Math.max(1, Math.floor(contest.tvvContractCountMin ?? 2)));
     setPassCountIPMin(contest.secondaryIPMin ?? 6000000);
     setPassCountAFYPMin(contest.secondaryAFYPMin ?? 12000000);
+    setTVVmNydIPMin(contest.secondaryIPMin ?? 6000000);
+    setTVVmStartYearNyd(Math.max(2000, Math.floor(Number(contest.tvvmStartYear) || 2026)));
     setTimeout(() => handleSearchRef.current(), 100);
   };
 
@@ -2583,9 +2597,9 @@ function ThiDuaPageInner() {
       });
     } else if (targetType === 'nyd') {
       nydData.map(n => {
-        const value = getNYDContestValue(conditionType, isActivityRoundMode(conditionType) ? n.recruitCount : n.recruitFYP, n.ownFYP, n.ownActivityRounds, includeIndividualNTD);
+        const value = getNYDContestValue(conditionType, isNYDCountValueMode(conditionType) ? n.recruitCount : n.recruitFYP, n.ownFYP, n.ownActivityRounds, includeIndividualNTD);
         const { tier } = calculateBonus(value);
-        const rewardContracts = getNYDContributingContracts(n.contracts || displayContracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode);
+        const rewardContracts = (conditionType === 'pass_count_tvvm_nyd' ? (n.contracts || []) : getNYDContributingContracts(n.contracts || displayContracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode));
         return { nyd: n, tier: checkSecondaryTotalCondition(rewardContracts).passed ? tier : null, value, rewardContracts };
       }).sort((a, b) => b.value - a.value).forEach(({ nyd: n, tier, value, rewardContracts }, idx) => {
         const displayVal = isActivityRoundMode(conditionType) ? `${value} Lượt` : formatNumber(value);
@@ -2793,15 +2807,15 @@ function ThiDuaPageInner() {
       merges = [];
       let currentRow = 1; // row 0 = header
       const sortedNYD = [...nydData].sort((a, b) => {
-        const aVal = getNYDContestValue(conditionType, isActivityRoundMode(conditionType) ? a.recruitCount : a.recruitFYP, a.ownFYP, a.ownActivityRounds, includeIndividualNTD);
-        const bVal = getNYDContestValue(conditionType, isActivityRoundMode(conditionType) ? b.recruitCount : b.recruitFYP, b.ownFYP, b.ownActivityRounds, includeIndividualNTD);
+        const aVal = getNYDContestValue(conditionType, isNYDCountValueMode(conditionType) ? a.recruitCount : a.recruitFYP, a.ownFYP, a.ownActivityRounds, includeIndividualNTD);
+        const bVal = getNYDContestValue(conditionType, isNYDCountValueMode(conditionType) ? b.recruitCount : b.recruitFYP, b.ownFYP, b.ownActivityRounds, includeIndividualNTD);
         return bVal - aVal;
       });
       sortedNYD.forEach((n, nIdx) => {
-        const value = getNYDContestValue(conditionType, isActivityRoundMode(conditionType) ? n.recruitCount : n.recruitFYP, n.ownFYP, n.ownActivityRounds, includeIndividualNTD);
+        const value = getNYDContestValue(conditionType, isNYDCountValueMode(conditionType) ? n.recruitCount : n.recruitFYP, n.ownFYP, n.ownActivityRounds, includeIndividualNTD);
         const { tier } = calculateBonus(value);
         // Check supplementary total condition
-        const nydContracts = getNYDContributingContracts(n.contracts || displayContracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode);
+        const nydContracts = (conditionType === 'pass_count_tvvm_nyd' ? (n.contracts || []) : getNYDContributingContracts(n.contracts || displayContracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode));
         const sc = checkSecondaryTotalCondition(nydContracts);
         const effectiveTier = sc.passed ? tier : null;
         const p2Start = usePhase2 && phase2StartDate ? new Date(phase2StartDate) : null;
@@ -2818,7 +2832,7 @@ function ThiDuaPageInner() {
           : Boolean(effectiveTier);
         const rewardNote = hasEffectiveReward ? '' : (!sc.passed ? exportSecondaryDeficit(sc) : 'Chưa đạt mức');
         const startRow = currentRow;
-        const countedContracts = getNYDContributingContracts(n.contracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode);
+        const countedContracts = (conditionType === 'pass_count_tvvm_nyd' ? (n.contracts || []) : getNYDContributingContracts(n.contracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode));
         const contracts = qualifyingActivityContracts(countedContracts);
         // nmc-ntd-standard-export-all-contracts-v1
         // Với Lượt HĐ Chuẩn của NTD: dùng HĐ đạt ngưỡng chỉ để xác định TVV đủ điều kiện,
@@ -3272,9 +3286,9 @@ function ThiDuaPageInner() {
         if (targetType === 'nyd') {
           const n = nydData.find(n => n.nydCode === groupKey);
           if (!n) return '';
-          const value = getNYDContestValue(conditionType, isActivityRoundMode(conditionType) ? n.recruitCount : n.recruitFYP, n.ownFYP, n.ownActivityRounds, includeIndividualNTD);
+          const value = getNYDContestValue(conditionType, isNYDCountValueMode(conditionType) ? n.recruitCount : n.recruitFYP, n.ownFYP, n.ownActivityRounds, includeIndividualNTD);
           const { tier } = calculateBonus(value);
-          const nydContracts = getNYDContributingContracts(n.contracts || displayContracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode);
+          const nydContracts = (conditionType === 'pass_count_tvvm_nyd' ? (n.contracts || []) : getNYDContributingContracts(n.contracts || displayContracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode));
           const sc = checkSecondaryTotalCondition(nydContracts);
           const effectiveTier = sc.passed ? tier : null;
           return effectiveTier ? formatBonusAmountFromContracts(effectiveTier, nydContracts, isActivityRoundMode(conditionType) ? value : n.recruitCount) : '';
@@ -3303,7 +3317,7 @@ function ThiDuaPageInner() {
         ? groupedData.flatMap(g => getGroupTVVContractProgress(g, displayContracts, staffList, { secondaryIPMin: passCountIPMin, secondaryAFYPMin: passCountAFYPMin, tvvContractCountMin, includeTNInPassCount }, tvvStructList).flatMap(agent => agent.contracts))
         : displayContracts;
       const detailEntries = targetType === 'nyd'
-        ? nydData.flatMap(person => getNYDContributingContracts(person.contracts, person.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode).map(contract => ({ contract, nydCode: person.nydCode })))
+        ? nydData.flatMap(person => (conditionType === 'pass_count_tvvm_nyd' ? (person.contracts || []) : getNYDContributingContracts(person.contracts, person.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode)).map(contract => ({ contract, nydCode: person.nydCode })))
         : detailContracts.map(contract => ({ contract, nydCode: '' }));
       const detailRowData: DetailRow[] = detailEntries.map(({ contract: c, nydCode }) => {
         let groupKey = '';
@@ -3945,8 +3959,8 @@ function ThiDuaPageInner() {
     const nydAchievedCount = targetType === 'nyd' ? (isRecruitmentMode(conditionType)
       ? recruitmentRows.filter(row => row.totalBonus > 0).length
       : nydData.filter(n => {
-      const value = getNYDContestValue(conditionType, isActivityRoundMode(conditionType) ? n.recruitCount : n.recruitFYP, n.ownFYP, n.ownActivityRounds, includeIndividualNTD);
-      const entityContracts = getNYDContributingContracts(n.contracts || displayContracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode);
+      const value = getNYDContestValue(conditionType, isNYDCountValueMode(conditionType) ? n.recruitCount : n.recruitFYP, n.ownFYP, n.ownActivityRounds, includeIndividualNTD);
+      const entityContracts = (conditionType === 'pass_count_tvvm_nyd' ? (n.contracts || []) : getNYDContributingContracts(n.contracts || displayContracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode));
       return calculateBonus(value).tier && checkSecondaryTotalCondition(entityContracts).passed;
     }).length) : 0;
     const nydEntityCount = isRecruitmentMode(conditionType) ? recruitmentRows.length : nydData.length;
@@ -3954,12 +3968,12 @@ function ThiDuaPageInner() {
     const nydTotalBonus = targetType === 'nyd' ? (isRecruitmentMode(conditionType)
       ? recruitmentRows.reduce((sum, row) => sum + row.totalBonus, 0)
       : nydData.reduce((sum, n) => {
-      const value = getNYDContestValue(conditionType, isActivityRoundMode(conditionType) ? n.recruitCount : n.recruitFYP, n.ownFYP, n.ownActivityRounds, includeIndividualNTD);
+      const value = getNYDContestValue(conditionType, isNYDCountValueMode(conditionType) ? n.recruitCount : n.recruitFYP, n.ownFYP, n.ownActivityRounds, includeIndividualNTD);
       const { tier } = calculateBonus(value);
-      const entityContracts = getNYDContributingContracts(n.contracts || displayContracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode);
+      const entityContracts = (conditionType === 'pass_count_tvvm_nyd' ? (n.contracts || []) : getNYDContributingContracts(n.contracts || displayContracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode));
       if (!tier || !checkSecondaryTotalCondition(entityContracts).passed) return sum;
       const entityIP = entityContracts.reduce((total, contract) => total + contract.pdt10DT, 0);
-      return sum + computeBonusFromTier(tier, entityIP, isActivityRoundMode(conditionType) ? value : n.recruitCount, entityIP);
+      return sum + computeBonusFromTier(tier, entityIP, isNYDCountValueMode(conditionType) ? value : n.recruitCount, entityIP);
     }, 0)) : 0;
 
     const tvvAgentCount = targetType === 'tvv'
@@ -4181,10 +4195,10 @@ function ThiDuaPageInner() {
   const nydResultRows = useMemo(() => {
     if (targetType !== 'nyd') return [];
     return nydData.map(n => {
-      const value = getNYDContestValue(conditionType, isActivityRoundMode(conditionType) ? n.recruitCount : n.recruitFYP, n.ownFYP, n.ownActivityRounds, includeIndividualNTD);
+      const value = getNYDContestValue(conditionType, isNYDCountValueMode(conditionType) ? n.recruitCount : n.recruitFYP, n.ownFYP, n.ownActivityRounds, includeIndividualNTD);
       const { tier, tierIndex } = calculateBonus(value);
       const remaining = getRemainingToNextTier(value);
-      const entityContracts = getNYDContributingContracts(n.contracts || displayContracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode);
+      const entityContracts = (conditionType === 'pass_count_tvvm_nyd' ? (n.contracts || []) : getNYDContributingContracts(n.contracts || displayContracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode));
       const secondaryCheck = checkSecondaryTotalCondition(entityContracts);
       const phase = usePhase2 && phase2StartDate ? calculateEntityPhaseOutcome(entityContracts, phaseConfig, tvvStructList, n.nydCode) : null;
       const effectiveTier = phase ? phase.phase1Tier || phase.phase2Tier : secondaryCheck.passed ? tier : null;
@@ -4497,7 +4511,7 @@ function ThiDuaPageInner() {
                 <p className="text-[10px] text-emerald-400/50 italic">Chọn một nhóm đối tượng chính. “Khác” có thể cộng thêm mã đại lý vào nhóm đang chọn.</p>
               </div>
 
-              {targetType === 'nyd' && !isRecruitmentMode(conditionType) && (
+              {targetType === 'nyd' && !isRecruitmentMode(conditionType) && conditionType !== 'pass_count_tvvm_nyd' && (
                 <div className="space-y-2 rounded-xl border border-violet-500/30 bg-violet-500/10 p-3">
                   <div className="flex items-center justify-between gap-2">
                     <Label className="text-xs font-semibold text-violet-100">Phạm vi số liệu của mỗi NTD / TTN</Label>
@@ -4869,6 +4883,28 @@ function ThiDuaPageInner() {
                         </Label>
                       </div>
 
+                    </div>
+                  )}
+                </div>
+                {/* Đếm TVVm đạt IP (NTD) — thi đua dành cho NTD, TVVm = ngày BĐLV trong năm cấu hình */}
+                <div className="space-y-1.5">
+                  <button type="button" onClick={() => { setConditionType('pass_count_tvvm_nyd'); setTargetType('nyd'); setUsePhase2(false); }}
+                    className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer w-full ${conditionType === 'pass_count_tvvm_nyd' ? 'border-indigo-300 bg-indigo-600 text-white' : 'border-indigo-500/30 bg-indigo-500/10 text-indigo-200 hover:bg-indigo-500/20'}`}
+                  ><Users className="w-3 h-3 shrink-0" /><span>Đếm TVVm đạt IP (NTD)</span><span className="text-[9px] opacity-60">(IP≥{vndToNgan(tvvmNydIPMin)}k · BĐLV năm {tvvmStartYearNyd})</span></button>
+                  {conditionType === 'pass_count_tvvm_nyd' && (
+                    <div className="space-y-1.5 pl-3 border-l-2 border-indigo-500/30">
+                      <p className="text-[9px] text-indigo-300/80 italic">Thi đua dành cho NTD: đếm số TVVm do NTD đó tuyển (TVVm = TVV có ngày bắt đầu làm việc trong năm đã chọn — khác định nghĩa TVVm ≤ 12 tháng đang có trên app) có Tổng IP ≥ ngưỡng trong kỳ thi đua. Thưởng theo số TVVm đạt (Mức 1 = 1 TVVm đạt, ...).</p>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        <div className="space-y-0.5">
+                          <Label className="text-[9px] text-indigo-400/70">Tổng IP tối thiểu (nđ)</Label>
+                          <Input type="number" inputMode="decimal" placeholder="6000" value={vndToNgan(tvvmNydIPMin) || ''} onChange={(e) => setTVVmNydIPMin(nganToVnd(parseFloat(e.target.value) || 0))} className="h-6 text-xs border-indigo-500/30 bg-gray-800 text-white" />
+                        </div>
+                        <div className="space-y-0.5">
+                          <Label className="text-[9px] text-indigo-400/70">TVVm: năm bắt đầu làm việc</Label>
+                          <Input type="number" inputMode="numeric" placeholder="2026" value={tvvmStartYearNyd || ''} onChange={(e) => setTVVmStartYearNyd(Math.max(2000, Math.floor(Number(e.target.value) || 2026)))} className="h-6 text-xs border-indigo-500/30 bg-gray-800 text-white" />
+                        </div>
+                      </div>
+                      <p className="text-[9px] text-amber-400/70 italic">Danh sách NTD lấy từ bảng Người tuyển dụng; TVVm xét theo "Mã TVV tuyển dụng" + ngày BĐLV trong DS TVV. Cài đặt mức thưởng ở mục Mức thưởng (theo số TVVm đạt).</p>
                     </div>
                   )}
                 </div>
