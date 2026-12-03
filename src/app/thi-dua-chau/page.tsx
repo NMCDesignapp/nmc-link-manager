@@ -466,7 +466,7 @@ function getConditionLabel(ct: ConditionType): string {
     case 'tvv_pass_count': return 'TVV đạt CTĐK';
     case 'pass_count_contracts': return 'Đếm TVV đủ số HĐ';
     case 'pass_count_ip_afyp': return 'Đếm TVV đạt IP+AFYP';
-    case 'pass_count_tvvm_nyd': return 'Đếm TVVm đạt IP (NTD)';
+    case 'pass_count_tvvm_nyd': return 'Đếm TVVm đạt IP (NTD/TTN)';
     case 'top_n_ip': return 'Xét Top N IP';
     case 'recruitment_count': return 'Tuyển dụng TVVm';
   }
@@ -873,6 +873,9 @@ function ThiDuaPageInner() {
   // pass_count_tvvm_nyd: đếm TVVm (ngày BĐLV trong năm N) do NTD tuyển, Tổng IP >= ngưỡng
   const [tvvmNydIPMin, setTVVmNydIPMin] = useState(6000000);
   const [tvvmStartYearNyd, setTVVmStartYearNyd] = useState(2026);
+  // Bộ chọn TVV theo khoảng ngày BĐLV trong hộp thoại đối tượng (targetType tvv)
+  const [tvvStartDateFrom, setTVVStartDateFrom] = useState('');
+  const [tvvStartDateTo, setTVVStartDateTo] = useState('');
   // Top N mode config (top_n_ip)
   const [topN, setTopN] = useState(3);
   const [topNMinIP, setTopNMinIP] = useState(50_000_000);
@@ -4889,11 +4892,11 @@ function ThiDuaPageInner() {
                 {/* Đếm TVVm đạt IP (NTD) — thi đua dành cho NTD, TVVm = ngày BĐLV trong năm cấu hình */}
                 <div className="space-y-1.5">
                   <button type="button" onClick={() => { setConditionType('pass_count_tvvm_nyd'); setTargetType('nyd'); setUsePhase2(false); }}
-                    className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer w-full ${conditionType === 'pass_count_tvvm_nyd' ? 'border-indigo-300 bg-indigo-600 text-white' : 'border-indigo-500/30 bg-indigo-500/10 text-indigo-200 hover:bg-indigo-500/20'}`}
-                  ><Users className="w-3 h-3 shrink-0" /><span>Đếm TVVm đạt IP (NTD)</span><span className="text-[9px] opacity-60">(IP≥{vndToNgan(tvvmNydIPMin)}k · BĐLV năm {tvvmStartYearNyd})</span></button>
+                    className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer w-full ${conditionType === 'pass_count_tvvm_nyd' && !selectedSubjectTypes.has('ttn') ? 'border-indigo-300 bg-indigo-600 text-white' : 'border-indigo-500/30 bg-indigo-500/10 text-indigo-200 hover:bg-indigo-500/20'}`}
+                  ><Users className="w-3 h-3 shrink-0" /><span>Đếm TVVm đạt IP (NTD/TTN)</span><span className="text-[9px] opacity-60">(IP≥{vndToNgan(tvvmNydIPMin)}k · BĐLV năm {tvvmStartYearNyd})</span></button>
                   {conditionType === 'pass_count_tvvm_nyd' && (
                     <div className="space-y-1.5 pl-3 border-l-2 border-indigo-500/30">
-                      <p className="text-[9px] text-indigo-300/80 italic">Thi đua dành cho NTD: đếm số TVVm do NTD đó tuyển (TVVm = TVV có ngày bắt đầu làm việc trong năm đã chọn — khác định nghĩa TVVm ≤ 12 tháng đang có trên app) có Tổng IP ≥ ngưỡng trong kỳ thi đua. Thưởng theo số TVVm đạt (Mức 1 = 1 TVVm đạt, ...).</p>
+                      <p className="text-[9px] text-indigo-300/80 italic">Thi đua dành cho NTD/TTN: đếm số TVVm do NTD/TTN đó tuyển (TVVm = TVV có ngày bắt đầu làm việc trong năm đã chọn — khác định nghĩa TVVm ≤ 12 tháng đang có trên app) có Tổng IP ≥ ngưỡng trong kỳ thi đua. Thưởng theo số TVVm đạt (Mức 1 = 1 TVVm đạt, ...).</p>
                       <div className="grid grid-cols-2 gap-1.5">
                         <div className="space-y-0.5">
                           <Label className="text-[9px] text-indigo-400/70">Tổng IP tối thiểu (nđ)</Label>
@@ -4906,6 +4909,15 @@ function ThiDuaPageInner() {
                       </div>
                       <p className="text-[9px] text-amber-400/70 italic">Danh sách NTD lấy từ bảng Người tuyển dụng; TVVm xét theo "Mã TVV tuyển dụng" + ngày BĐLV trong DS TVV. Cài đặt mức thưởng ở mục Mức thưởng (theo số TVVm đạt).</p>
                     </div>
+                  )}
+                </div>
+                {/* Đếm TVVm của TTN — cùng cơ chế đếm TVVm; đối tượng mặc định = danh sách TTN hiện tại */}
+                <div className="space-y-1.5">
+                  <button type="button" onClick={() => { setConditionType('pass_count_tvvm_nyd'); setTargetType('nyd'); setUsePhase2(false); setSelectedSubjectTypes(new Set(['ttn'])); setThiDuaSubjects(subjectLists.ttn.join('\n')); }}
+                    className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer w-full ${conditionType === 'pass_count_tvvm_nyd' && selectedSubjectTypes.has('ttn') ? 'border-indigo-300 bg-indigo-600 text-white' : 'border-indigo-500/30 bg-indigo-500/10 text-indigo-200 hover:bg-indigo-500/20'}`}
+                  ><Users className="w-3 h-3 shrink-0" /><span>Đếm TVVm của TTN</span><span className="text-[9px] opacity-60">(TVVm năm {tvvmStartYearNyd} · IP≥{vndToNgan(tvvmNydIPMin)}k · {subjectLists.ttn.length} TTN)</span></button>
+                  {conditionType === 'pass_count_tvvm_nyd' && selectedSubjectTypes.has('ttn') && (
+                    <p className="text-[9px] text-indigo-300/80 italic px-3">Đang dùng danh sách TTN hiện tại ({subjectLists.ttn.length} người) làm đối tượng nhận thưởng — có thể sửa tay ở hộp thoại đối tượng. Điều kiện đếm (IP ≥ ngưỡng, năm BĐLV TVVm) và mức thưởng cài ở panel trên.</p>
                   )}
                 </div>
                 </>}
@@ -5999,6 +6011,33 @@ function ThiDuaPageInner() {
                 })}
               </div>
             </div>
+            {targetType === 'tvv' && (
+              <div className="space-y-1.5 rounded-lg border border-sky-500/25 bg-sky-500/5 p-2">
+                <Label className="text-xs text-sky-200">Chọn TVV theo ngày bắt đầu làm việc (từ → đến)</Label>
+                <div className="flex items-center gap-1.5">
+                  <Input type="date" value={tvvStartDateFrom} onChange={(e) => setTVVStartDateFrom(e.target.value)} className="h-7 text-xs border-sky-500/30 bg-gray-800 text-white" />
+                  <span className="text-[10px] text-emerald-300/60 shrink-0">đến</span>
+                  <Input type="date" value={tvvStartDateTo} onChange={(e) => setTVVStartDateTo(e.target.value)} className="h-7 text-xs border-sky-500/30 bg-gray-800 text-white" />
+                </div>
+                <button type="button" onClick={() => {
+                  const from = tvvStartDateFrom ? new Date(tvvStartDateFrom + 'T00:00:00').getTime() : null;
+                  const to = tvvStartDateTo ? new Date(tvvStartDateTo + 'T23:59:59').getTime() : null;
+                  if (from === null && to === null) { toast({ title: 'Thông báo', description: 'Nhập ít nhất một mốc ngày (từ hoặc đến)' }); return; }
+                  const seenDateCodes = new Set<string>(); const picked: string[] = [];
+                  for (const t of tvvStructList) {
+                    if (!t.agentCode || seenDateCodes.has(t.agentCode) || isBancaPosition(t.chucVu) || !t.ngayBatDau) continue;
+                    const d = new Date(t.ngayBatDau);
+                    if (Number.isNaN(d.getTime())) continue;
+                    if (from !== null && d.getTime() < from) continue;
+                    if (to !== null && d.getTime() > to) continue;
+                    seenDateCodes.add(t.agentCode); picked.push(t.agentCode);
+                  }
+                  setThiDuaSubjects(picked.join('\n'));
+                  toast({ title: 'Đã chọn ' + picked.length + ' TVV', description: 'Ngày BĐLV từ ' + (tvvStartDateFrom || '(không giới hạn)') + ' đến ' + (tvvStartDateTo || '(không giới hạn)') });
+                }} className="h-7 w-full rounded-lg border border-sky-500/40 bg-sky-500/15 text-xs font-bold text-sky-200 transition-colors hover:bg-sky-500/25">Chọn TVV trong khoảng ngày này</button>
+                <p className="text-[9px] text-emerald-300/50 italic">Bổ sung bên cạnh bộ nhanh TVVm/TVV cũ: chọn mọi TVV (trừ Banca) có ngày BĐLV nằm trong khoảng; để trống đầu nào thì không giới hạn đầu đó.</p>
+              </div>
+            )}
             {thiDuaSubjects.trim() && (
               <div className="rounded-lg bg-sky-500/10 border border-sky-500/20 p-2 text-xs text-sky-300">
                 <p className="font-medium">Đã nhập {subjectCodes.length} đối tượng</p>
