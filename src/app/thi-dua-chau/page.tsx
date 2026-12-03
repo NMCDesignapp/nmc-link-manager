@@ -192,7 +192,9 @@ interface SavedContest {
   useTopRanking?: boolean;
   topRewardAmounts?: string;
   filterByEffectiveDate?: boolean;
-  recruitedAgentScope?: 'all' | 'tvvm';
+  recruitedAgentScope?: 'all' | 'tvvm' | 'date_range';
+  recruitedAgentDateFrom?: string | null;
+  recruitedAgentDateTo?: string | null;
   recruitedAgentEffectiveDateFrom?: string | null;
   recruitmentConfig?: RecruitmentContestConfig | null;
   csvContractUrl?: string; csvStaffUrl?: string; csvRecruiterUrl?: string;
@@ -218,7 +220,7 @@ interface LockedContestSnapshot {
 
 type ConditionType = 'per_contract_ip' | 'per_contract_afyp' | 'total_ip' | 'total_afyp' | 'activity_round' | 'activity_round_tvvm' | 'activity_round_standard' | 'activity_round_standard_tvvm' | 'activity_round_tvv90' | 'tvv_pass_count' | 'top_n_ip' | 'pass_count_contracts' | 'pass_count_ip_afyp' | 'pass_count_tvvm_nyd' | 'recruitment_count';
 type TargetType = 'tvv' | 'nhom' | 'nyd';
-type RecruitedAgentScope = 'all' | 'tvvm';
+type RecruitedAgentScope = 'all' | 'tvvm' | 'date_range';
 type ContestKind = 'sales' | 'recruitment' | 'top' | 'pass_count' | 'two_phase';
 
 const CONTEST_IMAGE_FONT_TIMEOUT_MS = 5_000;
@@ -893,6 +895,9 @@ function ThiDuaPageInner() {
   // Với hình thức NTD: chọn rõ tổng/lượt lấy từ toàn bộ TVV hay chỉ TVVm do từng NTD tuyển.
   const [recruitedAgentScope, setRecruitedAgentScope] = useState<RecruitedAgentScope>('all');
   const [recruitedAgentEffectiveDateFrom, setRecruitedAgentEffectiveDateFrom] = useState('');
+  // Phạm vi date_range: khoảng ngày BĐLV của TVV do NTD/TTN tuyển
+  const [nydScopeDateFrom, setNydScopeDateFrom] = useState('');
+  const [nydScopeDateTo, setNydScopeDateTo] = useState('');
   const [recruitmentConfig, setRecruitmentConfig] = useState<RecruitmentContestConfig>({
     subjectScope: 'both',
     filterByEffectiveDate: false,
@@ -1426,6 +1431,12 @@ function ThiDuaPageInner() {
     setSecondaryLuotHDCFilter(scope);
   }, []);
 
+  // Khoảng ngày BĐLV áp dụng khi phạm vi số liệu NTD/TTN = date_range
+  const nydScopeDates = useMemo(
+    () => (recruitedAgentScope === 'date_range' ? { from: nydScopeDateFrom || null, to: nydScopeDateTo || null } : undefined),
+    [recruitedAgentScope, nydScopeDateFrom, nydScopeDateTo],
+  );
+
   // Toggle tại hộp “Khác”: chỉ có thể chọn một bộ đối tượng chính; khi đổi
   // bộ thì danh sách được thay bằng đúng danh sách lấy từ Cấu trúc.
   const toggleSubjectType = useCallback((type: string) => {
@@ -1440,9 +1451,9 @@ function ThiDuaPageInner() {
   // Display contracts with subject filter applied
   // LOGIC: Dùng DS nguồn (Staff/Recruiter) làm chuẩn, ánh xạ HĐ vào
   const displayContracts = useMemo(() => filterDisplayContracts(filteredContracts, parseContestConfig({
-    conditionType, targetType, groupLeaderScope, participants: JSON.stringify(subjectCodes), includeIndividualNTD, recruitedAgentScope, recruitedAgentEffectiveDateFrom, filterByEffectiveDate,
+    conditionType, targetType, groupLeaderScope, participants: JSON.stringify(subjectCodes), includeIndividualNTD, recruitedAgentScope, recruitedAgentEffectiveDateFrom, recruitedAgentDateFrom: nydScopeDateFrom || null, recruitedAgentDateTo: nydScopeDateTo || null, filterByEffectiveDate,
   }), staffList, ntdCandidates, tvvStructList, leadersList),
-  [filteredContracts, subjectCodes, conditionType, targetType, groupLeaderScope, staffList, leadersList, ntdCandidates, filterByEffectiveDate, tvvStructList, includeIndividualNTD, recruitedAgentScope, recruitedAgentEffectiveDateFrom]);
+  [filteredContracts, subjectCodes, conditionType, targetType, groupLeaderScope, staffList, leadersList, ntdCandidates, filterByEffectiveDate, tvvStructList, includeIndividualNTD, recruitedAgentScope, recruitedAgentEffectiveDateFrom, nydScopeDateFrom, nydScopeDateTo]);
 
   // Several contest summaries need every contract for the same agent. Build the
   // index once instead of scanning the full contract list again for every row.
@@ -1462,11 +1473,12 @@ function ThiDuaPageInner() {
   // NYD data computation - use Recruiter table as primary reference
   const nydData: NYDData[] = useMemo(() => computeNYDData(displayContracts, {
     targetType, conditionType, participants: subjectCodes, includeIndividualNTD, recruitedAgentScope,
+    recruitedAgentDateFrom: nydScopeDateFrom || null, recruitedAgentDateTo: nydScopeDateTo || null,
     luotHDThreshold, luotHDCTThreshold, tvv90MaxMonths, tvv90MinIP,
     secondaryIPMin: conditionType === 'pass_count_tvvm_nyd' ? tvvmNydIPMin : 0,
     tvvmStartYear: conditionType === 'pass_count_tvvm_nyd' ? tvvmStartYearNyd : 2026,
   } as import('@/lib/contest-calculator').ContestConfig, ntdCandidates, staffList, tvvStructList),
-  [displayContracts, targetType, conditionType, subjectCodes, includeIndividualNTD, recruitedAgentScope, luotHDThreshold, luotHDCTThreshold, tvv90MaxMonths, tvv90MinIP, tvvmNydIPMin, tvvmStartYearNyd, ntdCandidates, staffList, tvvStructList]);
+  [displayContracts, targetType, conditionType, subjectCodes, includeIndividualNTD, recruitedAgentScope, nydScopeDateFrom, nydScopeDateTo, luotHDThreshold, luotHDCTThreshold, tvv90MaxMonths, tvv90MinIP, tvvmNydIPMin, tvvmStartYearNyd, ntdCandidates, staffList, tvvStructList]);
 
   // Nhóm hiển thị luôn lấy theo Cấu trúc. Dữ liệu hợp đồng chỉ là nguồn doanh
   // số nên có thể thiếu tên/mã nhóm, nhưng không được làm trống cột Nhóm.
@@ -1965,8 +1977,8 @@ function ThiDuaPageInner() {
   }, [displayContracts, targetType, conditionType, leadersList, recruiterList, subjectCodes, includeIndividualTN, groupLeaderScope, luotHDThreshold, luotHDCTThreshold, tvv90MaxMonths, tvv90MinIP, tvvStructList, calculateLuotWithStructure]);
 
   const phaseConfig = useMemo(() => parseContestConfig({
-    conditionType, targetType, includeIndividualNTD, recruitedAgentScope, usePhase2, phase2StartDate, phase2EndDate, luotHDThreshold, luotHDCTThreshold, tvv90MaxMonths, tvv90MinIP, useSecondaryCondition, secondaryTotalAFYPMin, secondaryTotalIPMin, secondaryContractCountMin, secondaryContractIPMin, secondaryContractAFYPMin, secondaryLuotHDMin, secondaryLuotHDCMin, secondaryLuotHDFilter, secondaryLuotHDCFilter, bonusTiers: JSON.stringify(bonusTiers), bonusTiers2: JSON.stringify(bonusTiers2),
-  }), [conditionType, targetType, includeIndividualNTD, recruitedAgentScope, usePhase2, phase2StartDate, phase2EndDate, luotHDThreshold, luotHDCTThreshold, tvv90MaxMonths, tvv90MinIP, useSecondaryCondition, secondaryTotalAFYPMin, secondaryTotalIPMin, secondaryContractCountMin, secondaryContractIPMin, secondaryContractAFYPMin, secondaryLuotHDMin, secondaryLuotHDCMin, secondaryLuotHDFilter, secondaryLuotHDCFilter, bonusTiers, bonusTiers2]);
+    conditionType, targetType, includeIndividualNTD, recruitedAgentScope, recruitedAgentDateFrom: nydScopeDateFrom || null, recruitedAgentDateTo: nydScopeDateTo || null, usePhase2, phase2StartDate, phase2EndDate, luotHDThreshold, luotHDCTThreshold, tvv90MaxMonths, tvv90MinIP, useSecondaryCondition, secondaryTotalAFYPMin, secondaryTotalIPMin, secondaryContractCountMin, secondaryContractIPMin, secondaryContractAFYPMin, secondaryLuotHDMin, secondaryLuotHDCMin, secondaryLuotHDFilter, secondaryLuotHDCFilter, bonusTiers: JSON.stringify(bonusTiers), bonusTiers2: JSON.stringify(bonusTiers2),
+  }), [conditionType, targetType, includeIndividualNTD, recruitedAgentScope, nydScopeDateFrom, nydScopeDateTo, usePhase2, phase2StartDate, phase2EndDate, luotHDThreshold, luotHDCTThreshold, tvv90MaxMonths, tvv90MinIP, useSecondaryCondition, secondaryTotalAFYPMin, secondaryTotalIPMin, secondaryContractCountMin, secondaryContractIPMin, secondaryContractAFYPMin, secondaryLuotHDMin, secondaryLuotHDCMin, secondaryLuotHDFilter, secondaryLuotHDCFilter, bonusTiers, bonusTiers2]);
 
   // Phase 2: Split contracts by date and compute bonus — dùng Contracts (nguồn duy nhất) cho TẤT CẢ chế độ
   const phase2Results = useMemo(() => {
@@ -2062,7 +2074,7 @@ function ThiDuaPageInner() {
       for (const person of nydData) {
         const value = getNYDContestValue(conditionType, isNYDCountValueMode(conditionType) ? person.recruitCount : person.recruitFYP, person.ownFYP, person.ownActivityRounds, includeIndividualNTD);
         const tier = calculateBonus(value).tier;
-        const personContracts = getNYDContributingContracts(person.contracts || displayContracts, person.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode);
+        const personContracts = getNYDContributingContracts(person.contracts || displayContracts, person.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode, nydScopeDates);
         const phase = usePhase2 && phase2StartDate ? calculateEntityPhaseOutcome(personContracts, phaseConfig, tvvStructList, person.nydCode) : null;
         const qualifiedTier = phase ? phase.phase1Tier || phase.phase2Tier : tier;
         candidates.push({ key: `nyd:${person.nydCode}`, value, qualified: Boolean(qualifiedTier) && passesSecondaryConditions(personContracts) && passesTopEligibility(personContracts) });
@@ -2076,7 +2088,7 @@ function ThiDuaPageInner() {
     useSecondaryCondition, secondaryTotalAFYPMin, secondaryTotalIPMin,
     secondaryContractCountMin, secondaryContractIPMin, secondaryContractAFYPMin, secondaryLuotHDMin, secondaryLuotHDCMin,
     secondaryLuotHDFilter, secondaryLuotHDCFilter, luotHDThreshold, luotHDCTThreshold, tvvStructList,
-    topEligibilityType, topEligibilityMin, topEligibilityContractIPMin, topEligibilityContractAFYPMin, usePhase2, phase2StartDate, bonusTiers, bonusTiers2, phaseConfig, calculateBonusWithTiers,
+    topEligibilityType, topEligibilityMin, topEligibilityContractIPMin, topEligibilityContractAFYPMin, usePhase2, phase2StartDate, bonusTiers, bonusTiers2, phaseConfig, calculateBonusWithTiers, nydScopeDates,
   ]);
 
   const getCombinedTopNote = useCallback((key: string) => combinedTopRankByKey.get(key)?.note || '', [combinedTopRankByKey]);
@@ -2267,7 +2279,7 @@ function ThiDuaPageInner() {
           contractIPMin: Math.max(0, Number(topEligibilityContractIPMin) || 0),
           contractAFYPMin: Math.max(0, Number(topEligibilityContractAFYPMin) || 0),
         }),
-        filterByEffectiveDate, recruitedAgentScope, recruitedAgentEffectiveDateFrom: recruitedAgentEffectiveDateFrom || null, recruitmentConfig,
+        filterByEffectiveDate, recruitedAgentScope, recruitedAgentEffectiveDateFrom: recruitedAgentEffectiveDateFrom || null, recruitedAgentDateFrom: nydScopeDateFrom || null, recruitedAgentDateTo: nydScopeDateTo || null, recruitmentConfig,
         secondaryIPMin: (conditionType === 'pass_count_ip_afyp' || conditionType === 'pass_count_contracts') ? passCountIPMin : conditionType === 'pass_count_tvvm_nyd' ? tvvmNydIPMin : secondaryIPMin,
         secondaryAFYPMin: (conditionType === 'pass_count_ip_afyp' || conditionType === 'pass_count_contracts') ? passCountAFYPMin : secondaryAFYPMin,
       }) });
@@ -2501,8 +2513,10 @@ function ThiDuaPageInner() {
     }
     // Filter by effective date
     setFilterByEffectiveDate(contest.filterByEffectiveDate ?? false);
-    setRecruitedAgentScope(contest.recruitedAgentScope === 'tvvm' ? 'tvvm' : 'all');
+    setRecruitedAgentScope(contest.recruitedAgentScope === 'tvvm' ? 'tvvm' : contest.recruitedAgentScope === 'date_range' ? 'date_range' : 'all');
     setRecruitedAgentEffectiveDateFrom(contest.recruitedAgentEffectiveDateFrom || '');
+    setNydScopeDateFrom(contest.recruitedAgentDateFrom || '');
+    setNydScopeDateTo(contest.recruitedAgentDateTo || '');
     setRecruitmentConfig(contest.recruitmentConfig || {
       subjectScope: 'both', filterByEffectiveDate: false, activityEnabled: false,
       activityMetric: 'total_ip', activityComparator: 'gte', activityThreshold: 0, activityBonusAmount: 0,
@@ -2602,7 +2616,7 @@ function ThiDuaPageInner() {
       nydData.map(n => {
         const value = getNYDContestValue(conditionType, isNYDCountValueMode(conditionType) ? n.recruitCount : n.recruitFYP, n.ownFYP, n.ownActivityRounds, includeIndividualNTD);
         const { tier } = calculateBonus(value);
-        const rewardContracts = (conditionType === 'pass_count_tvvm_nyd' ? (n.contracts || []) : getNYDContributingContracts(n.contracts || displayContracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode));
+        const rewardContracts = (conditionType === 'pass_count_tvvm_nyd' ? (n.contracts || []) : getNYDContributingContracts(n.contracts || displayContracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode, nydScopeDates));
         return { nyd: n, tier: checkSecondaryTotalCondition(rewardContracts).passed ? tier : null, value, rewardContracts };
       }).sort((a, b) => b.value - a.value).forEach(({ nyd: n, tier, value, rewardContracts }, idx) => {
         const displayVal = isActivityRoundMode(conditionType) ? `${value} Lượt` : formatNumber(value);
@@ -2818,7 +2832,7 @@ function ThiDuaPageInner() {
         const value = getNYDContestValue(conditionType, isNYDCountValueMode(conditionType) ? n.recruitCount : n.recruitFYP, n.ownFYP, n.ownActivityRounds, includeIndividualNTD);
         const { tier } = calculateBonus(value);
         // Check supplementary total condition
-        const nydContracts = (conditionType === 'pass_count_tvvm_nyd' ? (n.contracts || []) : getNYDContributingContracts(n.contracts || displayContracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode));
+        const nydContracts = (conditionType === 'pass_count_tvvm_nyd' ? (n.contracts || []) : getNYDContributingContracts(n.contracts || displayContracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode, nydScopeDates));
         const sc = checkSecondaryTotalCondition(nydContracts);
         const effectiveTier = sc.passed ? tier : null;
         const p2Start = usePhase2 && phase2StartDate ? new Date(phase2StartDate) : null;
@@ -2835,7 +2849,7 @@ function ThiDuaPageInner() {
           : Boolean(effectiveTier);
         const rewardNote = hasEffectiveReward ? '' : (!sc.passed ? exportSecondaryDeficit(sc) : 'Chưa đạt mức');
         const startRow = currentRow;
-        const countedContracts = (conditionType === 'pass_count_tvvm_nyd' ? (n.contracts || []) : getNYDContributingContracts(n.contracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode));
+        const countedContracts = (conditionType === 'pass_count_tvvm_nyd' ? (n.contracts || []) : getNYDContributingContracts(n.contracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode, nydScopeDates));
         const contracts = qualifyingActivityContracts(countedContracts);
         // nmc-ntd-standard-export-all-contracts-v1
         // Với Lượt HĐ Chuẩn của NTD: dùng HĐ đạt ngưỡng chỉ để xác định TVV đủ điều kiện,
@@ -3291,7 +3305,7 @@ function ThiDuaPageInner() {
           if (!n) return '';
           const value = getNYDContestValue(conditionType, isNYDCountValueMode(conditionType) ? n.recruitCount : n.recruitFYP, n.ownFYP, n.ownActivityRounds, includeIndividualNTD);
           const { tier } = calculateBonus(value);
-          const nydContracts = (conditionType === 'pass_count_tvvm_nyd' ? (n.contracts || []) : getNYDContributingContracts(n.contracts || displayContracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode));
+          const nydContracts = (conditionType === 'pass_count_tvvm_nyd' ? (n.contracts || []) : getNYDContributingContracts(n.contracts || displayContracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode, nydScopeDates));
           const sc = checkSecondaryTotalCondition(nydContracts);
           const effectiveTier = sc.passed ? tier : null;
           return effectiveTier ? formatBonusAmountFromContracts(effectiveTier, nydContracts, isActivityRoundMode(conditionType) ? value : n.recruitCount) : '';
@@ -3320,7 +3334,7 @@ function ThiDuaPageInner() {
         ? groupedData.flatMap(g => getGroupTVVContractProgress(g, displayContracts, staffList, { secondaryIPMin: passCountIPMin, secondaryAFYPMin: passCountAFYPMin, tvvContractCountMin, includeTNInPassCount }, tvvStructList).flatMap(agent => agent.contracts))
         : displayContracts;
       const detailEntries = targetType === 'nyd'
-        ? nydData.flatMap(person => (conditionType === 'pass_count_tvvm_nyd' ? (person.contracts || []) : getNYDContributingContracts(person.contracts, person.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode)).map(contract => ({ contract, nydCode: person.nydCode })))
+        ? nydData.flatMap(person => (conditionType === 'pass_count_tvvm_nyd' ? (person.contracts || []) : getNYDContributingContracts(person.contracts, person.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode, nydScopeDates)).map(contract => ({ contract, nydCode: person.nydCode })))
         : detailContracts.map(contract => ({ contract, nydCode: '' }));
       const detailRowData: DetailRow[] = detailEntries.map(({ contract: c, nydCode }) => {
         let groupKey = '';
@@ -3963,7 +3977,7 @@ function ThiDuaPageInner() {
       ? recruitmentRows.filter(row => row.totalBonus > 0).length
       : nydData.filter(n => {
       const value = getNYDContestValue(conditionType, isNYDCountValueMode(conditionType) ? n.recruitCount : n.recruitFYP, n.ownFYP, n.ownActivityRounds, includeIndividualNTD);
-      const entityContracts = (conditionType === 'pass_count_tvvm_nyd' ? (n.contracts || []) : getNYDContributingContracts(n.contracts || displayContracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode));
+      const entityContracts = (conditionType === 'pass_count_tvvm_nyd' ? (n.contracts || []) : getNYDContributingContracts(n.contracts || displayContracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode, nydScopeDates));
       return calculateBonus(value).tier && checkSecondaryTotalCondition(entityContracts).passed;
     }).length) : 0;
     const nydEntityCount = isRecruitmentMode(conditionType) ? recruitmentRows.length : nydData.length;
@@ -3973,7 +3987,7 @@ function ThiDuaPageInner() {
       : nydData.reduce((sum, n) => {
       const value = getNYDContestValue(conditionType, isNYDCountValueMode(conditionType) ? n.recruitCount : n.recruitFYP, n.ownFYP, n.ownActivityRounds, includeIndividualNTD);
       const { tier } = calculateBonus(value);
-      const entityContracts = (conditionType === 'pass_count_tvvm_nyd' ? (n.contracts || []) : getNYDContributingContracts(n.contracts || displayContracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode));
+      const entityContracts = (conditionType === 'pass_count_tvvm_nyd' ? (n.contracts || []) : getNYDContributingContracts(n.contracts || displayContracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode, nydScopeDates));
       if (!tier || !checkSecondaryTotalCondition(entityContracts).passed) return sum;
       const entityIP = entityContracts.reduce((total, contract) => total + contract.pdt10DT, 0);
       return sum + computeBonusFromTier(tier, entityIP, isNYDCountValueMode(conditionType) ? value : n.recruitCount, entityIP);
@@ -4201,13 +4215,13 @@ function ThiDuaPageInner() {
       const value = getNYDContestValue(conditionType, isNYDCountValueMode(conditionType) ? n.recruitCount : n.recruitFYP, n.ownFYP, n.ownActivityRounds, includeIndividualNTD);
       const { tier, tierIndex } = calculateBonus(value);
       const remaining = getRemainingToNextTier(value);
-      const entityContracts = (conditionType === 'pass_count_tvvm_nyd' ? (n.contracts || []) : getNYDContributingContracts(n.contracts || displayContracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode));
+      const entityContracts = (conditionType === 'pass_count_tvvm_nyd' ? (n.contracts || []) : getNYDContributingContracts(n.contracts || displayContracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode, nydScopeDates));
       const secondaryCheck = checkSecondaryTotalCondition(entityContracts);
       const phase = usePhase2 && phase2StartDate ? calculateEntityPhaseOutcome(entityContracts, phaseConfig, tvvStructList, n.nydCode) : null;
       const effectiveTier = phase ? phase.phase1Tier || phase.phase2Tier : secondaryCheck.passed ? tier : null;
       return { nyd: n, tier, tierIndex, remaining, value, secondaryCheck, effectiveTier };
     }).sort((a, b) => b.value - a.value);
-  }, [nydData, conditionType, includeIndividualNTD, calculateBonus, getRemainingToNextTier, checkSecondaryTotalCondition, usePhase2, phase2StartDate, phaseConfig, tvvStructList, displayContracts, recruitedAgentScope, structureStartDateByCode]);
+  }, [nydData, conditionType, includeIndividualNTD, calculateBonus, getRemainingToNextTier, checkSecondaryTotalCondition, usePhase2, phase2StartDate, phaseConfig, tvvStructList, displayContracts, recruitedAgentScope, structureStartDateByCode, nydScopeDates]);
 
   // Prepare the expensive per-contract result once and render only one page in
   // the dialog. Excel/copy calculations continue to use the complete arrays.
@@ -4514,24 +4528,36 @@ function ThiDuaPageInner() {
                 <p className="text-[10px] text-emerald-400/50 italic">Chọn một nhóm đối tượng chính. “Khác” có thể cộng thêm mã đại lý vào nhóm đang chọn.</p>
               </div>
 
-              {targetType === 'nyd' && !isRecruitmentMode(conditionType) && conditionType !== 'pass_count_tvvm_nyd' && (
+              {targetType === 'nyd' && !isRecruitmentMode(conditionType) && (
                 <div className="space-y-2 rounded-xl border border-violet-500/30 bg-violet-500/10 p-3">
                   <div className="flex items-center justify-between gap-2">
                     <Label className="text-xs font-semibold text-violet-100">Phạm vi số liệu của mỗi NTD / TTN</Label>
                     <span className="text-[9px] text-violet-300/70">Áp dụng cho chỉ tiêu chính và bổ sung</span>
                   </div>
-                  <div className="grid grid-cols-2 gap-1.5">
+                  <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
                     <button type="button" onClick={() => chooseRecruitedAgentScope('all')}
                       className={`rounded-lg border px-2 py-2 text-left transition-all ${recruitedAgentScope === 'all' ? 'border-violet-300 bg-violet-500/35 text-white ring-1 ring-violet-300/30' : 'border-violet-500/20 bg-gray-900/40 text-violet-200/65 hover:border-violet-400/50'}`}>
-                      <span className="block text-[11px] font-bold">TVV do NTD tuyển</span>
-                      <span className="block text-[9px] opacity-70">Tính tất cả TVV được tuyển bởi chính NTD đó</span>
+                      <span className="block text-[11px] font-bold">{conditionType === 'pass_count_tvvm_nyd' ? 'TVVm năm BĐLV đã chọn' : 'TVV do NTD tuyển'}</span>
+                      <span className="block text-[9px] opacity-70">{conditionType === 'pass_count_tvvm_nyd' ? 'Đếm TVVm có ngày BĐLV trong năm cấu hình ở trên' : 'Tính tất cả TVV được tuyển bởi chính NTD đó'}</span>
                     </button>
                     <button type="button" onClick={() => chooseRecruitedAgentScope('tvvm')}
                       className={`rounded-lg border px-2 py-2 text-left transition-all ${recruitedAgentScope === 'tvvm' ? 'border-orange-300 bg-orange-500/35 text-white ring-1 ring-orange-300/30' : 'border-orange-500/20 bg-gray-900/40 text-orange-200/65 hover:border-orange-400/50'}`}>
                       <span className="block text-[11px] font-bold">Chỉ TVVm do NTD tuyển</span>
                       <span className="block text-[9px] opacity-70">TVV mới không quá 12 tháng, theo ngày BĐLV trong Cấu trúc</span>
                     </button>
+                    <button type="button" onClick={() => chooseRecruitedAgentScope('date_range')}
+                      className={`rounded-lg border px-2 py-2 text-left transition-all ${recruitedAgentScope === 'date_range' ? 'border-sky-300 bg-sky-500/35 text-white ring-1 ring-sky-300/30' : 'border-sky-500/25 bg-sky-500/10 text-sky-200/80 hover:border-sky-400/50'}`}>
+                      <span className="block text-[11px] font-bold">TVVm có ngày BĐLV từ → đến</span>
+                      <span className="block text-[9px] opacity-70">Chỉ tính TVV do NTD tuyển có ngày BĐLV nằm trong khoảng chọn</span>
+                    </button>
                   </div>
+                  {recruitedAgentScope === 'date_range' && (
+                    <div className="flex items-center gap-1.5 rounded-lg border border-sky-500/30 bg-sky-500/10 p-2">
+                      <Input type="date" value={nydScopeDateFrom} onChange={(event) => setNydScopeDateFrom(event.target.value)} className="h-8 border-sky-500/30 bg-gray-900 text-xs text-white" />
+                      <span className="text-[10px] text-sky-200/70 shrink-0">đến</span>
+                      <Input type="date" value={nydScopeDateTo} onChange={(event) => setNydScopeDateTo(event.target.value)} className="h-8 border-sky-500/30 bg-gray-900 text-xs text-white" />
+                    </div>
+                  )}
                   <div className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-2">
                     <Checkbox id="filterByEffectiveDateNyd" checked={filterByEffectiveDate} onCheckedChange={(v) => setFilterByEffectiveDate(!!v)} />
                     <Label htmlFor="filterByEffectiveDateNyd" className="cursor-pointer text-[11px] leading-4 text-amber-100/90">
@@ -4550,7 +4576,7 @@ function ThiDuaPageInner() {
                     </Label>
                   </div>
                   <p className="text-[10px] leading-4 text-violet-200/75">
-                    Đang tính <b>{getContestMetricLabel(conditionType, topNValueType, 'nyd')}</b> trên <b>{recruitedAgentScope === 'tvvm' ? 'chỉ TVVm' : 'toàn bộ TVV'}</b> do từng NTD/TTN tuyển{recruitedAgentEffectiveDateFrom ? `, TVV có ngày hiệu lực chức vụ từ ${formatDate(recruitedAgentEffectiveDateFrom)}` : ''}{filterByEffectiveDate ? ', kể từ ngày hiệu lực chức vụ gần nhất của NTD' : ''}{includeIndividualNTD ? ', có cộng cá nhân NTD/TTN' : ', không cộng cá nhân NTD/TTN'}.
+                    Đang tính <b>{getContestMetricLabel(conditionType, topNValueType, 'nyd')}</b> trên <b>{recruitedAgentScope === 'tvvm' ? 'chỉ TVVm ≤ 12 tháng' : recruitedAgentScope === 'date_range' ? 'TVV có ngày BĐLV trong khoảng đã chọn' : 'toàn bộ TVV'}</b> do từng NTD/TTN tuyển{recruitedAgentEffectiveDateFrom ? `, TVV có ngày hiệu lực chức vụ từ ${formatDate(recruitedAgentEffectiveDateFrom)}` : ''}{filterByEffectiveDate ? ', kể từ ngày hiệu lực chức vụ gần nhất của NTD' : ''}{includeIndividualNTD ? ', có cộng cá nhân NTD/TTN' : ', không cộng cá nhân NTD/TTN'}.
                   </p>
                 </div>
               )}
@@ -5718,7 +5744,7 @@ function ThiDuaPageInner() {
                               <TableCell className="text-right bg-amber-50 text-xs font-bold text-amber-600 whitespace-nowrap">{formatCurrency(phaseBonus.phase1Bonus + phaseBonus.phase2Bonus)}</TableCell>
                             </>
                           ) : (
-                            <TableCell className="text-right bg-emerald-50 whitespace-nowrap">{effectiveTier ? <span className="flex items-center justify-end gap-1">{effectiveTier.bonusType === 'gift' ? <Gift className="w-4 h-4 text-pink-500" /> : <Award className="w-4 h-4 text-amber-500" />}<span className="font-bold text-emerald-600 text-sm">{formatBonusAmountFromContracts(effectiveTier, getNYDContributingContracts(nyd.contracts || displayContracts, nyd.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode), isActivityRoundMode(conditionType) ? value : nyd.recruitCount)}</span></span> : <span className="text-gray-400 text-xs">—</span>}</TableCell>
+                            <TableCell className="text-right bg-emerald-50 whitespace-nowrap">{effectiveTier ? <span className="flex items-center justify-end gap-1">{effectiveTier.bonusType === 'gift' ? <Gift className="w-4 h-4 text-pink-500" /> : <Award className="w-4 h-4 text-amber-500" />}<span className="font-bold text-emerald-600 text-sm">{formatBonusAmountFromContracts(effectiveTier, getNYDContributingContracts(nyd.contracts || displayContracts, nyd.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode, nydScopeDates), isActivityRoundMode(conditionType) ? value : nyd.recruitCount)}</span></span> : <span className="text-gray-400 text-xs">—</span>}</TableCell>
                           )}
                           <TableCell className="whitespace-nowrap">{getCombinedTopNote(`nyd:${nyd.nydCode}`) ? <span className="inline-flex items-center gap-1 text-amber-700 font-bold text-sm"><Crown className="w-4 h-4" />{getCombinedTopNote(`nyd:${nyd.nydCode}`)}</span> : !effectiveTier ? <span className="text-[10px] italic text-gray-400">{nydDeficitNote}</span> : null}</TableCell>
                         </TableRow>
