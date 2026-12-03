@@ -88,6 +88,7 @@ import {
   formatDate,
   formatBonusAmountFromContracts,
   formatRate,
+  scopeDateRangeOf,
   getConditionLabel,
   getTargetLabel,
   norm,
@@ -348,7 +349,7 @@ export const SavedContestInline: React.FC<SavedContestInlineProps> = ({ contest 
       }
     } else if (config.targetType === 'nyd') {
       for (const row of nydResultRows) {
-        const personRows = getNYDContributingContracts(row.nyd.contracts, row.nyd.nydCode, config.includeIndividualNTD, config.recruitedAgentScope, structureStartDates);
+        const personRows = getNYDContributingContracts(row.nyd.contracts, row.nyd.nydCode, config.includeIndividualNTD, config.recruitedAgentScope, structureStartDates, scopeDateRangeOf(config));
         candidates.push({ key: `nyd:${row.nyd.nydCode}`, value: row.value, qualified: Boolean(row.effectiveTier) && passesSecondaryConditions(personRows) && passesTopEligibility(personRows) });
       }
     }
@@ -1251,7 +1252,7 @@ export const SavedContestInline: React.FC<SavedContestInlineProps> = ({ contest 
                       {row.effectiveTier.bonusType === 'gift' ? <Gift className="w-4 h-4 text-pink-500" /> : <Award className="w-4 h-4 text-amber-500" />}
                       <span className="font-bold text-emerald-600 text-sm">{formatBonusAmountFromContracts(
                         row.effectiveTier,
-                        config.conditionType === 'pass_count_tvvm_nyd' ? row.nyd.contracts : getNYDContributingContracts(row.nyd.contracts, row.nyd.nydCode, includeIndividualNTD, config.recruitedAgentScope, structureStartDates),
+                        config.conditionType === 'pass_count_tvvm_nyd' ? row.nyd.contracts : getNYDContributingContracts(row.nyd.contracts, row.nyd.nydCode, includeIndividualNTD, config.recruitedAgentScope, structureStartDates, scopeDateRangeOf(config)),
                         isActivity ? row.value : row.nyd.recruitCount,
                       )}</span>
                     </span>

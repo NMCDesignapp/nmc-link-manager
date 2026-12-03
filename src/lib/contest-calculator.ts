@@ -166,7 +166,7 @@ export type ConditionType =
   | 'recruitment_count';
 
 export type TargetType = 'tvv' | 'nhom' | 'nyd';
-export type RecruitedAgentScope = 'all' | 'tvvm';
+export type RecruitedAgentScope = 'all' | 'tvvm' | 'date_range';
 
 /** Config snapshot extracted from a saved Contest row. */
 export interface ContestConfig {
@@ -220,7 +220,9 @@ export interface ContestConfig {
   topEligibilityType?: 'none' | 'per_contract_ip' | 'per_contract_afyp' | 'contract_count' | 'total_ip' | 'total_afyp';
   topEligibilityMin?: number;
   filterByEffectiveDate?: boolean; // true: chỉ tính TVV có ngày LV >= ngày hiệu lực chức vụ gần nhất của NTD recruiter
-  recruitedAgentScope?: RecruitedAgentScope; // NTD: toàn bộ TVV hoặc chỉ TVVm do chính NTD tuyển
+  recruitedAgentScope?: RecruitedAgentScope; // NTD: toàn bộ TVV / chỉ TVVm (≤12 tháng) / TVV theo khoảng ngày BĐLV do chính NTD tuyển
+  recruitedAgentDateFrom?: string | null; // scope date_range: ngày BĐLV từ
+  recruitedAgentDateTo?: string | null; // scope date_range: ngày BĐLV đến
   recruitedAgentEffectiveDateFrom?: string | null; // mốc cố định theo ngày hiệu lực chức vụ của TVV/TVVm
 }
 
@@ -393,11 +395,17 @@ export function buildStructureStartDateMap(
  * làm việc chỉ lấy từ Cấu trúc để Trang Thi đua và bảng chương trình đã lưu
  * không tự suy diễn từ dữ liệu hợp đồng theo hai cách khác nhau.
  */
+export function scopeDateRangeOf(config: Pick<ContestConfig, 'recruitedAgentScope' | 'recruitedAgentDateFrom' | 'recruitedAgentDateTo'>): { from: string | null; to: string | null } | undefined {
+  if ((config.recruitedAgentScope ?? 'all') !== 'date_range') return undefined;
+  return { from: config.recruitedAgentDateFrom ?? null, to: config.recruitedAgentDateTo ?? null };
+}
+
 export function filterRecruitedContractsByScope(
   contracts: Contract[],
   nydCode: string,
   scope: RecruitedAgentScope = 'all',
-  structureStartDates?: ReadonlyMap<string, string | null>
+  structureStartDates?: ReadonlyMap<string, string | null>,
+  dateRange?: { from: string | null; to: string | null }
 ): Contract[] {
   const normalizedNYDCode = normalizeAgentCode(nydCode);
   return contracts.filter((contract) => {
@@ -405,6 +413,16 @@ export function filterRecruitedContractsByScope(
       normalizeAgentCode(contract.maDaiLyTD) !== normalizedNYDCode ||
       normalizeAgentCode(contract.agentCode) === normalizedNYDCode
     ) return false;
+    if (scope === 'date_range') {
+      // TVV do NTD tuyển có ngày BĐLV trong khoảng (từ → đến); không rõ ngày BĐLV thì loại
+      const joinedAt = dateOnlyTime(structureStartDates?.get(normalizeAgentCode(contract.agentCode)) || null);
+      if (joinedAt === null) return false;
+      const from = dateOnlyTime(dateRange?.from ?? null);
+      const to = dateOnlyTime(dateRange?.to ?? null);
+      if (from !== null && joinedAt < from) return false;
+      if (to !== null && joinedAt > to) return false;
+      return true;
+    }
     if (scope !== 'tvvm') return true;
     const startDate = structureStartDates?.get(normalizeAgentCode(contract.agentCode)) || null;
     return isTVVm(startDate);
@@ -414,9 +432,10 @@ export function filterRecruitedContractsByScope(
 /** One source of truth for NTD/TTN contributions, including exports and totals. */
 export function getNYDContributingContracts(
   contracts: Contract[], nydCode: string, includeIndividualNTD = false,
-  scope: RecruitedAgentScope = 'all', structureStartDates?: ReadonlyMap<string, string | null>
+  scope: RecruitedAgentScope = 'all', structureStartDates?: ReadonlyMap<string, string | null>,
+  dateRange?: { from: string | null; to: string | null }
 ): Contract[] {
-  const recruited = filterRecruitedContractsByScope(contracts, nydCode, scope, structureStartDates);
+  const recruited = filterRecruitedContractsByScope(contracts, nydCode, scope, structureStartDates, dateRange);
   const own = includeIndividualNTD
     ? contracts.filter(row => normalizeAgentCode(row.agentCode) === normalizeAgentCode(nydCode))
     : [];
@@ -424,7 +443,7 @@ export function getNYDContributingContracts(
 }
 
 export function filterNYDDisplayContracts(
-  contracts: Contract[], config: Pick<ContestConfig, 'participants' | 'includeIndividualNTD' | 'recruitedAgentScope' | 'recruitedAgentEffectiveDateFrom'>,
+  contracts: Contract[], config: Pick<ContestConfig, 'participants' | 'includeIndividualNTD' | 'recruitedAgentScope' | 'recruitedAgentEffectiveDateFrom' | 'recruitedAgentDateFrom' | 'recruitedAgentDateTo'>,
   recruiters: RecruiterMember[], structure: ReadonlyArray<Pick<TVVStructMember, 'agentCode' | 'ngayBatDau' | 'ngayHieuLuc'>> = []
 ): Contract[] {
   const selected = recruiters.filter(person => !norm(person.nhom || '').toLowerCase().includes('dso')
@@ -439,7 +458,7 @@ export function filterNYDDisplayContracts(
     return effectiveDate !== null && effectiveDate !== undefined && effectiveDate >= fixedEffectiveFrom;
   });
   const included = new Set(selected.flatMap(person => getNYDContributingContracts(dateFilteredContracts, person.agentCode,
-    config.includeIndividualNTD ?? false, config.recruitedAgentScope, starts)));
+    config.includeIndividualNTD ?? false, config.recruitedAgentScope, starts, scopeDateRangeOf(config))));
   return dateFilteredContracts.filter(row => included.has(row));
 }
 
@@ -819,10 +838,11 @@ export function calculateNYDPhaseOutcome(
   tvv90MinIP?: number,
   structureStartDates?: ReadonlyMap<string, string | null>,
   recruitedAgentScope: RecruitedAgentScope = 'all',
-  periodContracts: Contract[] = contracts
+  periodContracts: Contract[] = contracts,
+  dateRange?: { from: string | null; to: string | null }
 ): NYDPhaseOutcome {
-  const recruitedContracts = filterRecruitedContractsByScope(contracts, nydCode, recruitedAgentScope, structureStartDates);
-  const relevantContracts = getNYDContributingContracts(contracts, nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDates);
+  const recruitedContracts = filterRecruitedContractsByScope(contracts, nydCode, recruitedAgentScope, structureStartDates, dateRange);
+  const relevantContracts = getNYDContributingContracts(contracts, nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDates, dateRange);
   const baseIP = relevantContracts.reduce((sum, contract) => sum + contract.pdt10DT, 0);
 
   if (isActivityRoundMode(conditionType)) {
@@ -833,7 +853,7 @@ export function calculateNYDPhaseOutcome(
       tvv90MaxMonths,
       tvv90MinIP,
       structureStartDates,
-      getNYDContributingContracts(periodContracts, nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDates)
+      getNYDContributingContracts(periodContracts, nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDates, dateRange)
     );
     const { tier } = calculateActivityRoundBonusWithTiers(value, tiers);
     return {
@@ -1069,7 +1089,9 @@ export function parseContestConfig(raw: any): ContestConfig {
     topEligibilityType,
     topEligibilityMin,
     filterByEffectiveDate: raw.filterByEffectiveDate ?? false,
-    recruitedAgentScope: raw.recruitedAgentScope === 'tvvm' ? 'tvvm' : 'all',
+    recruitedAgentScope: raw.recruitedAgentScope === 'tvvm' ? 'tvvm' : raw.recruitedAgentScope === 'date_range' ? 'date_range' : 'all',
+    recruitedAgentDateFrom: /^\d{4}-\d{2}-\d{2}$/.test(String(raw.recruitedAgentDateFrom || '')) ? String(raw.recruitedAgentDateFrom) : null,
+    recruitedAgentDateTo: /^\d{4}-\d{2}-\d{2}$/.test(String(raw.recruitedAgentDateTo || '')) ? String(raw.recruitedAgentDateTo) : null,
     recruitedAgentEffectiveDateFrom: /^\d{4}-\d{2}-\d{2}$/.test(String(raw.recruitedAgentEffectiveDateFrom || '')) ? String(raw.recruitedAgentEffectiveDateFrom) : null,
   };
 }
@@ -1081,7 +1103,7 @@ export function calculateEntityPhaseOutcome(contracts: Contract[], config: Conte
     if (nydCode) {
       const result = calculateNYDPhaseOutcome(rows, nydCode, tiers, config.conditionType, config.includeIndividualNTD ?? false,
         isStandardMode(config.conditionType) ? config.luotHDCTThreshold : config.luotHDThreshold,
-        config.tvv90MaxMonths, config.tvv90MinIP, buildStructureStartDateMap(structure), config.recruitedAgentScope, contracts);
+        config.tvv90MaxMonths, config.tvv90MinIP, buildStructureStartDateMap(structure), config.recruitedAgentScope, contracts, scopeDateRangeOf(config));
       return { tier: result.tier, bonus: result.bonus };
     }
     const ip = sumContractIP(rows);
@@ -2177,12 +2199,12 @@ export function computeContestStats(
         const phase1 = calculateNYDPhaseOutcome(
           phase1Contracts, row.nyd.nydCode, config.bonusTiers, conditionType,
           config.includeIndividualNTD ?? false, threshold, config.tvv90MaxMonths,
-          config.tvv90MinIP, structureStartDates, config.recruitedAgentScope, displayContracts,
+          config.tvv90MinIP, structureStartDates, config.recruitedAgentScope, displayContracts, scopeDateRangeOf(config),
         );
         const phase2 = calculateNYDPhaseOutcome(
           phase2Contracts, row.nyd.nydCode, config.bonusTiers2, conditionType,
           config.includeIndividualNTD ?? false, threshold, config.tvv90MaxMonths,
-          config.tvv90MinIP, structureStartDates, config.recruitedAgentScope, displayContracts,
+          config.tvv90MinIP, structureStartDates, config.recruitedAgentScope, displayContracts, scopeDateRangeOf(config),
         );
         const phaseAchieved = row.secondaryPassed && Boolean(phase1.tier || phase2.tier);
         if (hideNotAchieved && !phaseAchieved) continue;
@@ -2372,7 +2394,16 @@ export function computeNYDData(
         if (normalizeAgentCode(member.maTVVTuyendung) !== normalizeAgentCode(nydCode)) continue;
         if (String(member.ghiChu || '').trim().toLowerCase() === 'x') continue;
         const joinedAt = dateOnlyTime(member.ngayBatDau);
-        if (joinedAt === null || new Date(joinedAt).getUTCFullYear() !== tvvmNydStartYear) continue;
+        if (joinedAt === null) continue;
+        // Phạm vi: 'tvvm' = TVVm ≤ 12 tháng; 'date_range' = ngày BĐLV trong khoảng từ → đến; mặc định = năm BĐLV cấu hình
+        if (config.recruitedAgentScope === 'tvvm') {
+          if (!isTVVm(member.ngayBatDau)) continue;
+        } else if (config.recruitedAgentScope === 'date_range') {
+          const rangeFrom = dateOnlyTime(config.recruitedAgentDateFrom ?? null);
+          const rangeTo = dateOnlyTime(config.recruitedAgentDateTo ?? null);
+          if (rangeFrom !== null && joinedAt < rangeFrom) continue;
+          if (rangeTo !== null && joinedAt > rangeTo) continue;
+        } else if (new Date(joinedAt).getUTCFullYear() !== tvvmNydStartYear) continue;
         const code = normalizeAgentCode(member.agentCode);
         if (!code || seenTvvmCodes.has(code)) continue;
         seenTvvmCodes.add(code);
@@ -2393,7 +2424,8 @@ export function computeNYDData(
       displayContracts,
       nydCode,
       config.recruitedAgentScope,
-      structureStartDates
+      structureStartDates,
+      scopeDateRangeOf(config)
     );
     const agentFYPLookup = summarizeAgents(recruitedContracts);
 
@@ -2492,7 +2524,7 @@ export function computeNYDResultRows(
       const remaining = getRemainingToNextTier(value, bonusTiers);
       const entityContracts = conditionType === 'pass_count_tvvm_nyd'
         ? n.contracts
-        : getNYDContributingContracts(n.contracts, n.nydCode, includeIndividualNTD, config.recruitedAgentScope, buildStructureStartDateMap(tvvStructList));
+        : getNYDContributingContracts(n.contracts, n.nydCode, includeIndividualNTD, config.recruitedAgentScope, buildStructureStartDateMap(tvvStructList), scopeDateRangeOf(config));
       const secondaryCheck = evaluateSecondaryConditions(entityContracts, config, tvvStructList);
       const secondaryPassed = secondaryCheck.passed;
       const phase = config.usePhase2 && config.phase2StartDate ? calculateEntityPhaseOutcome(entityContracts, config, tvvStructList, n.nydCode) : null;

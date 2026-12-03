@@ -39,6 +39,7 @@ const contestCompatSelect = {
 } as const;
 
 const recruitedAgentScopeKey = (id: string) => `contest-recruited-agent-scope-${id}`;
+const recruitedAgentDateKey = (id: string) => `contest-recruited-agent-date-${id}`;
 const groupLeaderScopeKey = (id: string) => `contest-group-leader-scope-${id}`;
 const recruitedAgentEffectiveDateFromKey = (id: string) => `contest-recruited-agent-effective-date-from-${id}`;
 const recruitmentConfigKey = (id: string) => `contest-recruitment-config-${id}`;
@@ -146,17 +147,26 @@ async function saveExtraContractCount(id: string, value: ExtraContractCount): Pr
 async function loadRecruitedAgentScopes<T extends { id: string }>(contests: T[]): Promise<Array<T & { recruitedAgentScope: string }>> {
   if (!contests.length) return [];
   const keys = contests.map((contest) => recruitedAgentScopeKey(contest.id));
+  const dateKeys = contests.map((contest) => recruitedAgentDateKey(contest.id));
   let settings: Array<{ key: string; value: string | null }> = [];
   try {
-    settings = await db.setting.findMany({ where: { key: { in: keys } }, select: { key: true, value: true } });
+    settings = await db.setting.findMany({ where: { key: { in: [...keys, ...dateKeys] } }, select: { key: true, value: true } });
   } catch (error) {
     console.warn('[contest recruitedAgentScope] fallback read failed:', (error as Error)?.message);
   }
   const byKey = new Map(settings.map((item) => [item.key, item.value]));
-  return contests.map((contest) => ({
-    ...contest,
-    recruitedAgentScope: byKey.get(recruitedAgentScopeKey(contest.id)) === 'tvvm' ? 'tvvm' : 'all',
-  }));
+  const isoDate = (value: unknown) => /^\d{4}-\d{2}-\d{2}$/.test(String(value ?? '')) ? String(value) : null;
+  return contests.map((contest) => {
+    let dates: { from?: unknown; to?: unknown } | null = null;
+    try { dates = JSON.parse(byKey.get(recruitedAgentDateKey(contest.id)) || 'null'); } catch {}
+    const scope = byKey.get(recruitedAgentScopeKey(contest.id)) || '';
+    return {
+      ...contest,
+      recruitedAgentScope: scope === 'tvvm' ? 'tvvm' : scope === 'date_range' ? 'date_range' : 'all',
+      recruitedAgentDateFrom: isoDate(dates?.from),
+      recruitedAgentDateTo: isoDate(dates?.to),
+    };
+  });
 }
 
 async function loadRecruitmentConfigs<T extends { id: string }>(contests: T[]): Promise<Array<T & { recruitmentConfig: unknown }>> {
@@ -180,11 +190,21 @@ async function saveRecruitmentConfig(id: string, value: unknown): Promise<void> 
 }
 
 async function saveRecruitedAgentScope(id: string, value: unknown): Promise<void> {
-  const normalized = value === 'tvvm' ? 'tvvm' : 'all';
+  const normalized = value === 'tvvm' ? 'tvvm' : value === 'date_range' ? 'date_range' : 'all';
   await db.setting.upsert({
     where: { key: recruitedAgentScopeKey(id) },
     update: { value: normalized },
     create: { key: recruitedAgentScopeKey(id), value: normalized },
+  });
+}
+
+async function saveRecruitedAgentDates(id: string, value: { from?: unknown; to?: unknown }): Promise<void> {
+  const isoDate = (v: unknown) => /^\d{4}-\d{2}-\d{2}$/.test(String(v ?? '')) ? String(v) : null;
+  const raw = JSON.stringify({ from: isoDate(value?.from), to: isoDate(value?.to) });
+  await db.setting.upsert({
+    where: { key: recruitedAgentDateKey(id) },
+    update: { value: raw },
+    create: { key: recruitedAgentDateKey(id), value: raw },
   });
 }
 
@@ -406,7 +426,7 @@ export async function POST(request: NextRequest) {
       hideNotAchieved, includeIndividualNTD, includeIndividualTN,
       luotHDThreshold, luotHDCTThreshold, tvv90MaxMonths, tvv90MinIP,
       referenceContestId, includeTNInPassCount,
-      topN, topNMinIP, topNValueType, useTopRanking, topRewardAmounts, filterByEffectiveDate, recruitedAgentScope, recruitedAgentEffectiveDateFrom, groupLeaderScope, recruitmentConfig,
+      topN, topNMinIP, topNValueType, useTopRanking, topRewardAmounts, filterByEffectiveDate, recruitedAgentScope, recruitedAgentEffectiveDateFrom, recruitedAgentDateFrom, recruitedAgentDateTo, groupLeaderScope, recruitmentConfig,
     } = body as any;
 
     if (!title || !startDate || !endDate) {
@@ -494,6 +514,7 @@ export async function POST(request: NextRequest) {
       : await db.contest.create({ data, select: contestCompatSelect });
 
     await saveRecruitedAgentScope(contest.id, recruitedAgentScope);
+    await saveRecruitedAgentDates(contest.id, { from: recruitedAgentDateFrom ?? null, to: recruitedAgentDateTo ?? null });
     await saveGroupLeaderScope(contest.id, groupLeaderScope);
     await saveRecruitedAgentEffectiveDate(contest.id, recruitedAgentEffectiveDateFrom);
     await saveSelectedSubjectTypes(contest.id, selectedSubjectTypes || '[]');
@@ -573,6 +594,9 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ message: 'Đã khóa kết quả chương trình', contest: { ...currentState, lockedAt, lockedSnapshot: serialized, posterUrl: posterPublicUrl(current) } });
     }
     const recruitedAgentScopeUpdate = updates.recruitedAgentScope;
+    const recruitedAgentDateUpdate = (updates.recruitedAgentDateFrom !== undefined || updates.recruitedAgentDateTo !== undefined)
+      ? { from: updates.recruitedAgentDateFrom ?? null, to: updates.recruitedAgentDateTo ?? null }
+      : undefined;
     const groupLeaderScopeUpdate = updates.groupLeaderScope;
     const recruitedAgentEffectiveDateFromUpdate = updates.recruitedAgentEffectiveDateFrom;
     if (updates.participants !== undefined) { try { decodeRegisteredProgram(updates.participants); } catch(error) { return NextResponse.json({error:(error as Error).message},{status:400}); } }
@@ -590,6 +614,8 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ error: 'Ngày phát hành đến không hợp lệ' }, { status: 400 });
     }
     delete updates.recruitedAgentScope;
+    delete updates.recruitedAgentDateFrom;
+    delete updates.recruitedAgentDateTo;
     delete updates.groupLeaderScope;
     delete updates.recruitedAgentEffectiveDateFrom;
     delete updates.recruitmentConfig;
@@ -604,6 +630,7 @@ export async function PATCH(request: NextRequest) {
     }
     const contest = await db.contest.update({ where: { id }, data: updates, select: contestCompatSelect });
     if (recruitedAgentScopeUpdate !== undefined) await saveRecruitedAgentScope(id, recruitedAgentScopeUpdate);
+    if (recruitedAgentDateUpdate !== undefined) await saveRecruitedAgentDates(id, recruitedAgentDateUpdate);
     if (groupLeaderScopeUpdate !== undefined) await saveGroupLeaderScope(id, groupLeaderScopeUpdate);
     if (recruitedAgentEffectiveDateFromUpdate !== undefined) await saveRecruitedAgentEffectiveDate(id, recruitedAgentEffectiveDateFromUpdate);
     if (recruitmentConfigUpdate !== undefined) await saveRecruitmentConfig(id, recruitmentConfigUpdate);
