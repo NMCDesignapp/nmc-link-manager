@@ -959,7 +959,7 @@ export function getConditionLabel(ct: ConditionType): string {
     case 'tvv_pass_count': return 'TVV đạt CTĐK';
     case 'pass_count_contracts': return 'Đếm TVV đủ số HĐ';
     case 'pass_count_ip_afyp': return 'Đếm TVV đạt IP+AFYP';
-    case 'pass_count_tvvm_nyd': return 'Đếm TVVm đạt IP (NTD)';
+    case 'pass_count_tvvm_nyd': return 'Đếm TVVm đạt IP (NTD/TTN)';
     case 'top_n_ip': return 'Xét Top N IP';
     case 'recruitment_count': return 'Tuyển dụng TVVm';
   }
