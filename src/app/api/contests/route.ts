@@ -39,17 +39,17 @@ const contestCompatSelect = {
 } as const;
 
 const recruitedAgentScopeKey = (id: string) => `contest-recruited-agent-scope-${id}`;
-const recruitedAgentDateKey = (id: string) => `contest-recruited-agent-date-${id}`;
 const groupLeaderScopeKey = (id: string) => `contest-group-leader-scope-${id}`;
 const recruitedAgentEffectiveDateFromKey = (id: string) => `contest-recruited-agent-effective-date-from-${id}`;
 const recruitmentConfigKey = (id: string) => `contest-recruitment-config-${id}`;
 const selectedSubjectTypesKey = (id: string) => `contest-selected-subject-types-${id}`;
+const treeConfigKey = (id: string) => `contest-tree-config-v1-${id}`;
 const contestLockKey = (id: string) => `contest-lock-${id}`;
 
-type ContestState = { selectedSubjectTypes: string; lockedAt: string | null; lockedSnapshot: string };
+type ContestState = { selectedSubjectTypes: string; treeConfig: string; lockedAt: string | null; lockedSnapshot: string };
 async function loadContestStates<T extends { id: string }>(contests: T[]): Promise<Array<T & ContestState>> {
   if (!contests.length) return [];
-  const keys = contests.flatMap(contest => [selectedSubjectTypesKey(contest.id), contestLockKey(contest.id)]);
+  const keys = contests.flatMap(contest => [selectedSubjectTypesKey(contest.id), treeConfigKey(contest.id), contestLockKey(contest.id)]);
   const settings: Array<{ key: string; value: string | null }> = await db.setting
     .findMany({ where: { key: { in: keys } }, select: { key: true, value: true } })
     .catch(() => []);
@@ -67,17 +67,23 @@ async function loadContestStates<T extends { id: string }>(contests: T[]): Promi
     return {
       ...contest,
       selectedSubjectTypes: byKey.get(selectedSubjectTypesKey(contest.id)) || '[]',
+      treeConfig: byKey.get(treeConfigKey(contest.id)) || '',
       lockedAt,
       lockedSnapshot,
     };
   });
+}
+async function saveTreeConfig(id: string, value: string | null | undefined): Promise<void> {
+  if (value === undefined) return;
+  const key = treeConfigKey(id);
+  await db.setting.upsert({ where: { key }, update: { value: value || '' }, create: { key, value: value || '' } });
 }
 async function saveSelectedSubjectTypes(id: string, value: string): Promise<void> {
   const key = selectedSubjectTypesKey(id);
   await db.setting.upsert({ where: { key }, update: { value }, create: { key, value } });
 }
 
-type ExtraContractCount = { secondaryContractCountMin: number; secondaryContractIPMin: number; secondaryContractAFYPMin: number; tvvContractCountMin: number; tvvmStartYear: number };
+type ExtraContractCount = { secondaryContractCountMin: number; secondaryContractIPMin: number; secondaryContractAFYPMin: number; tvvContractCountMin: number };
 const secondaryContractCountKey = (id: string) => `contest-secondary-contract-count-${id}`;
 // Tương thích schema hiện tại: lưu mốc cuối Ngày phát hành theo từng chương trình,
 // không thêm cột Prisma hoặc thay dữ liệu của các chương trình đã tồn tại.
@@ -122,7 +128,6 @@ const normalizeExtraContractCount = (value: any): ExtraContractCount => ({
   secondaryContractCountMin: Math.floor(nonNegativeNumber(value?.secondaryContractCountMin)),
   secondaryContractIPMin: nonNegativeNumber(value?.secondaryContractIPMin),
   secondaryContractAFYPMin: nonNegativeNumber(value?.secondaryContractAFYPMin),
-  tvvmStartYear: Math.max(2000, Math.floor(Number(value?.tvvmStartYear) || 2026)),
 });
 async function loadExtraContractCount<T extends { id: string }>(contests: T[]): Promise<Array<T & ExtraContractCount>> {
   if (!contests.length) return [];
@@ -147,26 +152,17 @@ async function saveExtraContractCount(id: string, value: ExtraContractCount): Pr
 async function loadRecruitedAgentScopes<T extends { id: string }>(contests: T[]): Promise<Array<T & { recruitedAgentScope: string }>> {
   if (!contests.length) return [];
   const keys = contests.map((contest) => recruitedAgentScopeKey(contest.id));
-  const dateKeys = contests.map((contest) => recruitedAgentDateKey(contest.id));
   let settings: Array<{ key: string; value: string | null }> = [];
   try {
-    settings = await db.setting.findMany({ where: { key: { in: [...keys, ...dateKeys] } }, select: { key: true, value: true } });
+    settings = await db.setting.findMany({ where: { key: { in: keys } }, select: { key: true, value: true } });
   } catch (error) {
     console.warn('[contest recruitedAgentScope] fallback read failed:', (error as Error)?.message);
   }
   const byKey = new Map(settings.map((item) => [item.key, item.value]));
-  const isoDate = (value: unknown) => /^\d{4}-\d{2}-\d{2}$/.test(String(value ?? '')) ? String(value) : null;
-  return contests.map((contest) => {
-    let dates: { from?: unknown; to?: unknown } | null = null;
-    try { dates = JSON.parse(byKey.get(recruitedAgentDateKey(contest.id)) || 'null'); } catch {}
-    const scope = byKey.get(recruitedAgentScopeKey(contest.id)) || '';
-    return {
-      ...contest,
-      recruitedAgentScope: scope === 'tvvm' ? 'tvvm' : scope === 'date_range' ? 'date_range' : 'all',
-      recruitedAgentDateFrom: isoDate(dates?.from),
-      recruitedAgentDateTo: isoDate(dates?.to),
-    };
-  });
+  return contests.map((contest) => ({
+    ...contest,
+    recruitedAgentScope: byKey.get(recruitedAgentScopeKey(contest.id)) === 'tvvm' ? 'tvvm' : 'all',
+  }));
 }
 
 async function loadRecruitmentConfigs<T extends { id: string }>(contests: T[]): Promise<Array<T & { recruitmentConfig: unknown }>> {
@@ -190,21 +186,11 @@ async function saveRecruitmentConfig(id: string, value: unknown): Promise<void> 
 }
 
 async function saveRecruitedAgentScope(id: string, value: unknown): Promise<void> {
-  const normalized = value === 'tvvm' ? 'tvvm' : value === 'date_range' ? 'date_range' : 'all';
+  const normalized = value === 'tvvm' ? 'tvvm' : 'all';
   await db.setting.upsert({
     where: { key: recruitedAgentScopeKey(id) },
     update: { value: normalized },
     create: { key: recruitedAgentScopeKey(id), value: normalized },
-  });
-}
-
-async function saveRecruitedAgentDates(id: string, value: { from?: unknown; to?: unknown }): Promise<void> {
-  const isoDate = (v: unknown) => /^\d{4}-\d{2}-\d{2}$/.test(String(v ?? '')) ? String(v) : null;
-  const raw = JSON.stringify({ from: isoDate(value?.from), to: isoDate(value?.to) });
-  await db.setting.upsert({
-    where: { key: recruitedAgentDateKey(id) },
-    update: { value: raw },
-    create: { key: recruitedAgentDateKey(id), value: raw },
   });
 }
 
@@ -415,18 +401,18 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const {
       id: requestedId, saveMode,
-      title, startDate, endDate, issueDate, issueEndDate, conditionType, targetType,
+      title, startDate, endDate, issueDate, issueEndDate, conditionType, targetType, treeConfig,
       bonusTiers, posterUrl, participants, selectedSubjectTypes,
       usePhase2, phase2StartDate, phase2EndDate, bonusTiers2,
       useSecondaryCondition, secondaryAFYPMin, secondaryIPMin,
       secondaryLuotHDMin, secondaryLuotHDCMin,
       secondaryLuotHDFilter, secondaryLuotHDCFilter,
       secondaryTotalAFYPMin, secondaryTotalIPMin,
-      secondaryContractCountMin, secondaryContractIPMin, secondaryContractAFYPMin, tvvContractCountMin, tvvmStartYear,
+      secondaryContractCountMin, secondaryContractIPMin, secondaryContractAFYPMin, tvvContractCountMin,
       hideNotAchieved, includeIndividualNTD, includeIndividualTN,
       luotHDThreshold, luotHDCTThreshold, tvv90MaxMonths, tvv90MinIP,
       referenceContestId, includeTNInPassCount,
-      topN, topNMinIP, topNValueType, useTopRanking, topRewardAmounts, filterByEffectiveDate, recruitedAgentScope, recruitedAgentEffectiveDateFrom, recruitedAgentDateFrom, recruitedAgentDateTo, groupLeaderScope, recruitmentConfig,
+      topN, topNMinIP, topNValueType, useTopRanking, topRewardAmounts, filterByEffectiveDate, recruitedAgentScope, recruitedAgentEffectiveDateFrom, groupLeaderScope, recruitmentConfig,
     } = body as any;
 
     if (!title || !startDate || !endDate) {
@@ -514,12 +500,12 @@ export async function POST(request: NextRequest) {
       : await db.contest.create({ data, select: contestCompatSelect });
 
     await saveRecruitedAgentScope(contest.id, recruitedAgentScope);
-    await saveRecruitedAgentDates(contest.id, { from: recruitedAgentDateFrom ?? null, to: recruitedAgentDateTo ?? null });
     await saveGroupLeaderScope(contest.id, groupLeaderScope);
     await saveRecruitedAgentEffectiveDate(contest.id, recruitedAgentEffectiveDateFrom);
     await saveSelectedSubjectTypes(contest.id, selectedSubjectTypes || '[]');
+    await saveTreeConfig(contest.id, typeof treeConfig === 'string' ? treeConfig : treeConfig ? JSON.stringify(treeConfig) : undefined);
     await saveRecruitmentConfig(contest.id, recruitmentConfig);
-    const extraContractCount = await saveExtraContractCount(contest.id, { secondaryContractCountMin, secondaryContractIPMin, secondaryContractAFYPMin, tvvContractCountMin, tvvmStartYear });
+    const extraContractCount = await saveExtraContractCount(contest.id, { secondaryContractCountMin, secondaryContractIPMin, secondaryContractAFYPMin, tvvContractCountMin });
     // Nếu trình chỉnh sửa khác chưa hỗ trợ trường mới, không xóa mốc đã lưu.
     if (Object.prototype.hasOwnProperty.call(body, 'issueEndDate')) {
       await saveIssueEndDate(contest.id, normalizedIssueEnd);
@@ -534,7 +520,7 @@ export async function POST(request: NextRequest) {
     console.log('[POST /api/contests] Saved', contest.id, `${Date.now() - startTime}ms`);
     return NextResponse.json({
       message: existing ? 'Đã cập nhật chương trình thi đua' : 'Đã lưu chương trình thi đua',
-      contest: { ...contest, ...extraContractCount, selectedSubjectTypes: selectedSubjectTypes || '[]', lockedAt: null, lockedSnapshot: '', issueEndDate: withIssueEnd.issueEndDate, recruitedAgentScope: recruitedAgentScope === 'tvvm' ? 'tvvm' : 'all', recruitedAgentEffectiveDateFrom: /^\d{4}-\d{2}-\d{2}$/.test(recruitedAgentEffectiveDateFrom || '') ? recruitedAgentEffectiveDateFrom : null, groupLeaderScope: groupLeaderScope === 'ttn' ? 'ttn' : 'leader', recruitmentConfig: recruitmentConfig || null, posterUrl: posterPublicUrl(contest) },
+      contest: { ...contest, ...extraContractCount, selectedSubjectTypes: selectedSubjectTypes || '[]', treeConfig: typeof treeConfig === 'string' ? treeConfig : treeConfig ? JSON.stringify(treeConfig) : '', lockedAt: null, lockedSnapshot: '', issueEndDate: withIssueEnd.issueEndDate, recruitedAgentScope: recruitedAgentScope === 'tvvm' ? 'tvvm' : 'all', recruitedAgentEffectiveDateFrom: /^\d{4}-\d{2}-\d{2}$/.test(recruitedAgentEffectiveDateFrom || '') ? recruitedAgentEffectiveDateFrom : null, groupLeaderScope: groupLeaderScope === 'ttn' ? 'ttn' : 'leader', recruitmentConfig: recruitmentConfig || null, posterUrl: posterPublicUrl(contest) },
     });
   } catch (error: any) {
     console.error('[POST /api/contests] Error:', error);
@@ -558,6 +544,7 @@ export async function DELETE(request: NextRequest) {
       await db.setting.deleteMany({ where: { key: secondaryContractCountKey(id) } });
       await db.setting.deleteMany({ where: { key: issueEndDateKey(id) } });
       await db.setting.deleteMany({ where: { key: selectedSubjectTypesKey(id) } });
+      await db.setting.deleteMany({ where: { key: treeConfigKey(id) } });
       await db.setting.deleteMany({ where: { key: contestLockKey(id) } });
     } catch {}
     return NextResponse.json({ message: 'Đã xóa chương trình thi đua', deleted: result.count > 0, alreadyDeleted: result.count === 0 }, { headers: noStore });
@@ -594,56 +581,50 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ message: 'Đã khóa kết quả chương trình', contest: { ...currentState, lockedAt, lockedSnapshot: serialized, posterUrl: posterPublicUrl(current) } });
     }
     const recruitedAgentScopeUpdate = updates.recruitedAgentScope;
-    const recruitedAgentDateUpdate = (updates.recruitedAgentDateFrom !== undefined || updates.recruitedAgentDateTo !== undefined)
-      ? { from: updates.recruitedAgentDateFrom ?? null, to: updates.recruitedAgentDateTo ?? null }
-      : undefined;
     const groupLeaderScopeUpdate = updates.groupLeaderScope;
     const recruitedAgentEffectiveDateFromUpdate = updates.recruitedAgentEffectiveDateFrom;
     if (updates.participants !== undefined) { try { decodeRegisteredProgram(updates.participants); } catch(error) { return NextResponse.json({error:(error as Error).message},{status:400}); } }
     const recruitmentConfigUpdate = updates.recruitmentConfig;
     const selectedSubjectTypesUpdate = updates.selectedSubjectTypes;
+    const treeConfigUpdate = updates.treeConfig;
     const tvvCountUpdate = updates.tvvContractCountMin;
     delete updates.tvvContractCountMin;
     const extraCountUpdate = updates.secondaryContractCountMin;
     const extraIPUpdate = updates.secondaryContractIPMin;
     const extraAFYPUpdate = updates.secondaryContractAFYPMin;
-    const tvvmStartYearUpdate = updates.tvvmStartYear;
     const issueEndUpdate = updates.issueEndDate;
     const normalizedIssueEnd = normalizeIssueEndDate(issueEndUpdate);
     if (issueEndUpdate !== undefined && issueEndUpdate !== null && issueEndUpdate !== '' && !normalizedIssueEnd) {
       return NextResponse.json({ error: 'Ngày phát hành đến không hợp lệ' }, { status: 400 });
     }
     delete updates.recruitedAgentScope;
-    delete updates.recruitedAgentDateFrom;
-    delete updates.recruitedAgentDateTo;
     delete updates.groupLeaderScope;
     delete updates.recruitedAgentEffectiveDateFrom;
     delete updates.recruitmentConfig;
     delete updates.selectedSubjectTypes;
+    delete updates.treeConfig;
     delete updates.secondaryContractCountMin;
     delete updates.secondaryContractIPMin;
     delete updates.secondaryContractAFYPMin;
-    delete updates.tvvmStartYear;
     delete updates.issueEndDate;
     if (typeof updates.posterUrl === 'string' && updates.posterUrl.startsWith('data:')) {
       updates.posterUrl = await persistContestPoster(id, updates.posterUrl);
     }
     const contest = await db.contest.update({ where: { id }, data: updates, select: contestCompatSelect });
     if (recruitedAgentScopeUpdate !== undefined) await saveRecruitedAgentScope(id, recruitedAgentScopeUpdate);
-    if (recruitedAgentDateUpdate !== undefined) await saveRecruitedAgentDates(id, recruitedAgentDateUpdate);
     if (groupLeaderScopeUpdate !== undefined) await saveGroupLeaderScope(id, groupLeaderScopeUpdate);
     if (recruitedAgentEffectiveDateFromUpdate !== undefined) await saveRecruitedAgentEffectiveDate(id, recruitedAgentEffectiveDateFromUpdate);
     if (recruitmentConfigUpdate !== undefined) await saveRecruitmentConfig(id, recruitmentConfigUpdate);
     if (selectedSubjectTypesUpdate !== undefined) await saveSelectedSubjectTypes(id, selectedSubjectTypesUpdate || '[]');
+    if (treeConfigUpdate !== undefined) await saveTreeConfig(id, typeof treeConfigUpdate === 'string' ? treeConfigUpdate : JSON.stringify(treeConfigUpdate));
     if (issueEndUpdate !== undefined) await saveIssueEndDate(id, normalizedIssueEnd);
-    if (extraCountUpdate !== undefined || extraIPUpdate !== undefined || extraAFYPUpdate !== undefined || tvvCountUpdate !== undefined || tvvmStartYearUpdate !== undefined) {
+    if (extraCountUpdate !== undefined || extraIPUpdate !== undefined || extraAFYPUpdate !== undefined || tvvCountUpdate !== undefined) {
       const [current] = await loadExtraContractCount([{ id }]);
       await saveExtraContractCount(id, {
         tvvContractCountMin: tvvCountUpdate ?? current.tvvContractCountMin,
         secondaryContractCountMin: extraCountUpdate ?? current.secondaryContractCountMin,
         secondaryContractIPMin: extraIPUpdate ?? current.secondaryContractIPMin,
         secondaryContractAFYPMin: extraAFYPUpdate ?? current.secondaryContractAFYPMin,
-        tvvmStartYear: tvvmStartYearUpdate ?? current.tvvmStartYear,
       });
     }
     const [withState] = await loadContestStates([contest]);

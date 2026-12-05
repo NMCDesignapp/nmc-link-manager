@@ -88,7 +88,6 @@ import {
   formatDate,
   formatBonusAmountFromContracts,
   formatRate,
-  scopeDateRangeOf,
   getConditionLabel,
   getTargetLabel,
   norm,
@@ -349,7 +348,7 @@ export const SavedContestInline: React.FC<SavedContestInlineProps> = ({ contest 
       }
     } else if (config.targetType === 'nyd') {
       for (const row of nydResultRows) {
-        const personRows = getNYDContributingContracts(row.nyd.contracts, row.nyd.nydCode, config.includeIndividualNTD, config.recruitedAgentScope, structureStartDates, scopeDateRangeOf(config));
+        const personRows = getNYDContributingContracts(row.nyd.contracts, row.nyd.nydCode, config.includeIndividualNTD, config.recruitedAgentScope, structureStartDates);
         candidates.push({ key: `nyd:${row.nyd.nydCode}`, value: row.value, qualified: Boolean(row.effectiveTier) && passesSecondaryConditions(personRows) && passesTopEligibility(personRows) });
       }
     }
@@ -616,7 +615,7 @@ export const SavedContestInline: React.FC<SavedContestInlineProps> = ({ contest 
   const renderSupplementaryHeadings = () => (<>
     {showSecondaryAFYPColumn && <TableHead className="text-[10px] font-bold uppercase text-center whitespace-nowrap" style={{ backgroundColor: '#92400E', color: '#FEF3C7' }}><div>Tổng AFYP</div><div className="text-[9px] italic font-normal normal-case text-amber-200">(≥ {formatContestConditionValue(config.secondaryTotalAFYPMin ?? 0)})</div></TableHead>}
     {showSecondaryIPColumn && <TableHead className="text-[10px] font-bold uppercase text-center whitespace-nowrap" style={{ backgroundColor: '#92400E', color: '#FEF3C7' }}><div>Tổng IP</div><div className="text-[9px] italic font-normal normal-case text-amber-200">(≥ {formatContestConditionValue(config.secondaryTotalIPMin ?? 0)})</div></TableHead>}
-    {showSecondaryContractCountColumn && <TableHead className="text-[10px] font-bold uppercase text-center whitespace-nowrap" style={{ backgroundColor: '#9A3412', color: '#FEF3C7' }}><div>SL HĐ</div><div className="text-[9px] italic font-normal normal-case text-amber-200">(≥ {config.secondaryContractCountMin ?? 0} HĐ · IP/HĐ ≥ {formatContestConditionValue(config.secondaryContractIPMin ?? 0)}{(config.secondaryContractAFYPMin ?? 0) > 0 ? ` · AFYP/HĐ ≥ ${formatContestConditionValue(config.secondaryContractAFYPMin ?? 0)}` : ''})</div></TableHead>}
+    {showSecondaryContractCountColumn && <TableHead className="text-[10px] font-bold uppercase text-center whitespace-nowrap" style={{ backgroundColor: '#9A3412', color: '#FEF3C7' }}><div>SL HĐ đạt</div><div className="text-[9px] italic font-normal normal-case text-amber-200">(≥ {config.secondaryContractCountMin ?? 0} HĐ · IP/HĐ ≥ {formatContestConditionValue(config.secondaryContractIPMin ?? 0)} · AFYP/HĐ ≥ {formatContestConditionValue(config.secondaryContractAFYPMin ?? 0)})</div></TableHead>}
     {showSecondaryRoundColumn && (config.secondaryLuotHDMin ?? 0) > 0 && <TableHead className="text-[10px] font-bold uppercase text-center whitespace-nowrap" style={{ backgroundColor: '#9A3412', color: '#FEF3C7' }}><div>Lượt HĐ</div><div className="text-[9px] italic font-normal normal-case text-amber-200">(≥ {config.secondaryLuotHDMin} lượt)</div></TableHead>}
     {showSecondaryRoundColumn && (config.secondaryLuotHDCMin ?? 0) > 0 && <TableHead className="text-[10px] font-bold uppercase text-center whitespace-nowrap" style={{ backgroundColor: '#9A3412', color: '#FEF3C7' }}><div>Lượt HĐC</div><div className="text-[9px] italic font-normal normal-case text-amber-200">(≥ {config.secondaryLuotHDCMin} lượt)</div></TableHead>}
   </>);
@@ -1175,7 +1174,7 @@ export const SavedContestInline: React.FC<SavedContestInlineProps> = ({ contest 
   //   - total_ip / total_afyp: tổng FYP/AFYP tuyển dụng (+ ownFYP nếu includeIndividualNTD)
   //   - pass_count_*: recruitCount (số TVV do NTD tuyển có FYP ≥ luotHDThreshold)
   const renderNYDTable = () => {
-    const isActivity = isActivityRoundMode(config.conditionType) || config.conditionType === 'pass_count_tvvm_nyd';
+    const isActivity = isActivityRoundMode(config.conditionType);
     const includeIndividualNTD = config.includeIndividualNTD ?? false;
     const getSecondaryDeficitNote = (row: (typeof nydResultRows)[number]): string => secondaryDeficitNote(row.secondaryCheck);
     const filteredRows = nydResultRows.filter((row) => {
@@ -1252,7 +1251,7 @@ export const SavedContestInline: React.FC<SavedContestInlineProps> = ({ contest 
                       {row.effectiveTier.bonusType === 'gift' ? <Gift className="w-4 h-4 text-pink-500" /> : <Award className="w-4 h-4 text-amber-500" />}
                       <span className="font-bold text-emerald-600 text-sm">{formatBonusAmountFromContracts(
                         row.effectiveTier,
-                        config.conditionType === 'pass_count_tvvm_nyd' ? row.nyd.contracts : getNYDContributingContracts(row.nyd.contracts, row.nyd.nydCode, includeIndividualNTD, config.recruitedAgentScope, structureStartDates, scopeDateRangeOf(config)),
+                        getNYDContributingContracts(row.nyd.contracts, row.nyd.nydCode, includeIndividualNTD, config.recruitedAgentScope, structureStartDates),
                         isActivity ? row.value : row.nyd.recruitCount,
                       )}</span>
                     </span>
@@ -1265,7 +1264,7 @@ export const SavedContestInline: React.FC<SavedContestInlineProps> = ({ contest 
                 ) : !row.effectiveTier && row.tier && !row.secondaryPassed ? (
                   <span className="text-[10px] italic text-gray-400">{getSecondaryDeficitNote(row)}</span>
                 ) : !row.effectiveTier && row.remaining !== null ? (
-                  <span className="text-[10px] italic text-gray-400">{config.conditionType === 'pass_count_tvvm_nyd' ? `- ${String(Math.ceil(row.remaining)).padStart(2, '0')} TVVm` : isActivity ? `- ${String(Math.ceil(row.remaining)).padStart(2, '0')} lượt` : `- ${formatNumber(row.remaining)}`}</span>
+                  <span className="text-[10px] italic text-gray-400">{isActivity ? `- ${String(Math.ceil(row.remaining)).padStart(2, '0')} lượt` : `- ${formatNumber(row.remaining)}`}</span>
                 ) : !row.effectiveTier ? (
                   <span className="text-[10px] italic text-gray-400">Chưa đạt</span>
                 ) : null}

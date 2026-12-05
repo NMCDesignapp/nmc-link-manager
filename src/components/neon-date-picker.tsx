@@ -121,24 +121,24 @@ export function NeonDatePicker({
 
   return (
     <div ref={containerRef} className={`relative ${className}`}>
-      {label && <label className="text-xs text-white/50 mb-1 block">{label}</label>}
+      {label && <label className="text-xs font-semibold text-[#182027] mb-1 block">{label}</label>}
 
       {/* Trigger button - same size as old Input type="date" */}
       <button
         ref={triggerRef}
         type="button"
         onClick={handleOpen}
-        className="w-full h-8 text-xs rounded-md flex items-center justify-between px-2.5 cursor-pointer hover:bg-white/8 transition-colors"
+        className="w-full h-9 text-xs rounded-md flex items-center justify-between px-2.5 cursor-pointer transition-colors shadow-[inset_0_1px_2px_rgba(255,255,255,.65),inset_0_-1px_2px_rgba(30,38,43,.18)] hover:bg-[#e9ebec]"
         style={{
-          background: 'rgba(255, 255, 255, 0.05)',
-          border: `1px solid ${isSky ? 'rgba(56, 189, 248, 0.2)' : 'rgba(16, 185, 129, 0.2)'}`,
-          color: 'white',
+          background: '#d7dbdd',
+          border: `2px solid ${isSky ? '#3b829b' : '#4c7374'}`,
+          color: '#182027',
         }}
       >
-        <span className={value ? 'text-white' : 'text-white/30'}>
+        <span className={value ? 'font-semibold text-[#182027]' : 'text-[#5c666d]'}>
           {displayValue || 'Chọn ngày...'}
         </span>
-        <Calendar className="w-3.5 h-3.5" style={{ color: isSky ? '#38bdf8' : neonColor }} />
+        <Calendar className="w-4 h-4" style={{ color: isSky ? '#236b82' : '#008f79' }} />
       </button>
 
       {/* Calendar Popup - rendered via Portal to avoid overflow/transform issues */}

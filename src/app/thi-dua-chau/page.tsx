@@ -80,6 +80,7 @@ import {
   type RecruitmentContestConfig,
   type SecondaryConditionResult,
 } from '@/lib/contest-calculator';
+import type { ContestTreeConfig } from '@/lib/contest-tree-config';
 
 interface Contract {
   id: string; contractNumber: string; agentCode: string; agentName: string;
@@ -184,7 +185,6 @@ interface SavedContest {
   tvv90MaxMonths?: number; tvv90MinIP?: number;
   referenceContestId?: string;
   includeTNInPassCount?: boolean; tvvContractCountMin?: number;
-  tvvmStartYear?: number;
   groupLeaderScope?: 'leader' | 'ttn';
   topN?: number;
   topNMinIP?: number;
@@ -192,9 +192,7 @@ interface SavedContest {
   useTopRanking?: boolean;
   topRewardAmounts?: string;
   filterByEffectiveDate?: boolean;
-  recruitedAgentScope?: 'all' | 'tvvm' | 'date_range';
-  recruitedAgentDateFrom?: string | null;
-  recruitedAgentDateTo?: string | null;
+  recruitedAgentScope?: 'all' | 'tvvm';
   recruitedAgentEffectiveDateFrom?: string | null;
   recruitmentConfig?: RecruitmentContestConfig | null;
   csvContractUrl?: string; csvStaffUrl?: string; csvRecruiterUrl?: string;
@@ -218,9 +216,9 @@ interface LockedContestSnapshot {
   approvedCodes: string[];
 }
 
-type ConditionType = 'per_contract_ip' | 'per_contract_afyp' | 'total_ip' | 'total_afyp' | 'activity_round' | 'activity_round_tvvm' | 'activity_round_standard' | 'activity_round_standard_tvvm' | 'activity_round_tvv90' | 'tvv_pass_count' | 'top_n_ip' | 'pass_count_contracts' | 'pass_count_ip_afyp' | 'pass_count_tvvm_nyd' | 'recruitment_count';
+type ConditionType = 'per_contract_ip' | 'per_contract_afyp' | 'total_ip' | 'total_afyp' | 'activity_round' | 'activity_round_tvvm' | 'activity_round_standard' | 'activity_round_standard_tvvm' | 'activity_round_tvv90' | 'tvv_pass_count' | 'top_n_ip' | 'pass_count_contracts' | 'pass_count_ip_afyp' | 'recruitment_count';
 type TargetType = 'tvv' | 'nhom' | 'nyd';
-type RecruitedAgentScope = 'all' | 'tvvm' | 'date_range';
+type RecruitedAgentScope = 'all' | 'tvvm';
 type ContestKind = 'sales' | 'recruitment' | 'top' | 'pass_count' | 'two_phase';
 
 const CONTEST_IMAGE_FONT_TIMEOUT_MS = 5_000;
@@ -271,9 +269,6 @@ function getNYDContestValue(
 ): number {
   if (!includeIndividual) return recruitValue;
   return recruitValue + (isActivityRoundMode(ct) ? ownActivityRounds : ownRevenue);
-}
-function isNYDCountValueMode(ct: ConditionType): boolean {
-  return isActivityRoundMode(ct) || ct === 'pass_count_tvvm_nyd';
 }
 function isTVVPassCountMode(ct: ConditionType): boolean {
   return ct === 'tvv_pass_count' || ct === 'pass_count_ip_afyp' || ct === 'pass_count_contracts';
@@ -468,7 +463,6 @@ function getConditionLabel(ct: ConditionType): string {
     case 'tvv_pass_count': return 'TVV đạt CTĐK';
     case 'pass_count_contracts': return 'Đếm TVV đủ số HĐ';
     case 'pass_count_ip_afyp': return 'Đếm TVV đạt IP+AFYP';
-    case 'pass_count_tvvm_nyd': return 'Đếm TVVm đạt IP (NTD/TTN)';
     case 'top_n_ip': return 'Xét Top N IP';
     case 'recruitment_count': return 'Tuyển dụng TVVm';
   }
@@ -727,23 +721,23 @@ const BonusTierEditor = React.memo(function BonusTierEditor({ tiers, conditionTy
   const metricLabel = getBonusMetricLabel(conditionType);
   const isCountMetric = isActivityRoundMode(conditionType) || isTVVPassCountMode(conditionType) || isRecruitmentMode(conditionType) || isTopNMode(conditionType);
   const metricHeaderLabel = isCountMetric ? metricLabel : `${metricLabel} (trđ)`;
-  const gridClassName = 'grid w-full grid-cols-[28px_minmax(48px,0.85fr)_minmax(48px,0.85fr)_minmax(105px,1.5fr)_28px] items-center gap-1 sm:min-w-[620px] sm:grid-cols-[42px_minmax(92px,1fr)_minmax(92px,1fr)_minmax(176px,1.5fr)_36px] sm:gap-2';
+  const gridClassName = 'grid w-full grid-cols-[20px_minmax(52px,0.9fr)_minmax(52px,0.9fr)_minmax(112px,1.6fr)_28px] items-center gap-1 sm:min-w-[620px] sm:grid-cols-[30px_minmax(98px,1fr)_minmax(98px,1fr)_minmax(190px,1.6fr)_36px] sm:gap-2';
 
   return (
     <div className="space-y-3">
       <div className="overflow-x-hidden pb-1 sm:overflow-x-auto">
         <div className="w-full space-y-2 sm:min-w-[620px]">
           <div className={gridClassName}>
-            <span className="text-center text-[10px] font-bold uppercase text-amber-300">STT</span>
-            <span className="col-span-2 text-center text-[10px] font-bold uppercase text-amber-300">Chỉ tiêu · {metricHeaderLabel}</span>
-            <span className="text-center text-[10px] font-bold uppercase text-amber-300">Hình thức · Thưởng</span>
+            <span className="text-left text-[10px] font-bold uppercase text-[#26343b]">STT</span>
+            <span className="col-span-2 text-center text-[10px] font-bold uppercase text-[#26343b]">Chỉ tiêu · {metricHeaderLabel}</span>
+            <span className="text-center text-[10px] font-bold uppercase text-[#26343b]">Hình thức · Thưởng</span>
             <Button type="button" variant="ghost" size="sm" onClick={onAdd} className="h-8 w-8 p-0 text-amber-300 hover:text-amber-200" aria-label="Thêm mức thưởng" title="Thêm mức thưởng"><Plus className="h-4 w-4" /></Button>
           </div>
         {tiers.map((tier, index) => (
           <div key={tier.id} className={gridClassName}>
-            <span className="text-center text-xs font-semibold text-emerald-200/80">{index + 1}</span>
-            <ResponsiveTierNumberInput aria-label={`${metricLabel} từ mức ${index + 1}`} inputMode="decimal" placeholder="Từ" value={tier.minFYP} displayValue={String(isCountMetric ? (tier.minFYP || '') : (vndToTrieu(tier.minFYP) || ''))} onCommit={raw => onUpdate(tier.id, 'minFYP', raw === '' ? 0 : isCountMetric ? parseInt(raw) || 0 : trieuToVnd(parseFloat(raw) || 0))} className="h-9 min-w-0 px-2 border-emerald-500/30 bg-gray-900 text-xs text-white" />
-            <ResponsiveTierNumberInput aria-label={`${metricLabel} đến mức ${index + 1}`} inputMode="decimal" placeholder="Đến ∞" value={tier.maxFYP} displayValue={String(tier.maxFYP ? (isCountMetric ? tier.maxFYP : vndToTrieu(tier.maxFYP)) : '')} onCommit={raw => onUpdate(tier.id, 'maxFYP', raw === '' ? null : isCountMetric ? parseInt(raw) || null : trieuToVnd(parseFloat(raw) || 0))} className="h-9 min-w-0 px-2 border-emerald-500/30 bg-gray-900 text-xs text-white" />
+            <span className="text-left pl-0 text-xs font-bold text-[#168f7d]">{index + 1}</span>
+            <ResponsiveTierNumberInput aria-label={`${metricLabel} từ mức ${index + 1}`} inputMode="decimal" placeholder="Từ" value={tier.minFYP} displayValue={String(isCountMetric ? (tier.minFYP || '') : (vndToTrieu(tier.minFYP) || ''))} onCommit={raw => onUpdate(tier.id, 'minFYP', raw === '' ? 0 : isCountMetric ? parseInt(raw) || 0 : trieuToVnd(parseFloat(raw) || 0))} className="h-9 min-w-0 px-2 border-slate-500 bg-[#d7dbdd] text-xs text-[#182027] placeholder:text-[#5c666d]" />
+            <ResponsiveTierNumberInput aria-label={`${metricLabel} đến mức ${index + 1}`} inputMode="decimal" placeholder="Đến ∞" value={tier.maxFYP} displayValue={String(tier.maxFYP ? (isCountMetric ? tier.maxFYP : vndToTrieu(tier.maxFYP)) : '')} onCommit={raw => onUpdate(tier.id, 'maxFYP', raw === '' ? null : isCountMetric ? parseInt(raw) || null : trieuToVnd(parseFloat(raw) || 0))} className="h-9 min-w-0 px-2 border-slate-500 bg-[#d7dbdd] text-xs text-[#182027] placeholder:text-[#5c666d]" />
             <BonusRewardCell tier={tier} label={`mức ${index + 1}`} accent="emerald" onUpdate={(field, value) => onUpdate(tier.id, field, value)} />
             <Button type="button" variant="ghost" size="sm" onClick={() => onRemove(tier.id)} className="h-8 w-8 p-0 text-red-400 hover:text-red-300" aria-label={`Xóa mức ${index + 1}`}><Trash2 className="h-3.5 w-3.5" /></Button>
           </div>
@@ -872,12 +866,6 @@ function ThiDuaPageInner() {
   const [groupLeaderScope, setGroupLeaderScope] = useState<'leader' | 'ttn'>('leader');
   const [passCountIPMin, setPassCountIPMin] = useState(6000000);    // 6 triệu
   const [passCountAFYPMin, setPassCountAFYPMin] = useState(12000000); // 12 triệu
-  // pass_count_tvvm_nyd: đếm TVVm (ngày BĐLV trong năm N) do NTD tuyển, Tổng IP >= ngưỡng
-  const [tvvmNydIPMin, setTVVmNydIPMin] = useState(6000000);
-  const [tvvmStartYearNyd, setTVVmStartYearNyd] = useState(2026);
-  // Bộ chọn TVV theo khoảng ngày BĐLV trong hộp thoại đối tượng (targetType tvv)
-  const [tvvStartDateFrom, setTVVStartDateFrom] = useState('');
-  const [tvvStartDateTo, setTVVStartDateTo] = useState('');
   // Top N mode config (top_n_ip)
   const [topN, setTopN] = useState(3);
   const [topNMinIP, setTopNMinIP] = useState(50_000_000);
@@ -895,9 +883,6 @@ function ThiDuaPageInner() {
   // Với hình thức NTD: chọn rõ tổng/lượt lấy từ toàn bộ TVV hay chỉ TVVm do từng NTD tuyển.
   const [recruitedAgentScope, setRecruitedAgentScope] = useState<RecruitedAgentScope>('all');
   const [recruitedAgentEffectiveDateFrom, setRecruitedAgentEffectiveDateFrom] = useState('');
-  // Phạm vi date_range: khoảng ngày BĐLV của TVV do NTD/TTN tuyển
-  const [nydScopeDateFrom, setNydScopeDateFrom] = useState('');
-  const [nydScopeDateTo, setNydScopeDateTo] = useState('');
   const [recruitmentConfig, setRecruitmentConfig] = useState<RecruitmentContestConfig>({
     subjectScope: 'both',
     filterByEffectiveDate: false,
@@ -979,8 +964,8 @@ function ThiDuaPageInner() {
   const visibleSubjectKeys = useMemo(() => {
     if (contestKind === 'recruitment') return new Set(['ttn', 'leader', 'ntd']);
     if (conditionType === 'pass_count_contracts' && groupLeaderScope === 'ttn') return new Set(['ttn']);
-    if (conditionType === 'pass_count_tvvm_nyd') return new Set(['ttn', 'leader', 'ntd']);
-    if (contestKind === 'pass_count' || targetType === 'nhom') return new Set(['nhom']);
+    if (contestKind === 'pass_count') return new Set(['nhom', 'ttn', 'leader']);
+    if (targetType === 'nhom') return new Set(['nhom']);
     if (targetType === 'nyd') return new Set(['ttn', 'leader', 'ntd']);
     return new Set(['allTvv', 'tvvm', 'tvvCu']);
   }, [contestKind, targetType, conditionType, groupLeaderScope]);
@@ -996,7 +981,7 @@ function ThiDuaPageInner() {
     }
     if (kind === 'two_phase') {
       setUsePhase2(true);
-      if (isRecruitmentMode(conditionType) || isTopNMode(conditionType) || isTVVPassCountMode(conditionType) || conditionType === 'pass_count_tvvm_nyd') setConditionType('total_ip');
+      if (isRecruitmentMode(conditionType) || isTopNMode(conditionType) || isTVVPassCountMode(conditionType)) setConditionType('total_ip');
       setBonusTiers2(current => current.length > 0 ? current : bonusTiers.map(tier => ({ ...tier, id: crypto.randomUUID() })));
       return;
     }
@@ -1012,7 +997,7 @@ function ThiDuaPageInner() {
     } else if (kind === 'pass_count') {
       setConditionType('tvv_pass_count');
       setTargetType('nhom');
-    } else if (isRecruitmentMode(conditionType) || isTopNMode(conditionType) || isTVVPassCountMode(conditionType) || conditionType === 'pass_count_tvvm_nyd') {
+    } else if (isRecruitmentMode(conditionType) || isTopNMode(conditionType) || isTVVPassCountMode(conditionType)) {
       setConditionType('total_ip');
     }
   }, [bonusTiers, conditionType, contestKind]);
@@ -1397,11 +1382,17 @@ function ThiDuaPageInner() {
     const list = type.startsWith('phong_')
       ? (subjectLists.phongLists?.[type] || [])
       : (subjectLists as any)[type] || [];
-    const directTTNScope = conditionType === 'pass_count_contracts' && type === 'ttn';
-    const nextTarget: TargetType = type === 'nhom' || directTTNScope ? 'nhom' : (type === 'ntd' || type === 'ttn' || type === 'leader') ? 'nyd' : 'tvv';
+    const passCountGroupOwner = isTVVPassCountMode(conditionType) && (type === 'nhom' || type === 'ttn' || type === 'leader');
+    const directTTNScope = passCountGroupOwner && type === 'ttn';
+    const nextTarget: TargetType = type === 'nhom' || passCountGroupOwner ? 'nhom' : (type === 'ntd' || type === 'ttn' || type === 'leader') ? 'nyd' : 'tvv';
     setTargetType(nextTarget);
     if (directTTNScope) setGroupLeaderScope('ttn');
+    else if (passCountGroupOwner && type === 'leader') setGroupLeaderScope('leader');
     else if (type === 'nhom' && conditionType === 'pass_count_contracts') setGroupLeaderScope('leader');
+    if (directTTNScope && conditionType === 'tvv_pass_count') {
+      setConditionType('pass_count_ip_afyp');
+      setPassCountAFYPMin(0);
+    }
     if (nextTarget === 'nhom') {
       setIncludeIndividualTN(false); // mặc định không tính cá nhân trưởng nhóm
     }
@@ -1412,7 +1403,6 @@ function ThiDuaPageInner() {
       const subjectScope = type === 'ttn' ? 'ttn' : type === 'leader' ? 'leader' : 'both';
       setRecruitmentConfig(current => ({ ...current, subjectScope }));
     }
-    if (isTVVPassCountMode(conditionType) && nextTarget !== 'nhom') setConditionType('total_ip');
     setSelectedSubjectTypes(new Set([type]));
     setThiDuaSubjects(Array.from(new Set(list)).join('\n'));
   }, [subjectLists, conditionType]);
@@ -1431,12 +1421,6 @@ function ThiDuaPageInner() {
     setSecondaryLuotHDCFilter(scope);
   }, []);
 
-  // Khoảng ngày BĐLV áp dụng khi phạm vi số liệu NTD/TTN = date_range
-  const nydScopeDates = useMemo(
-    () => (recruitedAgentScope === 'date_range' ? { from: nydScopeDateFrom || null, to: nydScopeDateTo || null } : undefined),
-    [recruitedAgentScope, nydScopeDateFrom, nydScopeDateTo],
-  );
-
   // Toggle tại hộp “Khác”: chỉ có thể chọn một bộ đối tượng chính; khi đổi
   // bộ thì danh sách được thay bằng đúng danh sách lấy từ Cấu trúc.
   const toggleSubjectType = useCallback((type: string) => {
@@ -1451,9 +1435,9 @@ function ThiDuaPageInner() {
   // Display contracts with subject filter applied
   // LOGIC: Dùng DS nguồn (Staff/Recruiter) làm chuẩn, ánh xạ HĐ vào
   const displayContracts = useMemo(() => filterDisplayContracts(filteredContracts, parseContestConfig({
-    conditionType, targetType, groupLeaderScope, participants: JSON.stringify(subjectCodes), includeIndividualNTD, recruitedAgentScope, recruitedAgentEffectiveDateFrom, recruitedAgentDateFrom: nydScopeDateFrom || null, recruitedAgentDateTo: nydScopeDateTo || null, filterByEffectiveDate,
+    conditionType, targetType, groupLeaderScope, participants: JSON.stringify(subjectCodes), includeIndividualNTD, recruitedAgentScope, recruitedAgentEffectiveDateFrom, filterByEffectiveDate,
   }), staffList, ntdCandidates, tvvStructList, leadersList),
-  [filteredContracts, subjectCodes, conditionType, targetType, groupLeaderScope, staffList, leadersList, ntdCandidates, filterByEffectiveDate, tvvStructList, includeIndividualNTD, recruitedAgentScope, recruitedAgentEffectiveDateFrom, nydScopeDateFrom, nydScopeDateTo]);
+  [filteredContracts, subjectCodes, conditionType, targetType, groupLeaderScope, staffList, leadersList, ntdCandidates, filterByEffectiveDate, tvvStructList, includeIndividualNTD, recruitedAgentScope, recruitedAgentEffectiveDateFrom]);
 
   // Several contest summaries need every contract for the same agent. Build the
   // index once instead of scanning the full contract list again for every row.
@@ -1473,12 +1457,9 @@ function ThiDuaPageInner() {
   // NYD data computation - use Recruiter table as primary reference
   const nydData: NYDData[] = useMemo(() => computeNYDData(displayContracts, {
     targetType, conditionType, participants: subjectCodes, includeIndividualNTD, recruitedAgentScope,
-    recruitedAgentDateFrom: nydScopeDateFrom || null, recruitedAgentDateTo: nydScopeDateTo || null,
     luotHDThreshold, luotHDCTThreshold, tvv90MaxMonths, tvv90MinIP,
-    secondaryIPMin: conditionType === 'pass_count_tvvm_nyd' ? tvvmNydIPMin : 0,
-    tvvmStartYear: conditionType === 'pass_count_tvvm_nyd' ? tvvmStartYearNyd : 2026,
   } as import('@/lib/contest-calculator').ContestConfig, ntdCandidates, staffList, tvvStructList),
-  [displayContracts, targetType, conditionType, subjectCodes, includeIndividualNTD, recruitedAgentScope, nydScopeDateFrom, nydScopeDateTo, luotHDThreshold, luotHDCTThreshold, tvv90MaxMonths, tvv90MinIP, tvvmNydIPMin, tvvmStartYearNyd, ntdCandidates, staffList, tvvStructList]);
+  [displayContracts, targetType, conditionType, subjectCodes, includeIndividualNTD, recruitedAgentScope, luotHDThreshold, luotHDCTThreshold, tvv90MaxMonths, tvv90MinIP, ntdCandidates, staffList, tvvStructList]);
 
   // Nhóm hiển thị luôn lấy theo Cấu trúc. Dữ liệu hợp đồng chỉ là nguồn doanh
   // số nên có thể thiếu tên/mã nhóm, nhưng không được làm trống cột Nhóm.
@@ -1977,8 +1958,8 @@ function ThiDuaPageInner() {
   }, [displayContracts, targetType, conditionType, leadersList, recruiterList, subjectCodes, includeIndividualTN, groupLeaderScope, luotHDThreshold, luotHDCTThreshold, tvv90MaxMonths, tvv90MinIP, tvvStructList, calculateLuotWithStructure]);
 
   const phaseConfig = useMemo(() => parseContestConfig({
-    conditionType, targetType, includeIndividualNTD, recruitedAgentScope, recruitedAgentDateFrom: nydScopeDateFrom || null, recruitedAgentDateTo: nydScopeDateTo || null, usePhase2, phase2StartDate, phase2EndDate, luotHDThreshold, luotHDCTThreshold, tvv90MaxMonths, tvv90MinIP, useSecondaryCondition, secondaryTotalAFYPMin, secondaryTotalIPMin, secondaryContractCountMin, secondaryContractIPMin, secondaryContractAFYPMin, secondaryLuotHDMin, secondaryLuotHDCMin, secondaryLuotHDFilter, secondaryLuotHDCFilter, bonusTiers: JSON.stringify(bonusTiers), bonusTiers2: JSON.stringify(bonusTiers2),
-  }), [conditionType, targetType, includeIndividualNTD, recruitedAgentScope, nydScopeDateFrom, nydScopeDateTo, usePhase2, phase2StartDate, phase2EndDate, luotHDThreshold, luotHDCTThreshold, tvv90MaxMonths, tvv90MinIP, useSecondaryCondition, secondaryTotalAFYPMin, secondaryTotalIPMin, secondaryContractCountMin, secondaryContractIPMin, secondaryContractAFYPMin, secondaryLuotHDMin, secondaryLuotHDCMin, secondaryLuotHDFilter, secondaryLuotHDCFilter, bonusTiers, bonusTiers2]);
+    conditionType, targetType, includeIndividualNTD, recruitedAgentScope, usePhase2, phase2StartDate, phase2EndDate, luotHDThreshold, luotHDCTThreshold, tvv90MaxMonths, tvv90MinIP, useSecondaryCondition, secondaryTotalAFYPMin, secondaryTotalIPMin, secondaryContractCountMin, secondaryContractIPMin, secondaryContractAFYPMin, secondaryLuotHDMin, secondaryLuotHDCMin, secondaryLuotHDFilter, secondaryLuotHDCFilter, bonusTiers: JSON.stringify(bonusTiers), bonusTiers2: JSON.stringify(bonusTiers2),
+  }), [conditionType, targetType, includeIndividualNTD, recruitedAgentScope, usePhase2, phase2StartDate, phase2EndDate, luotHDThreshold, luotHDCTThreshold, tvv90MaxMonths, tvv90MinIP, useSecondaryCondition, secondaryTotalAFYPMin, secondaryTotalIPMin, secondaryContractCountMin, secondaryContractIPMin, secondaryContractAFYPMin, secondaryLuotHDMin, secondaryLuotHDCMin, secondaryLuotHDFilter, secondaryLuotHDCFilter, bonusTiers, bonusTiers2]);
 
   // Phase 2: Split contracts by date and compute bonus — dùng Contracts (nguồn duy nhất) cho TẤT CẢ chế độ
   const phase2Results = useMemo(() => {
@@ -2035,7 +2016,7 @@ function ThiDuaPageInner() {
 
     const passesSecondaryConditions = (rows: Contract[]) => evaluateSecondaryConditions(rows, {
       useSecondaryCondition, secondaryTotalAFYPMin, secondaryTotalIPMin,
-      secondaryContractCountMin, secondaryContractIPMin, secondaryContractAFYPMin,
+      secondaryContractCountMin, secondaryContractIPMin,
       secondaryLuotHDMin, secondaryLuotHDCMin, secondaryLuotHDFilter, secondaryLuotHDCFilter,
       luotHDThreshold, luotHDCTThreshold,
     }, tvvStructList).passed;
@@ -2072,9 +2053,9 @@ function ThiDuaPageInner() {
       }
     } else if (targetType === 'nyd') {
       for (const person of nydData) {
-        const value = getNYDContestValue(conditionType, isNYDCountValueMode(conditionType) ? person.recruitCount : person.recruitFYP, person.ownFYP, person.ownActivityRounds, includeIndividualNTD);
+        const value = getNYDContestValue(conditionType, isActivityRoundMode(conditionType) ? person.recruitCount : person.recruitFYP, person.ownFYP, person.ownActivityRounds, includeIndividualNTD);
         const tier = calculateBonus(value).tier;
-        const personContracts = getNYDContributingContracts(person.contracts || displayContracts, person.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode, nydScopeDates);
+        const personContracts = getNYDContributingContracts(person.contracts || displayContracts, person.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode);
         const phase = usePhase2 && phase2StartDate ? calculateEntityPhaseOutcome(personContracts, phaseConfig, tvvStructList, person.nydCode) : null;
         const qualifiedTier = phase ? phase.phase1Tier || phase.phase2Tier : tier;
         candidates.push({ key: `nyd:${person.nydCode}`, value, qualified: Boolean(qualifiedTier) && passesSecondaryConditions(personContracts) && passesTopEligibility(personContracts) });
@@ -2086,9 +2067,9 @@ function ThiDuaPageInner() {
     useTopRanking, conditionType, targetType, perContractDisplayContracts, tvvTotalRows, groupedData, nydData,
     displayContracts, displayContractsByAgent, getContractValue, getGroupValue, calculateBonus, includeIndividualNTD, topN, topRewardAmounts,
     useSecondaryCondition, secondaryTotalAFYPMin, secondaryTotalIPMin,
-    secondaryContractCountMin, secondaryContractIPMin, secondaryContractAFYPMin, secondaryLuotHDMin, secondaryLuotHDCMin,
+    secondaryContractCountMin, secondaryContractIPMin, secondaryLuotHDMin, secondaryLuotHDCMin,
     secondaryLuotHDFilter, secondaryLuotHDCFilter, luotHDThreshold, luotHDCTThreshold, tvvStructList,
-    topEligibilityType, topEligibilityMin, topEligibilityContractIPMin, topEligibilityContractAFYPMin, usePhase2, phase2StartDate, bonusTiers, bonusTiers2, phaseConfig, calculateBonusWithTiers, nydScopeDates,
+    topEligibilityType, topEligibilityMin, topEligibilityContractIPMin, topEligibilityContractAFYPMin, usePhase2, phase2StartDate, bonusTiers, bonusTiers2, phaseConfig, calculateBonusWithTiers,
   ]);
 
   const getCombinedTopNote = useCallback((key: string) => combinedTopRankByKey.get(key)?.note || '', [combinedTopRankByKey]);
@@ -2104,14 +2085,29 @@ function ThiDuaPageInner() {
       if (codes) codes.add(code);
       else groups.set(key, new Set([code]));
     };
+    const scopeStart = recruitedAgentEffectiveDateFrom ? new Date(recruitedAgentEffectiveDateFrom).getTime() : null;
+    const cutoff12Months = Date.now() - 365 * 24 * 60 * 60 * 1000;
+    const isEligible = (member: TVVStructMember) => {
+      if (!isTVVPassCountMode(conditionType)) return true;
+      if (recruitedAgentScope === 'all' && !recruitedAgentEffectiveDateFrom) return true;
+      if (!member.ngayBatDau) return false;
+      const joinedAt = new Date(member.ngayBatDau).getTime();
+      if (!Number.isFinite(joinedAt)) return false;
+      return recruitedAgentEffectiveDateFrom ? joinedAt >= (scopeStart || 0) : joinedAt >= cutoff12Months;
+    };
     if (tvvStructList.length > 0) {
-      tvvStructList.forEach(member => add(member.maBanNhom, member.agentCode));
+      tvvStructList.forEach(member => {
+        const group = groupedData.find(item => norm(item.maNhom).toLowerCase() === norm(member.maBanNhom).toLowerCase());
+        const leaderCode = group?.leader?.agentCode || '';
+        const sourceMatches = groupLeaderScope !== 'ttn' || norm(member.maTVVTuyendung || '').toLowerCase() === norm(leaderCode).toLowerCase();
+        if (isEligible(member) && sourceMatches) add(member.maBanNhom, member.agentCode);
+      });
     } else {
       contracts.forEach(contract => add(contract.maNhom, contract.agentCode));
       staffList.forEach(member => add(member.maNhom, member.agentCode));
     }
     return groups;
-  }, [tvvStructList, contracts, staffList]);
+  }, [conditionType, tvvStructList, contracts, staffList, recruitedAgentScope, recruitedAgentEffectiveDateFrom, groupLeaderScope, groupedData]);
 
   // Quan trọng: tính CTĐK tham chiếu MỘT lần theo dữ liệu hiện có.
   // Không tính lại toàn bộ chương trình cho từng TVV trong mỗi nhóm.
@@ -2168,7 +2164,7 @@ function ThiDuaPageInner() {
 
   const getGroupTVVPassCountIPAFYP = useCallback((group: GroupData): number =>
     conditionType === 'pass_count_contracts'
-      ? getGroupTVVContractDetails(group, displayContracts, staffList, { secondaryIPMin: passCountIPMin, secondaryAFYPMin: passCountAFYPMin, tvvContractCountMin, includeTNInPassCount }, tvvStructList).length
+      ? getGroupTVVContractDetails(group, displayContracts, staffList, { secondaryIPMin: passCountIPMin, secondaryAFYPMin: passCountAFYPMin, tvvContractCountMin, includeTNInPassCount, countedTVVScope: recruitedAgentScope, countedTVVStartDate: recruitedAgentEffectiveDateFrom || null, groupTVVSource: groupLeaderScope === 'ttn' ? 'recruited_by_leader' : 'group_members' }, tvvStructList).length
       : conditionType === 'pass_count_ip_afyp'
       ? countPassingTVVs(group, passingIPAFYPAgentCodes)
       : 0,
@@ -2198,7 +2194,6 @@ function ThiDuaPageInner() {
     secondaryTotalIPMin,
     secondaryContractCountMin,
     secondaryContractIPMin,
-    secondaryContractAFYPMin,
     secondaryLuotHDMin,
     secondaryLuotHDCMin,
     secondaryLuotHDFilter,
@@ -2251,6 +2246,23 @@ function ThiDuaPageInner() {
     if (registeredProgram) { try { decodeRegisteredProgram(registeredProgram); } catch(e) { toast({title:'Cấu hình không hợp lệ',description:String(e)}); return; } }
     setIsSaving(true);
     try {
+      const treeProgramType: ContestTreeConfig['programType'] = registeredProgram
+        ? 'plan_data'
+        : contestKind === 'recruitment' ? 'recruitment'
+          : contestKind === 'top' ? 'top_ranking'
+            : contestKind === 'two_phase' ? 'two_phase'
+              : contestKind === 'pass_count' ? 'qualified_tvv_count' : 'sales';
+      const treeTargetType: ContestTreeConfig['targetType'] = registeredProgram
+        ? (registeredProgram.scope === 'nhom' ? 'nhom' : 'tvv')
+        : targetType === 'nyd' ? 'nyd' : targetType === 'nhom' ? 'nhom' : targetType === 'tvv' && selectedSubjectTypes.has('tvvm') ? 'tvvm' : 'tvv';
+      const treeConfig: ContestTreeConfig = {
+        version: 1,
+        programType: treeProgramType,
+        targetType: treeTargetType,
+        primaryCondition: registeredProgram ? (registeredProgram.metric === 'ip' ? 'total_ip' : 'total_afyp') : conditionType,
+        secondaryEnabled: registeredProgram ? false : useSecondaryCondition,
+        qualifiedTvvRule: null,
+      };
       const res = await fetch('/api/contests', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
         id: saveMode === 'update' ? selectedContestId : undefined,
         saveMode,
@@ -2259,17 +2271,18 @@ function ThiDuaPageInner() {
         conditionType: registeredProgram ? (registeredProgram.metric === 'ip' ? 'total_ip' : 'total_afyp') : conditionType, targetType: registeredProgram ? (registeredProgram.scope === 'nhom' ? 'nhom' : 'tvv') : (conditionType === 'tvv_pass_count' || (conditionType === 'pass_count_ip_afyp' || conditionType === 'pass_count_contracts')) ? 'nhom' : targetType, bonusTiers: JSON.stringify(bonusTiers),
         posterUrl, participants: JSON.stringify(registeredProgram || subjectCodes),
         selectedSubjectTypes: JSON.stringify(Array.from(selectedSubjectTypes)),
-        usePhase2: registeredProgram || conditionType === 'pass_count_contracts' || conditionType === 'pass_count_tvvm_nyd' ? false : usePhase2, phase2StartDate: phase2StartDate || undefined, phase2EndDate: phase2EndDate || undefined,
+        treeConfig: JSON.stringify(treeConfig),
+        usePhase2: registeredProgram || conditionType === 'pass_count_contracts' ? false : usePhase2, phase2StartDate: phase2StartDate || undefined, phase2EndDate: phase2EndDate || undefined,
         bonusTiers2: JSON.stringify(bonusTiers2),
         useSecondaryCondition: registeredProgram ? false : useSecondaryCondition,
         secondaryLuotHDMin, secondaryLuotHDCMin, secondaryLuotHDFilter, secondaryLuotHDCFilter,
         secondaryTotalAFYPMin, secondaryTotalIPMin,
-        secondaryContractCountMin, secondaryContractIPMin, secondaryContractAFYPMin,
+        secondaryContractCountMin, secondaryContractIPMin,
+        secondaryContractAFYPMin,
         hideNotAchieved, includeIndividualNTD, includeIndividualTN,
         luotHDThreshold, luotHDCTThreshold, tvv90MaxMonths, tvv90MinIP,
         referenceContestId: referenceContestId || undefined,
         includeTNInPassCount, tvvContractCountMin, groupLeaderScope,
-        tvvmStartYear: conditionType === 'pass_count_tvvm_nyd' ? Math.max(2000, Math.floor(Number(tvvmStartYearNyd) || 2026)) : undefined,
         topN, topNMinIP, topNValueType,
         useTopRanking: supportsCombinedTopRanking(conditionType) ? useTopRanking : false,
         topRewardAmounts: JSON.stringify({
@@ -2279,8 +2292,8 @@ function ThiDuaPageInner() {
           contractIPMin: Math.max(0, Number(topEligibilityContractIPMin) || 0),
           contractAFYPMin: Math.max(0, Number(topEligibilityContractAFYPMin) || 0),
         }),
-        filterByEffectiveDate, recruitedAgentScope, recruitedAgentEffectiveDateFrom: recruitedAgentEffectiveDateFrom || null, recruitedAgentDateFrom: nydScopeDateFrom || null, recruitedAgentDateTo: nydScopeDateTo || null, recruitmentConfig,
-        secondaryIPMin: (conditionType === 'pass_count_ip_afyp' || conditionType === 'pass_count_contracts') ? passCountIPMin : conditionType === 'pass_count_tvvm_nyd' ? tvvmNydIPMin : secondaryIPMin,
+        filterByEffectiveDate, recruitedAgentScope, recruitedAgentEffectiveDateFrom: recruitedAgentEffectiveDateFrom || null, recruitmentConfig,
+        secondaryIPMin: (conditionType === 'pass_count_ip_afyp' || conditionType === 'pass_count_contracts') ? passCountIPMin : secondaryIPMin,
         secondaryAFYPMin: (conditionType === 'pass_count_ip_afyp' || conditionType === 'pass_count_contracts') ? passCountAFYPMin : secondaryAFYPMin,
       }) });
       if (res.ok) {
@@ -2513,10 +2526,8 @@ function ThiDuaPageInner() {
     }
     // Filter by effective date
     setFilterByEffectiveDate(contest.filterByEffectiveDate ?? false);
-    setRecruitedAgentScope(contest.recruitedAgentScope === 'tvvm' ? 'tvvm' : contest.recruitedAgentScope === 'date_range' ? 'date_range' : 'all');
+    setRecruitedAgentScope(contest.recruitedAgentScope === 'tvvm' ? 'tvvm' : 'all');
     setRecruitedAgentEffectiveDateFrom(contest.recruitedAgentEffectiveDateFrom || '');
-    setNydScopeDateFrom(contest.recruitedAgentDateFrom || '');
-    setNydScopeDateTo(contest.recruitedAgentDateTo || '');
     setRecruitmentConfig(contest.recruitmentConfig || {
       subjectScope: 'both', filterByEffectiveDate: false, activityEnabled: false,
       activityMetric: 'total_ip', activityComparator: 'gte', activityThreshold: 0, activityBonusAmount: 0,
@@ -2525,8 +2536,6 @@ function ThiDuaPageInner() {
     setTVVContractCountMin(Math.max(1, Math.floor(contest.tvvContractCountMin ?? 2)));
     setPassCountIPMin(contest.secondaryIPMin ?? 6000000);
     setPassCountAFYPMin(contest.secondaryAFYPMin ?? 12000000);
-    setTVVmNydIPMin(contest.secondaryIPMin ?? 6000000);
-    setTVVmStartYearNyd(Math.max(2000, Math.floor(Number(contest.tvvmStartYear) || 2026)));
     setTimeout(() => handleSearchRef.current(), 100);
   };
 
@@ -2614,9 +2623,9 @@ function ThiDuaPageInner() {
       });
     } else if (targetType === 'nyd') {
       nydData.map(n => {
-        const value = getNYDContestValue(conditionType, isNYDCountValueMode(conditionType) ? n.recruitCount : n.recruitFYP, n.ownFYP, n.ownActivityRounds, includeIndividualNTD);
+        const value = getNYDContestValue(conditionType, isActivityRoundMode(conditionType) ? n.recruitCount : n.recruitFYP, n.ownFYP, n.ownActivityRounds, includeIndividualNTD);
         const { tier } = calculateBonus(value);
-        const rewardContracts = (conditionType === 'pass_count_tvvm_nyd' ? (n.contracts || []) : getNYDContributingContracts(n.contracts || displayContracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode, nydScopeDates));
+        const rewardContracts = getNYDContributingContracts(n.contracts || displayContracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode);
         return { nyd: n, tier: checkSecondaryTotalCondition(rewardContracts).passed ? tier : null, value, rewardContracts };
       }).sort((a, b) => b.value - a.value).forEach(({ nyd: n, tier, value, rewardContracts }, idx) => {
         const displayVal = isActivityRoundMode(conditionType) ? `${value} Lượt` : formatNumber(value);
@@ -2708,7 +2717,7 @@ function ThiDuaPageInner() {
     const expSecLuotHDC = showSecondaryRoundColumn && secondaryLuotHDCMin > 0;
     const expSecCount = showSecondaryContractCountColumn;
     const extraMetricHeaders: string[] = [
-      ...(expSecCount ? [`SL HĐ (≥ ${secondaryContractCountMin} HĐ · IP/HĐ ≥ ${formatContestConditionValue(secondaryContractIPMin)}${secondaryContractAFYPMin > 0 ? ` · AFYP/HĐ ≥ ${formatContestConditionValue(secondaryContractAFYPMin)}` : ''})`] : []),
+      ...(expSecCount ? [`SL HĐ (≥ ${secondaryContractCountMin} HĐ · IP/HĐ ≥ ${formatContestConditionValue(secondaryContractIPMin)} · AFYP/HĐ ≥ ${formatContestConditionValue(secondaryContractAFYPMin)})`] : []),
       ...(expSecLuotHD ? [`Lượt HĐ (≥ ${secondaryLuotHDMin} lượt)`] : []),
       ...(expSecLuotHDC ? [`Lượt HĐC (≥ ${secondaryLuotHDCMin} lượt)`] : []),
     ];
@@ -2824,15 +2833,15 @@ function ThiDuaPageInner() {
       merges = [];
       let currentRow = 1; // row 0 = header
       const sortedNYD = [...nydData].sort((a, b) => {
-        const aVal = getNYDContestValue(conditionType, isNYDCountValueMode(conditionType) ? a.recruitCount : a.recruitFYP, a.ownFYP, a.ownActivityRounds, includeIndividualNTD);
-        const bVal = getNYDContestValue(conditionType, isNYDCountValueMode(conditionType) ? b.recruitCount : b.recruitFYP, b.ownFYP, b.ownActivityRounds, includeIndividualNTD);
+        const aVal = getNYDContestValue(conditionType, isActivityRoundMode(conditionType) ? a.recruitCount : a.recruitFYP, a.ownFYP, a.ownActivityRounds, includeIndividualNTD);
+        const bVal = getNYDContestValue(conditionType, isActivityRoundMode(conditionType) ? b.recruitCount : b.recruitFYP, b.ownFYP, b.ownActivityRounds, includeIndividualNTD);
         return bVal - aVal;
       });
       sortedNYD.forEach((n, nIdx) => {
-        const value = getNYDContestValue(conditionType, isNYDCountValueMode(conditionType) ? n.recruitCount : n.recruitFYP, n.ownFYP, n.ownActivityRounds, includeIndividualNTD);
+        const value = getNYDContestValue(conditionType, isActivityRoundMode(conditionType) ? n.recruitCount : n.recruitFYP, n.ownFYP, n.ownActivityRounds, includeIndividualNTD);
         const { tier } = calculateBonus(value);
         // Check supplementary total condition
-        const nydContracts = (conditionType === 'pass_count_tvvm_nyd' ? (n.contracts || []) : getNYDContributingContracts(n.contracts || displayContracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode, nydScopeDates));
+        const nydContracts = getNYDContributingContracts(n.contracts || displayContracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode);
         const sc = checkSecondaryTotalCondition(nydContracts);
         const effectiveTier = sc.passed ? tier : null;
         const p2Start = usePhase2 && phase2StartDate ? new Date(phase2StartDate) : null;
@@ -2849,7 +2858,7 @@ function ThiDuaPageInner() {
           : Boolean(effectiveTier);
         const rewardNote = hasEffectiveReward ? '' : (!sc.passed ? exportSecondaryDeficit(sc) : 'Chưa đạt mức');
         const startRow = currentRow;
-        const countedContracts = (conditionType === 'pass_count_tvvm_nyd' ? (n.contracts || []) : getNYDContributingContracts(n.contracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode, nydScopeDates));
+        const countedContracts = getNYDContributingContracts(n.contracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode);
         const contracts = qualifyingActivityContracts(countedContracts);
         // nmc-ntd-standard-export-all-contracts-v1
         // Với Lượt HĐ Chuẩn của NTD: dùng HĐ đạt ngưỡng chỉ để xác định TVV đủ điều kiện,
@@ -3243,7 +3252,7 @@ function ThiDuaPageInner() {
       headers = ['STT', 'NHÓM', 'MÃ TN', 'HỌ TÊN TN', 'HỌ TÊN TVV HOẠT ĐỘNG', 'NGÀY HL', 'IP', 'AFYP', 'SL TVV HĐ', 'TIỀN THƯỞNG', 'GHI CHÚ'];
       rows = []; merges = [];
       const result = groupedData.map(g => {
-        const details = getGroupTVVContractProgress(g, displayContracts, staffList, { secondaryIPMin: passCountIPMin, secondaryAFYPMin: passCountAFYPMin, tvvContractCountMin, includeTNInPassCount }, tvvStructList);
+        const details = getGroupTVVContractProgress(g, displayContracts, staffList, { secondaryIPMin: passCountIPMin, secondaryAFYPMin: passCountAFYPMin, tvvContractCountMin, includeTNInPassCount, countedTVVScope: recruitedAgentScope, countedTVVStartDate: recruitedAgentEffectiveDateFrom || null, groupTVVSource: groupLeaderScope === 'ttn' ? 'recruited_by_leader' : 'group_members' }, tvvStructList);
         return { g, details, count: details.filter(agent => agent.qualified).length };
       }).sort((a, b) => b.count - a.count);
       let stt = 0;
@@ -3303,9 +3312,9 @@ function ThiDuaPageInner() {
         if (targetType === 'nyd') {
           const n = nydData.find(n => n.nydCode === groupKey);
           if (!n) return '';
-          const value = getNYDContestValue(conditionType, isNYDCountValueMode(conditionType) ? n.recruitCount : n.recruitFYP, n.ownFYP, n.ownActivityRounds, includeIndividualNTD);
+          const value = getNYDContestValue(conditionType, isActivityRoundMode(conditionType) ? n.recruitCount : n.recruitFYP, n.ownFYP, n.ownActivityRounds, includeIndividualNTD);
           const { tier } = calculateBonus(value);
-          const nydContracts = (conditionType === 'pass_count_tvvm_nyd' ? (n.contracts || []) : getNYDContributingContracts(n.contracts || displayContracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode, nydScopeDates));
+          const nydContracts = getNYDContributingContracts(n.contracts || displayContracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode);
           const sc = checkSecondaryTotalCondition(nydContracts);
           const effectiveTier = sc.passed ? tier : null;
           return effectiveTier ? formatBonusAmountFromContracts(effectiveTier, nydContracts, isActivityRoundMode(conditionType) ? value : n.recruitCount) : '';
@@ -3331,10 +3340,10 @@ function ThiDuaPageInner() {
       // Build rows: each contract gets its own row, but THƯỞNG is only shown on first row of group
       type DetailRow = { data: (string | number)[]; groupKey: string };
       const detailContracts = conditionType === 'pass_count_contracts'
-        ? groupedData.flatMap(g => getGroupTVVContractProgress(g, displayContracts, staffList, { secondaryIPMin: passCountIPMin, secondaryAFYPMin: passCountAFYPMin, tvvContractCountMin, includeTNInPassCount }, tvvStructList).flatMap(agent => agent.contracts))
+        ? groupedData.flatMap(g => getGroupTVVContractProgress(g, displayContracts, staffList, { secondaryIPMin: passCountIPMin, secondaryAFYPMin: passCountAFYPMin, tvvContractCountMin, includeTNInPassCount, countedTVVScope: recruitedAgentScope, countedTVVStartDate: recruitedAgentEffectiveDateFrom || null, groupTVVSource: groupLeaderScope === 'ttn' ? 'recruited_by_leader' : 'group_members' }, tvvStructList).flatMap(agent => agent.contracts))
         : displayContracts;
       const detailEntries = targetType === 'nyd'
-        ? nydData.flatMap(person => (conditionType === 'pass_count_tvvm_nyd' ? (person.contracts || []) : getNYDContributingContracts(person.contracts, person.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode, nydScopeDates)).map(contract => ({ contract, nydCode: person.nydCode })))
+        ? nydData.flatMap(person => getNYDContributingContracts(person.contracts, person.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode).map(contract => ({ contract, nydCode: person.nydCode })))
         : detailContracts.map(contract => ({ contract, nydCode: '' }));
       const detailRowData: DetailRow[] = detailEntries.map(({ contract: c, nydCode }) => {
         let groupKey = '';
@@ -3976,8 +3985,8 @@ function ThiDuaPageInner() {
     const nydAchievedCount = targetType === 'nyd' ? (isRecruitmentMode(conditionType)
       ? recruitmentRows.filter(row => row.totalBonus > 0).length
       : nydData.filter(n => {
-      const value = getNYDContestValue(conditionType, isNYDCountValueMode(conditionType) ? n.recruitCount : n.recruitFYP, n.ownFYP, n.ownActivityRounds, includeIndividualNTD);
-      const entityContracts = (conditionType === 'pass_count_tvvm_nyd' ? (n.contracts || []) : getNYDContributingContracts(n.contracts || displayContracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode, nydScopeDates));
+      const value = getNYDContestValue(conditionType, isActivityRoundMode(conditionType) ? n.recruitCount : n.recruitFYP, n.ownFYP, n.ownActivityRounds, includeIndividualNTD);
+      const entityContracts = getNYDContributingContracts(n.contracts || displayContracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode);
       return calculateBonus(value).tier && checkSecondaryTotalCondition(entityContracts).passed;
     }).length) : 0;
     const nydEntityCount = isRecruitmentMode(conditionType) ? recruitmentRows.length : nydData.length;
@@ -3985,12 +3994,12 @@ function ThiDuaPageInner() {
     const nydTotalBonus = targetType === 'nyd' ? (isRecruitmentMode(conditionType)
       ? recruitmentRows.reduce((sum, row) => sum + row.totalBonus, 0)
       : nydData.reduce((sum, n) => {
-      const value = getNYDContestValue(conditionType, isNYDCountValueMode(conditionType) ? n.recruitCount : n.recruitFYP, n.ownFYP, n.ownActivityRounds, includeIndividualNTD);
+      const value = getNYDContestValue(conditionType, isActivityRoundMode(conditionType) ? n.recruitCount : n.recruitFYP, n.ownFYP, n.ownActivityRounds, includeIndividualNTD);
       const { tier } = calculateBonus(value);
-      const entityContracts = (conditionType === 'pass_count_tvvm_nyd' ? (n.contracts || []) : getNYDContributingContracts(n.contracts || displayContracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode, nydScopeDates));
+      const entityContracts = getNYDContributingContracts(n.contracts || displayContracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode);
       if (!tier || !checkSecondaryTotalCondition(entityContracts).passed) return sum;
       const entityIP = entityContracts.reduce((total, contract) => total + contract.pdt10DT, 0);
-      return sum + computeBonusFromTier(tier, entityIP, isNYDCountValueMode(conditionType) ? value : n.recruitCount, entityIP);
+      return sum + computeBonusFromTier(tier, entityIP, isActivityRoundMode(conditionType) ? value : n.recruitCount, entityIP);
     }, 0)) : 0;
 
     const tvvAgentCount = targetType === 'tvv'
@@ -4064,8 +4073,7 @@ function ThiDuaPageInner() {
     secondaryTotalAFYPMin,
     secondaryTotalIPMin,
     secondaryContractCountMin,
-    secondaryContractIPMin,
-    secondaryContractAFYPMin,
+    secondaryContractIPMin, secondaryContractAFYPMin,
     secondaryLuotHDMin,
     secondaryLuotHDCMin,
   };
@@ -4075,7 +4083,7 @@ function ThiDuaPageInner() {
   const renderSecondaryConditionHeadings = () => (<>
     {showSecondaryAFYPValueColumn && <TableHead className="text-yellow-100 min-w-[78px] font-bold uppercase text-center bg-amber-800/60"><div>Tổng AFYP</div><div className="text-[9px] italic text-amber-200 font-normal normal-case">(≥ {formatContestConditionValue(secondaryTotalAFYPMin)})</div></TableHead>}
     {showSecondaryIPValueColumn && <TableHead className="text-yellow-100 min-w-[78px] font-bold uppercase text-center bg-amber-800/60"><div>Tổng IP</div><div className="text-[9px] italic text-amber-200 font-normal normal-case">(≥ {formatContestConditionValue(secondaryTotalIPMin)})</div></TableHead>}
-    {showSecondaryContractCountColumn && <TableHead className="text-yellow-100 min-w-[96px] font-bold uppercase text-center bg-orange-800/60"><div>SL HĐ</div><div className="text-[9px] italic text-amber-200 font-normal normal-case">(≥ {secondaryContractCountMin} HĐ · IP/HĐ ≥ {formatContestConditionValue(secondaryContractIPMin)})</div></TableHead>}
+    {showSecondaryContractCountColumn && <TableHead className="text-yellow-100 min-w-[96px] font-bold uppercase text-center bg-orange-800/60"><div>SL HĐ đạt</div><div className="text-[9px] italic text-amber-200 font-normal normal-case">(≥ {secondaryContractCountMin} HĐ · IP/HĐ ≥ {formatContestConditionValue(secondaryContractIPMin)} · AFYP/HĐ ≥ {formatContestConditionValue(secondaryContractAFYPMin)})</div></TableHead>}
     {showSecondaryRoundColumn && secondaryLuotHDMin > 0 && <TableHead className="text-yellow-100 min-w-[74px] font-bold uppercase text-center bg-orange-800/60"><div>Lượt HĐ</div><div className="text-[9px] italic text-amber-200 font-normal normal-case">(≥ {secondaryLuotHDMin} lượt)</div></TableHead>}
     {showSecondaryRoundColumn && secondaryLuotHDCMin > 0 && <TableHead className="text-yellow-100 min-w-[74px] font-bold uppercase text-center bg-orange-800/60"><div>Lượt HĐC</div><div className="text-[9px] italic text-amber-200 font-normal normal-case">(≥ {secondaryLuotHDCMin} lượt)</div></TableHead>}
   </>);
@@ -4212,16 +4220,16 @@ function ThiDuaPageInner() {
   const nydResultRows = useMemo(() => {
     if (targetType !== 'nyd') return [];
     return nydData.map(n => {
-      const value = getNYDContestValue(conditionType, isNYDCountValueMode(conditionType) ? n.recruitCount : n.recruitFYP, n.ownFYP, n.ownActivityRounds, includeIndividualNTD);
+      const value = getNYDContestValue(conditionType, isActivityRoundMode(conditionType) ? n.recruitCount : n.recruitFYP, n.ownFYP, n.ownActivityRounds, includeIndividualNTD);
       const { tier, tierIndex } = calculateBonus(value);
       const remaining = getRemainingToNextTier(value);
-      const entityContracts = (conditionType === 'pass_count_tvvm_nyd' ? (n.contracts || []) : getNYDContributingContracts(n.contracts || displayContracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode, nydScopeDates));
+      const entityContracts = getNYDContributingContracts(n.contracts || displayContracts, n.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode);
       const secondaryCheck = checkSecondaryTotalCondition(entityContracts);
       const phase = usePhase2 && phase2StartDate ? calculateEntityPhaseOutcome(entityContracts, phaseConfig, tvvStructList, n.nydCode) : null;
       const effectiveTier = phase ? phase.phase1Tier || phase.phase2Tier : secondaryCheck.passed ? tier : null;
       return { nyd: n, tier, tierIndex, remaining, value, secondaryCheck, effectiveTier };
     }).sort((a, b) => b.value - a.value);
-  }, [nydData, conditionType, includeIndividualNTD, calculateBonus, getRemainingToNextTier, checkSecondaryTotalCondition, usePhase2, phase2StartDate, phaseConfig, tvvStructList, displayContracts, recruitedAgentScope, structureStartDateByCode, nydScopeDates]);
+  }, [nydData, conditionType, includeIndividualNTD, calculateBonus, getRemainingToNextTier, checkSecondaryTotalCondition, usePhase2, phase2StartDate, phaseConfig, tvvStructList, displayContracts, recruitedAgentScope, structureStartDateByCode]);
 
   // Prepare the expensive per-contract result once and render only one page in
   // the dialog. Excel/copy calculations continue to use the complete arrays.
@@ -4356,7 +4364,7 @@ function ThiDuaPageInner() {
       {!isEmbedMode && (
       <main className="nmc-contest-content max-w-5xl mx-auto px-3 py-4 space-y-4 relative page-transition">
         {/* STEP 1: Info */}
-        <Card className={`${neonBorder} bg-[#0e1424]/95`}>
+        <Card className={`${neonBorder} text-[#182027] [&_label]:!text-[#182027] [&_p]:!text-[#27323a] [&_h3]:!text-[#182027] bg-[linear-gradient(145deg,#d9dcde_0%,#8f989e_42%,#c8ccce_72%,#7c858b_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,.55),inset_0_-2px_4px_rgba(28,35,40,.3)]`}>
           <CardHeader className="pb-2 pt-3 px-4">
             <div className="flex items-center gap-2 flex-wrap">
               <div className="flex items-center gap-2">
@@ -4439,15 +4447,18 @@ function ThiDuaPageInner() {
               <Label className="text-xs font-medium text-emerald-200">Tên chương trình thi đua</Label>
               <Input value={contestTitle} onChange={(e) => setContestTitle(e.target.value)} className="font-semibold border-gray-600 bg-gray-800 text-white h-9 text-sm w-full" />
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="space-y-2 rounded-xl border border-[#f0f1f2] bg-[linear-gradient(135deg,#c5cacc_0%,#858e94_48%,#d2d5d7_100%)] p-3 shadow-[inset_0_1px_0_rgba(255,255,255,.65),inset_0_-2px_3px_rgba(30,38,43,.22)]">
+              <div className="text-[11px] font-extrabold uppercase tracking-wide text-[#182027]">1. Thời gian</div>
+              <div className="grid grid-cols-2 gap-2">
               <NeonDatePicker label="Hiệu lực từ" value={startDate} onChange={setStartDate} />
               <NeonDatePicker label="Hiệu lực đến" value={endDate} onChange={setEndDate} />
               <NeonDatePicker label="Phát hành từ" value={issueStartDate} onChange={setIssueStartDate} />
               <NeonDatePicker label="Phát hành đến" value={issueEndDate} onChange={setIssueEndDate} />
+              </div>
             </div>
-            <div className="space-y-2 rounded-xl border border-emerald-500/25 bg-emerald-950/15 p-3">
+            <div className="space-y-2 rounded-xl border border-[#f0f1f2] bg-[linear-gradient(135deg,#c5cacc_0%,#858e94_48%,#d2d5d7_100%)] p-3 text-[#182027] shadow-[inset_0_1px_0_rgba(255,255,255,.65),inset_0_-2px_3px_rgba(30,38,43,.22)] [&_label]:!text-[#182027] [&_p]:!text-[#27323a]">
               <div>
-                <Label className="text-xs font-bold text-emerald-200">Loại hình thi đua</Label>
+                <Label className="text-xs font-bold !text-[#182027]">2. Loại hình thi đua</Label>
                 <p className="mt-0.5 text-[10px] text-emerald-300/55">Chọn loại trước; các phần đối tượng, điều kiện và thưởng bên dưới sẽ hiển thị tương ứng.</p>
               </div>
               <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-5">
@@ -4462,19 +4473,19 @@ function ThiDuaPageInner() {
                   const activeClass = color === 'violet' ? 'border-violet-300 bg-violet-500/35 text-white' : color === 'rose' ? 'border-rose-300 bg-rose-500/35 text-white' : color === 'indigo' ? 'border-indigo-300 bg-indigo-500/35 text-white' : color === 'sky' ? 'border-sky-300 bg-sky-500/35 text-white' : 'border-emerald-300 bg-emerald-500/35 text-white';
                   return (
                     <button key={kind} type="button" onClick={() => chooseContestKind(kind)} aria-pressed={active}
-                      className={`flex min-h-[58px] flex-col items-center justify-center gap-1 rounded-lg border px-2 py-2 text-center text-[10px] font-bold leading-tight transition-all ${active ? `${activeClass} ring-1 ring-white/25` : 'border-emerald-500/20 bg-gray-900/55 text-emerald-100/65 hover:border-emerald-400/50 hover:text-emerald-100'}`}>
+                    className={`flex min-h-[58px] flex-col items-center justify-center gap-1 rounded-lg border px-2 py-2 text-center text-[10px] font-bold leading-tight transition-all ${active ? 'border-emerald-200 bg-[#087a3d] text-white ring-2 ring-emerald-300/70 shadow-[0_0_12px_rgba(8,122,61,.35)]' : 'border-slate-600 bg-[#303943] text-slate-200 hover:border-slate-300 hover:text-white'}`}>
                       <Icon className="h-4 w-4" /><span>{label}</span>
                     </button>
                   );
                 })}
-                <button type="button" aria-pressed={!!registeredProgram} onClick={() => { if (!registeredProgram) { setSelectedContestId(''); setDraftRegisteredApprovals({}); } setRegisteredProgram(current => current || defaultRegisteredProgram()); setShowConfig(true); }} className={`rounded-lg border px-2 py-2 text-xs font-bold ${registeredProgram ? 'bg-amber-600 text-white border-amber-300' : 'border-amber-500/40 text-amber-100'}`}>Mục tiêu đăng ký (Excel)</button>
+                <button type="button" aria-pressed={!!registeredProgram} onClick={() => { if (!registeredProgram) { setSelectedContestId(''); setDraftRegisteredApprovals({}); } setRegisteredProgram(current => current || defaultRegisteredProgram()); setShowConfig(true); }} className={`rounded-lg border px-2 py-2 text-xs font-bold ${registeredProgram ? 'bg-[#159447] text-white border-emerald-200 ring-2 ring-emerald-300/70' : 'border-amber-500/40 text-amber-100'}`}>Mục tiêu đăng ký (Excel)</button>
               </div>
             </div>
           </CardContent>
         </Card>
 
         {/* STEP 2: Config - Collapsible (display toggle thay vì conditional render để tránh giật) */}
-        <Card className={`${neonBorder} bg-[#0e1424]/95`}>
+        <Card className={`${neonBorder} text-[#182027] [&_label]:!text-[#182027] [&_p]:!text-[#27323a] [&_h3]:!text-[#182027] bg-[linear-gradient(145deg,#d9dcde_0%,#8f989e_42%,#c8ccce_72%,#7c858b_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,.55),inset_0_-2px_4px_rgba(28,35,40,.3)]`}>
           <CardHeader className={!showConfig ? 'py-1.5 px-4' : 'pb-2 pt-3 px-4'}>
             <button className="flex items-center justify-between w-full" onClick={() => setShowConfig(!showConfig)}>
               <div className="flex items-center gap-2">
@@ -4486,14 +4497,14 @@ function ThiDuaPageInner() {
           </CardHeader>
           <CardContent className="px-4 pb-4 space-y-3" style={{ display: showConfig ? 'block' : 'none' }}>
               {registeredProgram ? <RegisteredTargetSetup value={registeredProgram} onChange={setRegisteredProgram} leaders={leadersList} /> : <>
-              <div className="rounded-xl border border-amber-400/30 bg-amber-500/10 px-3 py-2">
+              <div className="rounded-xl border border-[#f0f1f2] bg-[linear-gradient(135deg,#c5cacc_0%,#858e94_48%,#d2d5d7_100%)] px-3 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,.65),inset_0_-2px_3px_rgba(30,38,43,.22)]">
                 <p className="text-[11px] font-extrabold uppercase tracking-wide text-amber-200">{contestKindMeta.title}</p>
                 <p className="mt-0.5 text-[10px] leading-4 text-amber-100/70">{contestKindMeta.detail}</p>
               </div>
               {/* 1. Đối tượng thi đua - luôn chọn trước điều kiện và hình thức */}
-              <div className="space-y-2">
+              <div className="space-y-2 rounded-xl border-2 border-[#4b565d] bg-[linear-gradient(135deg,#c5cacc_0%,#858e94_48%,#d2d5d7_100%)] p-3 text-[#182027] shadow-[inset_0_1px_0_rgba(255,255,255,.65),inset_0_-2px_3px_rgba(30,38,43,.22)] [&_label]:!text-[#182027] [&_p]:!text-[#27323a]">
                 <div className="flex items-center justify-between gap-2">
-                  <Label className="text-xs font-medium text-emerald-200">Đối tượng thi đua</Label>
+                  <Label className="text-xs font-medium text-emerald-200">3. Đối tượng thi đua</Label>
                   <span className="text-[9px] text-emerald-300/60">Nguồn: Cấu trúc · không lấy từ doanh số</span>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
@@ -4510,7 +4521,7 @@ function ThiDuaPageInner() {
                     const Icon = option.icon;
                     return (
                       <button key={option.key} type="button" onClick={() => chooseSubjectType(option.key)}
-                        className={`relative min-h-[56px] rounded-lg border px-2 py-1.5 text-left transition-all ${active ? 'border-emerald-300 bg-emerald-500/25 text-white shadow-[0_0_14px_rgba(16,185,129,.2)]' : 'border-emerald-500/20 bg-[#111b2d] text-emerald-100/80 hover:border-emerald-400/60 hover:bg-emerald-500/10'}`}>
+                        className={`relative min-h-[56px] rounded-lg border px-2 py-1.5 text-left transition-all ${active ? 'border-emerald-200 bg-[#159447] text-white shadow-[0_0_14px_rgba(21,148,71,.35)]' : 'border-slate-600 bg-[#303943] text-slate-200 hover:border-slate-300 hover:bg-[#4b555d]'}`}>
                         <div className="flex items-center justify-between gap-1"><span className="flex items-center gap-1 font-bold text-[11px]"><Icon className="h-3.5 w-3.5" />{option.label}</span><span className="text-[9px] tabular-nums opacity-70">{option.count}</span></div>
                         <span className="block mt-0.5 text-[9px] opacity-60">{option.desc}</span>
                       </button>
@@ -4523,42 +4534,30 @@ function ThiDuaPageInner() {
                     const count = subjectLists.phongLists?.[key]?.length || 0;
                     return <button key={key} type="button" onClick={() => chooseSubjectType(key)} className={`relative min-h-[56px] rounded-lg border px-2 py-1.5 text-left transition-all ${active ? 'border-sky-300 bg-sky-500/25 text-white shadow-[0_0_14px_rgba(14,165,233,.2)]' : 'border-sky-500/20 bg-[#111b2d] text-sky-100/80 hover:border-sky-400/60 hover:bg-sky-500/10'}`}><div className="flex items-center justify-between gap-1"><span className="flex items-center gap-1 font-bold text-[11px]"><Users className="h-3.5 w-3.5" />{label}</span><span className="text-[9px] tabular-nums opacity-70">{count}</span></div><span className="block mt-0.5 text-[9px] opacity-60">Tất cả TVV phòng</span></button>;
                   })}
-                  <button type="button" onClick={() => setIsSubjectDialogOpen(true)} className="min-h-[56px] rounded-lg border border-amber-400/35 bg-amber-500/10 px-2 py-1.5 text-left text-amber-100 transition-all hover:border-amber-300 hover:bg-amber-500/20"><div className="flex items-center gap-1 font-bold text-[11px]"><Plus className="h-3.5 w-3.5" />Khác</div><span className="block mt-0.5 text-[9px] opacity-70">Thêm mã đại lý</span></button>
+                  <button type="button" onClick={() => setIsSubjectDialogOpen(true)} className="min-h-[56px] rounded-lg border border-slate-500 bg-[#3a4148] px-2 py-1.5 text-left text-slate-100 transition-all hover:border-teal-300 hover:bg-[#4b555d]"><div className="flex items-center gap-1 font-bold text-[11px]"><Plus className="h-3.5 w-3.5" />Khác</div><span className="block mt-0.5 text-[9px] opacity-70">Thêm mã đại lý</span></button>
                 </div>
                 <p className="text-[10px] text-emerald-400/50 italic">Chọn một nhóm đối tượng chính. “Khác” có thể cộng thêm mã đại lý vào nhóm đang chọn.</p>
               </div>
 
               {targetType === 'nyd' && !isRecruitmentMode(conditionType) && (
-                <div className="space-y-2 rounded-xl border border-violet-500/30 bg-violet-500/10 p-3">
+                <div className="space-y-2 rounded-xl border border-[#eef0f1] bg-[linear-gradient(135deg,#b8bec2_0%,#7d878d_50%,#cbd0d2_100%)] p-3 shadow-[inset_0_1px_0_rgba(255,255,255,.6),inset_0_-2px_3px_rgba(30,38,43,.22)]">
                   <div className="flex items-center justify-between gap-2">
                     <Label className="text-xs font-semibold text-violet-100">Phạm vi số liệu của mỗi NTD / TTN</Label>
                     <span className="text-[9px] text-violet-300/70">Áp dụng cho chỉ tiêu chính và bổ sung</span>
                   </div>
-                  <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
+                  <div className="grid grid-cols-2 gap-1.5">
                     <button type="button" onClick={() => chooseRecruitedAgentScope('all')}
-                      className={`rounded-lg border px-2 py-2 text-left transition-all ${recruitedAgentScope === 'all' ? 'border-violet-300 bg-violet-500/35 text-white ring-1 ring-violet-300/30' : 'border-violet-500/20 bg-gray-900/40 text-violet-200/65 hover:border-violet-400/50'}`}>
-                      <span className="block text-[11px] font-bold">{conditionType === 'pass_count_tvvm_nyd' ? 'TVVm năm BĐLV đã chọn' : 'TVV do NTD tuyển'}</span>
-                      <span className="block text-[9px] opacity-70">{conditionType === 'pass_count_tvvm_nyd' ? 'Đếm TVVm có ngày BĐLV trong năm cấu hình ở trên' : 'Tính tất cả TVV được tuyển bởi chính NTD đó'}</span>
+                        className={`rounded-lg border px-2 py-2 text-left transition-all ${recruitedAgentScope === 'all' ? 'border-emerald-200 bg-[#159447] text-white ring-1 ring-emerald-300/70' : 'border-slate-600 bg-[#303943] text-slate-300 hover:border-slate-300'}`}>
+                      <span className="block text-[11px] font-bold">TVV do NTD tuyển</span>
+                      <span className="block text-[9px] opacity-70">Tính tất cả TVV được tuyển bởi chính NTD đó</span>
                     </button>
                     <button type="button" onClick={() => chooseRecruitedAgentScope('tvvm')}
-                      className={`rounded-lg border px-2 py-2 text-left transition-all ${recruitedAgentScope === 'tvvm' ? 'border-orange-300 bg-orange-500/35 text-white ring-1 ring-orange-300/30' : 'border-orange-500/20 bg-gray-900/40 text-orange-200/65 hover:border-orange-400/50'}`}>
+                      className={`rounded-lg border px-2 py-2 text-left transition-all ${recruitedAgentScope === 'tvvm' ? 'border-emerald-200 bg-[#159447] text-white ring-1 ring-emerald-300/70' : 'border-slate-600 bg-[#303943] text-slate-300 hover:border-slate-300'}`}>
                       <span className="block text-[11px] font-bold">Chỉ TVVm do NTD tuyển</span>
                       <span className="block text-[9px] opacity-70">TVV mới không quá 12 tháng, theo ngày BĐLV trong Cấu trúc</span>
                     </button>
-                    <button type="button" onClick={() => chooseRecruitedAgentScope('date_range')}
-                      className={`rounded-lg border px-2 py-2 text-left transition-all ${recruitedAgentScope === 'date_range' ? 'border-sky-300 bg-sky-500/35 text-white ring-1 ring-sky-300/30' : 'border-sky-500/25 bg-sky-500/10 text-sky-200/80 hover:border-sky-400/50'}`}>
-                      <span className="block text-[11px] font-bold">TVVm có ngày BĐLV từ → đến</span>
-                      <span className="block text-[9px] opacity-70">Chỉ tính TVV do NTD tuyển có ngày BĐLV nằm trong khoảng chọn</span>
-                    </button>
                   </div>
-                  {recruitedAgentScope === 'date_range' && (
-                    <div className="flex items-center gap-1.5 rounded-lg border border-sky-500/30 bg-sky-500/10 p-2">
-                      <Input type="date" value={nydScopeDateFrom} onChange={(event) => setNydScopeDateFrom(event.target.value)} className="h-8 border-sky-500/30 bg-gray-900 text-xs text-white" />
-                      <span className="text-[10px] text-sky-200/70 shrink-0">đến</span>
-                      <Input type="date" value={nydScopeDateTo} onChange={(event) => setNydScopeDateTo(event.target.value)} className="h-8 border-sky-500/30 bg-gray-900 text-xs text-white" />
-                    </div>
-                  )}
-                  <div className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-2">
+                  <div className="flex items-start gap-2 rounded-lg border border-slate-500 bg-[#3a4148] p-2">
                     <Checkbox id="filterByEffectiveDateNyd" checked={filterByEffectiveDate} onCheckedChange={(v) => setFilterByEffectiveDate(!!v)} />
                     <Label htmlFor="filterByEffectiveDateNyd" className="cursor-pointer text-[11px] leading-4 text-amber-100/90">
                       Chỉ tính TVV/TVVm được tuyển từ ngày hiệu lực chức vụ gần nhất của chính NTD hoặc TTN đó
@@ -4566,17 +4565,17 @@ function ThiDuaPageInner() {
                   </div>
                   <div className="space-y-1 rounded-lg border border-cyan-500/30 bg-cyan-500/10 p-2">
                     <Label className="text-[11px] font-semibold text-cyan-100">Ngày hiệu lực chức vụ của TVV/TVVm từ ngày</Label>
-                    <Input type="date" value={recruitedAgentEffectiveDateFrom} onChange={(event) => setRecruitedAgentEffectiveDateFrom(event.target.value)} className="h-8 border-cyan-500/30 bg-gray-900 text-xs text-white" />
+                    <Input type="date" value={recruitedAgentEffectiveDateFrom} onChange={(event) => setRecruitedAgentEffectiveDateFrom(event.target.value)} className="h-9 rounded-md border-2 border-[#4c7374] bg-[#d7dbdd] text-xs font-semibold text-[#182027] placeholder:text-[#5c666d]" />
                     <p className="text-[10px] leading-4 text-cyan-100/75">Để trống: đếm toàn bộ TVV do người đó tuyển. Có ngày: chỉ giữ TVV/TVVm có ngày hiệu lực chức vụ từ mốc này trở đi. Độc lập với ngày hiệu lực chức vụ gần nhất của NTD.</p>
                   </div>
-                  <div className="flex items-start gap-2 rounded-lg border border-violet-500/20 bg-gray-900/30 p-2">
+                  <div className="flex items-start gap-2 rounded-lg border border-slate-600 bg-[#172235] p-2">
                     <Checkbox id="includeIndividualNTDScope" checked={includeIndividualNTD} onCheckedChange={(v) => setIncludeIndividualNTD(!!v)} />
                     <Label htmlFor="includeIndividualNTDScope" className="cursor-pointer text-[11px] leading-4 text-violet-100/80">
                       Cộng thêm kết quả cá nhân của NTD/TTN vào kết quả tuyển dụng
                     </Label>
                   </div>
                   <p className="text-[10px] leading-4 text-violet-200/75">
-                    Đang tính <b>{getContestMetricLabel(conditionType, topNValueType, 'nyd')}</b> trên <b>{recruitedAgentScope === 'tvvm' ? 'chỉ TVVm ≤ 12 tháng' : recruitedAgentScope === 'date_range' ? 'TVV có ngày BĐLV trong khoảng đã chọn' : 'toàn bộ TVV'}</b> do từng NTD/TTN tuyển{recruitedAgentEffectiveDateFrom ? `, TVV có ngày hiệu lực chức vụ từ ${formatDate(recruitedAgentEffectiveDateFrom)}` : ''}{filterByEffectiveDate ? ', kể từ ngày hiệu lực chức vụ gần nhất của NTD' : ''}{includeIndividualNTD ? ', có cộng cá nhân NTD/TTN' : ', không cộng cá nhân NTD/TTN'}.
+                    Đang tính <b>{getContestMetricLabel(conditionType, topNValueType, 'nyd')}</b> trên <b>{recruitedAgentScope === 'tvvm' ? 'chỉ TVVm' : 'toàn bộ TVV'}</b> do từng NTD/TTN tuyển{recruitedAgentEffectiveDateFrom ? `, TVV có ngày hiệu lực chức vụ từ ${formatDate(recruitedAgentEffectiveDateFrom)}` : ''}{filterByEffectiveDate ? ', kể từ ngày hiệu lực chức vụ gần nhất của NTD' : ''}{includeIndividualNTD ? ', có cộng cá nhân NTD/TTN' : ', không cộng cá nhân NTD/TTN'}.
                   </p>
                 </div>
               )}
@@ -4584,12 +4583,12 @@ function ThiDuaPageInner() {
               <Separator className="bg-emerald-500/20" />
 
               {/* 2. Cách xét kết quả - giữ nguyên targetType nghiệp vụ hiện có */}
-              <div className="space-y-2">
-                <Label className="text-xs font-medium text-emerald-200">Cách xét kết quả</Label>
+              <div className="space-y-2 rounded-xl border border-[#f0f1f2] bg-[linear-gradient(135deg,#c5cacc_0%,#858e94_48%,#d2d5d7_100%)] p-3 text-[#182027] shadow-[inset_0_1px_0_rgba(255,255,255,.65),inset_0_-2px_3px_rgba(30,38,43,.22)] [&_label]:!text-[#182027] [&_p]:!text-[#27323a]">
+                <Label className="text-xs font-medium !text-[#182027]">Cách xét kết quả</Label>
                 {contestKind === 'recruitment' ? (
-                  <div className="flex items-center gap-2 rounded-xl border border-violet-400/30 bg-violet-500/15 px-3 py-2 text-xs font-bold text-violet-100"><UserPlus className="h-4 w-4" /> Cá nhân người tuyển dụng (NTD)</div>
+                  <div className="flex items-center gap-2 rounded-xl border border-slate-400 bg-[#303943] px-3 py-2 text-xs font-bold text-slate-100"><UserPlus className="h-4 w-4" /> Cá nhân người tuyển dụng (NTD)</div>
                 ) : contestKind === 'pass_count' ? (
-                  <div className="flex items-center gap-2 rounded-xl border border-indigo-400/30 bg-indigo-500/15 px-3 py-2 text-xs font-bold text-indigo-100"><Layers className="h-4 w-4" /> {conditionType === 'pass_count_contracts' && groupLeaderScope === 'ttn' ? 'TVV do từng TTN tuyển trực tiếp' : 'Nhóm kinh doanh'}</div>
+                  <div className="flex items-center gap-2 rounded-xl border border-slate-300 bg-[#68737b] px-3 py-2 text-xs font-bold text-white"><Layers className="h-4 w-4" /> {(conditionType === 'pass_count_contracts' || conditionType === 'pass_count_ip_afyp') && groupLeaderScope === 'ttn' ? 'TVV do từng TTN tuyển trực tiếp' : 'Nhóm kinh doanh'}</div>
                 ) : (
                 <div className="grid grid-cols-3 gap-1.5">
                   <button
@@ -4640,12 +4639,12 @@ function ThiDuaPageInner() {
               <Separator className="bg-emerald-500/20" />
 
               {/* 3. Điều kiện thi đua */}
-              <div className="space-y-2">
-                <Label className="text-xs font-medium text-emerald-200">Điều kiện thi đua</Label>
+              <div className="space-y-2 rounded-xl border border-[#f0f1f2] bg-[linear-gradient(135deg,#c5cacc_0%,#858e94_48%,#d2d5d7_100%)] p-3 text-[#182027] shadow-[inset_0_1px_0_rgba(255,255,255,.65),inset_0_-2px_3px_rgba(30,38,43,.22)] [&_label]:!text-[#182027] [&_p]:!text-[#27323a]">
+                <Label className="text-xs font-medium !text-[#182027]">4. Chỉ tiêu thi đua</Label>
                 {(contestKind === 'sales' || contestKind === 'two_phase') && (<>
                 {/* Theo HĐ row */}
                 <div className="space-y-1.5">
-                  <p className="text-[10px] text-emerald-300/70 font-medium uppercase tracking-wider">Theo Hợp đồng</p>
+                  <p className="text-[10px] !text-[#27323a] font-medium uppercase tracking-wider">Theo Hợp đồng</p>
                   <div className="grid grid-cols-2 gap-1.5">
                     <button type="button" onClick={() => setConditionType('per_contract_ip')}
                       className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer w-full ${isPerContractMode(conditionType) ? 'bg-emerald-600 text-white shadow-lg brightness-110 ring-2 ring-white/30' : 'bg-emerald-600/50 text-emerald-200 hover:brightness-110 hover:text-white/90'}`}
@@ -4689,7 +4688,7 @@ function ThiDuaPageInner() {
                       </div>
                       <div className="space-y-1 rounded-lg border border-cyan-500/30 bg-cyan-500/10 p-2">
                         <Label className="text-[10px] font-semibold text-cyan-100">Ngày hiệu lực chức vụ TVVm từ ngày</Label>
-                        <Input type="date" value={recruitedAgentEffectiveDateFrom} onChange={event => setRecruitedAgentEffectiveDateFrom(event.target.value)} className="h-7 border-cyan-500/30 bg-gray-900 text-[10px] text-white" />
+                        <Input type="date" value={recruitedAgentEffectiveDateFrom} onChange={event => setRecruitedAgentEffectiveDateFrom(event.target.value)} className="h-8 rounded-md border-2 border-[#4c7374] bg-[#d7dbdd] text-[10px] font-semibold text-[#182027]" />
                         <p className="text-[9px] text-cyan-100/70">Để trống là đếm hết; có ngày thì lọc theo ngày hiệu lực chức vụ của chính TVVm.</p>
                       </div>
                       <div className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-2">
@@ -4786,6 +4785,31 @@ function ThiDuaPageInner() {
                 </>}
                 {/* Đếm TVV đạt CTĐK - reference another saved contest */}
                 {contestKind === 'pass_count' && <>
+                <div className="mb-2 rounded-xl border border-[#f5f6f7] bg-[linear-gradient(135deg,#d5d8da_0%,#9da5aa_50%,#e1e3e4_100%)] p-2.5 text-[10px] leading-4 text-[#182027] shadow-[inset_0_1px_0_rgba(255,255,255,.75),inset_0_-2px_3px_rgba(30,38,43,.2)]">
+                  <div className="font-bold text-[#182027]">Cách hiểu chỉ tiêu khi chọn đối tượng</div>
+                  <div className="mt-1">Nhóm/TN: đếm TVV thuộc nhóm. TTN: đếm riêng TVV có mã TTN này là người tuyển trực tiếp; không cộng toàn bộ TVV của nhóm. Các ngưỡng IP/AFYP bên dưới là của từng TVV trong kỳ, sau đó mỗi TVV đạt được tính 1.</div>
+                  <div className="mt-1 font-semibold text-[#26343b]">Nếu chỉ xét Tổng IP ≥ 12 triệu/TVV, chọn TTN ở mục Đối tượng, chọn “Đếm TVV đạt IP+AFYP”, nhập Tổng IP tối thiểu = 12.000 (nghìn đồng), để Tổng AFYP tối thiểu = 0. Mức thưởng được tính theo số TVV đạt.</div>
+                </div>
+                <div className="rounded-xl border-2 border-[#4b565d] bg-[linear-gradient(135deg,#c5cacc_0%,#858e94_48%,#d2d5d7_100%)] p-2.5 text-[#182027]">
+                  <div className="text-[10px] font-bold uppercase tracking-wide">Phạm vi TVV được đếm</div>
+                  <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+                    <button type="button" onClick={() => { setRecruitedAgentScope('all'); setRecruitedAgentEffectiveDateFrom(''); }} className={`rounded-lg border px-2 py-1.5 text-[10px] font-bold ${recruitedAgentScope === 'all' && !recruitedAgentEffectiveDateFrom ? 'border-emerald-200 bg-[#087a3d] text-white' : 'border-slate-500 bg-[#303943] text-slate-200'}`}>Tất cả TVV</button>
+                    <button type="button" onClick={() => { setRecruitedAgentScope('tvvm'); setRecruitedAgentEffectiveDateFrom(''); }} className={`rounded-lg border px-2 py-1.5 text-[10px] font-bold ${recruitedAgentScope === 'tvvm' && !recruitedAgentEffectiveDateFrom ? 'border-emerald-200 bg-[#087a3d] text-white' : 'border-slate-500 bg-[#303943] text-slate-200'}`}>TVVm (12 tháng)</button>
+                  </div>
+                  <div className="mt-1.5 grid grid-cols-[1fr_auto] items-center gap-1.5">
+                    <Input type="date" value={recruitedAgentEffectiveDateFrom} onChange={event => { setRecruitedAgentEffectiveDateFrom(event.target.value); setRecruitedAgentScope('all'); }} className="h-8 rounded-md border-2 border-[#4c7374] bg-[#d7dbdd] text-xs font-semibold text-[#182027]" />
+                    <span className="text-[9px] font-semibold text-[#27323a]">TVV từ ngày</span>
+                  </div>
+                  {targetType === 'nhom' && (
+                    <div className="mt-2 border-t border-slate-500 pt-2">
+                      <div className="text-[10px] font-bold">Nguồn TVV khi đối tượng là Nhóm</div>
+                      <div className="mt-1 grid grid-cols-2 gap-1.5">
+                        <button type="button" onClick={() => setGroupLeaderScope('leader')} className={`rounded-lg border px-2 py-1.5 text-[10px] font-bold ${groupLeaderScope === 'leader' ? 'border-emerald-200 bg-[#087a3d] text-white' : 'border-slate-500 bg-[#303943] text-slate-200'}`}>TVV trong nhóm</button>
+                        <button type="button" onClick={() => setGroupLeaderScope('ttn')} className={`rounded-lg border px-2 py-1.5 text-[10px] font-bold ${groupLeaderScope === 'ttn' ? 'border-emerald-200 bg-[#087a3d] text-white' : 'border-slate-500 bg-[#303943] text-slate-200'}`}>TVV do TN tuyển</button>
+                      </div>
+                    </div>
+                  )}
+                </div>
                 <div className="space-y-1.5">
                   <p className="text-[10px] text-emerald-300/70 font-medium uppercase tracking-wider">Tham chiếu chương trình</p>
                   <button type="button" onClick={() => { setConditionType('tvv_pass_count'); setTargetType('nhom'); }}
@@ -4843,10 +4867,10 @@ function ThiDuaPageInner() {
                 <div className="space-y-1.5">
                   <button type="button" onClick={() => { setConditionType('pass_count_ip_afyp'); setTargetType('nhom'); }}
                     className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer w-full ${conditionType === 'pass_count_ip_afyp' ? 'bg-indigo-600 text-white shadow-lg brightness-110 ring-2 ring-white/30' : 'bg-indigo-600/50 text-emerald-200 hover:brightness-110 hover:text-white/90'}`}
-                  ><Users className="w-3 h-3 shrink-0" /><span>Đếm TVV đạt IP+AFYP</span><span className="text-[9px] opacity-60">(IP≥{vndToNgan(passCountIPMin)}k · AFYP≥{vndToNgan(passCountAFYPMin)}k)</span></button>
+                  ><Users className="w-3 h-3 shrink-0" /><span>{groupLeaderScope === 'ttn' ? 'Đếm TVV do TTN tuyển đạt IP/AFYP' : 'Đếm TVV đạt IP+AFYP'}</span><span className="text-[9px] opacity-60">(IP≥{vndToNgan(passCountIPMin)}k · AFYP≥{vndToNgan(passCountAFYPMin)}k)</span></button>
                   {conditionType === 'pass_count_ip_afyp' && (
                     <div className="space-y-1.5 pl-3 border-l-2 border-indigo-500/30">
-                      <p className="text-[9px] text-indigo-300/80 italic">Đếm số TVV trong nhóm đạt Tổng IP ≥ ngưỡng AND Tổng AFYP ≥ ngưỡng. Thưởng theo số lượng TVV đạt (Mức 1 = 1 TVV đạt, Mức 2 = 2 TVV đạt, ...). Dành cho TB/TN.</p>
+                      <p className="text-[9px] !text-[#27323a] italic">{groupLeaderScope === 'ttn' ? 'Đếm riêng TVV do từng TTN tuyển trực tiếp.' : 'Đếm TVV thuộc nhóm.'} Mỗi TVV phải đạt Tổng IP ≥ ngưỡng AND Tổng AFYP ≥ ngưỡng trong kỳ; đặt AFYP = 0 nếu chỉ xét Tổng IP. Mỗi TVV đạt được tính 1 và thưởng theo tổng số TVV đạt.</p>
                       <div className="grid grid-cols-2 gap-1.5">
                         <div className="space-y-0.5">
                           <Label className="text-[9px] text-indigo-400/70">Tổng IP tối thiểu (nđ)</Label>
@@ -4915,37 +4939,6 @@ function ThiDuaPageInner() {
                     </div>
                   )}
                 </div>
-                {/* Đếm TVVm đạt IP (NTD) — thi đua dành cho NTD, TVVm = ngày BĐLV trong năm cấu hình */}
-                <div className="space-y-1.5">
-                  <button type="button" onClick={() => { setConditionType('pass_count_tvvm_nyd'); setTargetType('nyd'); setUsePhase2(false); }}
-                    className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer w-full ${conditionType === 'pass_count_tvvm_nyd' && !selectedSubjectTypes.has('ttn') ? 'border-indigo-300 bg-indigo-600 text-white' : 'border-indigo-500/30 bg-indigo-500/10 text-indigo-200 hover:bg-indigo-500/20'}`}
-                  ><Users className="w-3 h-3 shrink-0" /><span>Đếm TVVm đạt IP (NTD/TTN)</span><span className="text-[9px] opacity-60">(IP≥{vndToNgan(tvvmNydIPMin)}k · BĐLV năm {tvvmStartYearNyd})</span></button>
-                  {conditionType === 'pass_count_tvvm_nyd' && (
-                    <div className="space-y-1.5 pl-3 border-l-2 border-indigo-500/30">
-                      <p className="text-[9px] text-indigo-300/80 italic">Thi đua dành cho NTD/TTN: đếm số TVVm do NTD/TTN đó tuyển (TVVm = TVV có ngày bắt đầu làm việc trong năm đã chọn — khác định nghĩa TVVm ≤ 12 tháng đang có trên app) có Tổng IP ≥ ngưỡng trong kỳ thi đua. Thưởng theo số TVVm đạt (Mức 1 = 1 TVVm đạt, ...).</p>
-                      <div className="grid grid-cols-2 gap-1.5">
-                        <div className="space-y-0.5">
-                          <Label className="text-[9px] text-indigo-400/70">Tổng IP tối thiểu (nđ)</Label>
-                          <Input type="number" inputMode="decimal" placeholder="6000" value={vndToNgan(tvvmNydIPMin) || ''} onChange={(e) => setTVVmNydIPMin(nganToVnd(parseFloat(e.target.value) || 0))} className="h-6 text-xs border-indigo-500/30 bg-gray-800 text-white" />
-                        </div>
-                        <div className="space-y-0.5">
-                          <Label className="text-[9px] text-indigo-400/70">TVVm: năm bắt đầu làm việc</Label>
-                          <Input type="number" inputMode="numeric" placeholder="2026" value={tvvmStartYearNyd || ''} onChange={(e) => setTVVmStartYearNyd(Math.max(2000, Math.floor(Number(e.target.value) || 2026)))} className="h-6 text-xs border-indigo-500/30 bg-gray-800 text-white" />
-                        </div>
-                      </div>
-                      <p className="text-[9px] text-amber-400/70 italic">Danh sách NTD lấy từ bảng Người tuyển dụng; TVVm xét theo "Mã TVV tuyển dụng" + ngày BĐLV trong DS TVV. Cài đặt mức thưởng ở mục Mức thưởng (theo số TVVm đạt).</p>
-                    </div>
-                  )}
-                </div>
-                {/* Đếm TVVm của TTN — cùng cơ chế đếm TVVm; đối tượng mặc định = danh sách TTN hiện tại */}
-                <div className="space-y-1.5">
-                  <button type="button" onClick={() => { setConditionType('pass_count_tvvm_nyd'); setTargetType('nyd'); setUsePhase2(false); setSelectedSubjectTypes(new Set(['ttn'])); setThiDuaSubjects(subjectLists.ttn.join('\n')); }}
-                    className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer w-full ${conditionType === 'pass_count_tvvm_nyd' && selectedSubjectTypes.has('ttn') ? 'border-indigo-300 bg-indigo-600 text-white' : 'border-indigo-500/30 bg-indigo-500/10 text-indigo-200 hover:bg-indigo-500/20'}`}
-                  ><Users className="w-3 h-3 shrink-0" /><span>Đếm TVVm của TTN</span><span className="text-[9px] opacity-60">(TVVm năm {tvvmStartYearNyd} · IP≥{vndToNgan(tvvmNydIPMin)}k · {subjectLists.ttn.length} TTN)</span></button>
-                  {conditionType === 'pass_count_tvvm_nyd' && selectedSubjectTypes.has('ttn') && (
-                    <p className="text-[9px] text-indigo-300/80 italic px-3">Đang dùng danh sách TTN hiện tại ({subjectLists.ttn.length} người) làm đối tượng nhận thưởng — có thể sửa tay ở hộp thoại đối tượng. Điều kiện đếm (IP ≥ ngưỡng, năm BĐLV TVVm) và mức thưởng cài ở panel trên.</p>
-                  )}
-                </div>
                 </>}
                 {/* Xét Top N IP cao nhất - ranking-based reward */}
                 {contestKind === 'top' && <div className="space-y-1.5">
@@ -4986,8 +4979,8 @@ function ThiDuaPageInner() {
               </div>
 
               {targetType === 'nhom' && (
-                <div className="space-y-2 rounded-xl border border-sky-500/20 bg-sky-950/10 p-3">
-                  <Label className="text-xs font-medium text-sky-200">Phạm vi tính điều kiện</Label>
+                <div className="space-y-2 rounded-xl border border-[#f0f1f2] bg-[linear-gradient(135deg,#c5cacc_0%,#858e94_48%,#d2d5d7_100%)] p-3 text-[#182027] shadow-[inset_0_1px_0_rgba(255,255,255,.65),inset_0_-2px_3px_rgba(30,38,43,.22)] [&_label]:!text-[#182027] [&_p]:!text-[#27323a]">
+                  <Label className="text-xs font-medium !text-[#182027]">Phạm vi tính điều kiện</Label>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     <div className="flex items-center gap-2 rounded-lg border border-sky-500/30 bg-emerald-500/10 p-2">
                       <Checkbox id="includeIndividualTN" checked={includeIndividualTN} onCheckedChange={(value) => setIncludeIndividualTN(!!value)} />
@@ -5010,11 +5003,11 @@ function ThiDuaPageInner() {
               )}
 
               {supportsCombinedTopRanking(conditionType) && !isTopNMode(conditionType) && (
-                <div className="rounded-xl border border-rose-500/30 bg-rose-950/20 p-3 space-y-3">
+                <div className="rounded-xl border border-[#f0f1f2] bg-[linear-gradient(135deg,#c5cacc_0%,#858e94_48%,#d2d5d7_100%)] p-3 space-y-3 text-[#182027] shadow-[inset_0_1px_0_rgba(255,255,255,.65),inset_0_-2px_3px_rgba(30,38,43,.22)] [&_label]:!text-[#182027] [&_p]:!text-[#27323a]">
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <Label className="text-xs font-bold text-rose-300">Kết hợp xét TOP</Label>
-                      <p className="text-[10px] text-rose-200/70 mt-0.5">Chỉ xếp TOP trong số đối tượng đã đạt điều kiện chính; {topEligibilityType === 'contract_count' ? 'xếp hoàn toàn theo số HĐ đạt điều kiện, không xếp theo IP tổng.' : `xếp theo đúng ${conditionType.includes('afyp') ? 'AFYP' : 'IP'} của bảng này.`}</p>
+                      <Label className="text-xs font-bold !text-[#182027]">Kết hợp xét TOP</Label>
+                      <p className="text-[10px] !text-[#27323a] mt-0.5">Chỉ xếp TOP trong số đối tượng đã đạt điều kiện chính; {topEligibilityType === 'contract_count' ? 'xếp hoàn toàn theo số HĐ đạt điều kiện, không xếp theo IP tổng.' : `xếp theo đúng ${conditionType.includes('afyp') ? 'AFYP' : 'IP'} của bảng này.`}</p>
                     </div>
                     <Checkbox checked={useTopRanking} onCheckedChange={(checked) => setUseTopRanking(Boolean(checked))} className="border-rose-400 data-[state=checked]:bg-rose-500" />
                   </div>
@@ -5092,32 +5085,31 @@ function ThiDuaPageInner() {
 
               {/* Chỉ tiêu bổ sung (Secondary Condition) */}
               <Separator className="bg-emerald-500/20" />
-              <div className="space-y-2">
+              <div className="space-y-2 rounded-xl border border-[#f0f1f2] bg-[linear-gradient(135deg,#c5cacc_0%,#858e94_48%,#d2d5d7_100%)] p-3 text-[#182027] shadow-[inset_0_1px_0_rgba(255,255,255,.65),inset_0_-2px_3px_rgba(30,38,43,.22)] [&_label]:!text-[#182027] [&_p]:!text-[#27323a]">
                 <div className="flex items-center gap-2">
                   <Checkbox id="useSecondaryCondition" checked={useSecondaryCondition} onCheckedChange={(v) => setUseSecondaryCondition(!!v)} />
-                  <Label htmlFor="useSecondaryCondition" className="text-xs font-medium text-emerald-200 flex items-center gap-1 cursor-pointer">
+                  <Label htmlFor="useSecondaryCondition" className="text-xs font-medium !text-[#182027] flex items-center gap-1 cursor-pointer">
                     <Settings2 className="w-3.5 h-3.5 text-orange-400" /> Chỉ tiêu bổ sung
                   </Label>
                 </div>
                 {useSecondaryCondition && (
-                  <div className="space-y-2 pl-4 border-l-2 border-orange-500/30">
-                    <div className="text-[10px] text-orange-400/50 font-medium uppercase tracking-wider">Chỉ tiêu hợp đồng và lượt</div>
-                    <p className="text-[10px] leading-4 text-emerald-200/70">
-                      Mọi chỉ tiêu được tính riêng trên cùng đối tượng đang xét (TVV, Nhóm hoặc NTD); không gộp dữ liệu giữa các đối tượng. Tổng IP và số lượt là hai điều kiện độc lập. Mỗi mã TVV chỉ tính tối đa 1 lượt trong kỳ xét, kể cả HĐ tồn.
-                    </p>
-                    <div className="grid grid-cols-2 gap-2">
+                  <div className="space-y-3 pl-4 border-l-2 border-slate-400">
+                    <div className="rounded-lg border border-[#f0f1f2] bg-[linear-gradient(135deg,#d5d8da_0%,#9da5aa_50%,#e1e3e4_100%)] px-3 py-2 text-[#182027] shadow-[inset_0_1px_0_rgba(255,255,255,.7),inset_0_-2px_3px_rgba(30,38,43,.2)]">
+                      <div className="text-[11px] font-extrabold uppercase tracking-wide !text-[#182027]">Các điều kiện phụ áp dụng đồng thời</div>
+                      <p className="mt-1 text-[10px] leading-4 !text-[#27323a]">Mỗi thẻ bên dưới là một điều kiện độc lập. Chỉ tiêu chính và các điều kiện phụ đều phải đạt thì đối tượng mới được nhận thưởng.</p>
+                    </div>
+                    <div className="space-y-2 rounded-xl border border-[#f0f1f2] bg-[linear-gradient(135deg,#c5cacc_0%,#858e94_48%,#d2d5d7_100%)] p-3 text-[#182027] shadow-[inset_0_1px_0_rgba(255,255,255,.65),inset_0_-2px_3px_rgba(30,38,43,.22)]">
+                      <div className="text-[11px] font-bold !text-[#182027]">1. Điều kiện trên từng hợp đồng</div>
+                      <p className="text-[10px] leading-4 !text-[#27323a]">Dùng để yêu cầu mỗi hợp đồng đạt ngưỡng IP hoặc AFYP tối thiểu.</p>
+                      <div className="grid grid-cols-2 gap-2">
                       <div className="space-y-1"><Label className="text-[10px] text-orange-400/70">AFYP/HĐ từ (nđ)</Label><Input type="number" placeholder="0" value={secondaryAFYPMin ? vndToNgan(secondaryAFYPMin) : ''} onChange={(e) => setSecondaryAFYPMin(nganToVnd(parseFloat(e.target.value) || 0))} className="h-7 text-xs border-orange-500/30 bg-gray-800 text-white" /></div>
                       <div className="space-y-1"><Label className="text-[10px] text-orange-400/70">IP/HĐ từ (nđ)</Label><Input type="number" placeholder="0" value={secondaryIPMin ? vndToNgan(secondaryIPMin) : ''} onChange={(e) => setSecondaryIPMin(nganToVnd(parseFloat(e.target.value) || 0))} className="h-7 text-xs border-orange-500/30 bg-gray-800 text-white" /></div>
                     </div>
-                    <div className="space-y-1">
-                      <Label className="text-[10px] text-orange-300/80">Phạm vi tính lượt bổ sung</Label>
-                      <div className="grid grid-cols-2 gap-1.5">
-                        <button type="button" onClick={() => chooseSecondaryRoundScope('all')} className={`rounded-lg border px-2 py-1.5 text-[10px] font-bold transition-all ${secondaryLuotHDFilter === 'all' && secondaryLuotHDCFilter === 'all' ? 'border-orange-300 bg-orange-500/60 text-white' : 'border-orange-500/20 bg-gray-800/50 text-emerald-300/70'}`}>Tất cả TVV</button>
-                        <button type="button" onClick={() => chooseSecondaryRoundScope('tvvm')} className={`rounded-lg border px-2 py-1.5 text-[10px] font-bold transition-all ${secondaryLuotHDFilter === 'tvvm' && secondaryLuotHDCFilter === 'tvvm' ? 'border-orange-300 bg-orange-500/60 text-white' : 'border-orange-500/20 bg-gray-800/50 text-emerald-300/70'}`}>Chỉ TVVm (≤12 tháng)</button>
-                      </div>
-                      <p className="text-[9px] text-orange-200/60">Một lựa chọn dùng chung cho cả Lượt HĐ và Lượt HĐC bên dưới.</p>
                     </div>
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="space-y-2 rounded-xl border border-[#f0f1f2] bg-[linear-gradient(135deg,#b8bec2_0%,#7d878d_50%,#cbd0d2_100%)] p-3 text-[#182027] shadow-[inset_0_1px_0_rgba(255,255,255,.6),inset_0_-2px_3px_rgba(30,38,43,.22)]">
+                      <div className="text-[11px] font-bold !text-[#182027]">2. Điều kiện lượt hoạt động</div>
+                      <p className="text-[10px] leading-4 !text-[#27323a]">Phạm vi TVV được lấy theo Đối tượng thi đua ở phía trên. Nếu đã chọn TVVm ở đó thì chỉ tính TVVm; không chọn lại tại đây để tránh mâu thuẫn.</p>
+                      <div className="grid grid-cols-2 gap-2">
                       <div className="space-y-1">
                         <Label className="text-[10px] text-orange-400/70">SL lượt HĐ tối thiểu</Label>
                         <Input type="number" placeholder="0" value={secondaryLuotHDMin || ''} onChange={(e) => setSecondaryLuotHDMin(parseInt(e.target.value) || 0)} className="h-7 text-xs border-orange-500/30 bg-gray-800 text-white" />
@@ -5127,38 +5119,43 @@ function ThiDuaPageInner() {
                         <Input type="number" placeholder="0" value={secondaryLuotHDCMin || ''} onChange={(e) => setSecondaryLuotHDCMin(parseInt(e.target.value) || 0)} className="h-7 text-xs border-orange-500/30 bg-gray-800 text-white" />
                       </div>
                     </div>
-                    {/* Đếm số HĐ có IP đạt ngưỡng — độc lập với lượt HĐ/HĐC và Tổng IP. */}
-                    <div className="rounded-lg border border-orange-400/25 bg-orange-950/10 p-2 space-y-2">
-                      <div className="text-[10px] font-bold text-orange-200">Đếm số lượng hợp đồng đạt IP</div>
-                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                    </div>
+                    {/* Đếm số HĐ có IP/AFYP đạt ngưỡng — độc lập với lượt HĐ/HĐC và Tổng IP. */}
+                    <div className="rounded-xl border border-[#f0f1f2] bg-[linear-gradient(135deg,#c5cacc_0%,#858e94_48%,#d2d5d7_100%)] p-3 space-y-2 shadow-[inset_0_1px_0_rgba(255,255,255,.65),inset_0_-2px_3px_rgba(30,38,43,.22)]">
+                      <div className="text-[11px] font-bold !text-[#182027]">3. Đếm số lượng hợp đồng đạt IP và AFYP</div>
+                      <p className="text-[10px] leading-4 !text-[#27323a]">Một hợp đồng chỉ được đếm khi đạt đồng thời các ngưỡng đã nhập. Bỏ trống một ngưỡng nghĩa là không dùng điều kiện đó.</p>
+                      <div className="grid grid-cols-2 gap-2">
                         <div className="space-y-1">
                           <Label className="text-[10px] text-orange-200/80">Số HĐ tối thiểu</Label>
                           <Input type="number" min={0} step={1} placeholder="VD: 2" value={secondaryContractCountMin || ''} onChange={(e) => setSecondaryContractCountMin(Math.max(0, Math.floor(Number(e.target.value) || 0)))} className="h-7 text-xs border-orange-500/30 bg-gray-800 text-white" />
                         </div>
                         <div className="space-y-1">
-                          <Label className="text-[10px] text-orange-200/80">IP mỗi HĐ từ (nđ)</Label>
+                          <Label className="text-[10px] text-violet-200/80">IP mỗi HĐ từ (nđ)</Label>
                           <Input type="number" min={0} inputMode="decimal" placeholder="VD: 12000" value={secondaryContractIPMin ? vndToNgan(secondaryContractIPMin) : ''} onChange={(e) => setSecondaryContractIPMin(Math.max(0, nganToVnd(Number(e.target.value) || 0)))} className="h-7 text-xs border-orange-500/30 bg-gray-800 text-white" />
                         </div>
                         <div className="space-y-1">
-                          <Label className="text-[10px] text-orange-200/80">AFYP mỗi HĐ từ (nđ)</Label>
-                          <Input type="number" min={0} inputMode="decimal" placeholder="Bỏ trống = không xét" value={secondaryContractAFYPMin ? vndToNgan(secondaryContractAFYPMin) : ''} onChange={(e) => setSecondaryContractAFYPMin(Math.max(0, nganToVnd(Number(e.target.value) || 0)))} className="h-7 text-xs border-orange-500/30 bg-gray-800 text-white" />
+                          <Label className="text-[10px] text-violet-200/80">AFYP mỗi HĐ từ (nđ)</Label>
+                          <Input type="number" min={0} inputMode="decimal" placeholder="VD: 12000" value={secondaryContractAFYPMin ? vndToNgan(secondaryContractAFYPMin) : ''} onChange={(e) => setSecondaryContractAFYPMin(Math.max(0, nganToVnd(Number(e.target.value) || 0)))} className="h-7 text-xs border-violet-500/30 bg-gray-800 text-white" />
                         </div>
                       </div>
-                      <p className="text-[10px] leading-4 text-orange-100/70">Chỉ đếm các HĐ có IP và AFYP (nếu đặt ngưỡng) đạt ngưỡng; mỗi số HĐ chỉ đếm một lần. Tổng IP của điều kiện chính vẫn tính toàn bộ HĐ hợp lệ trong kỳ.</p>
+                      <p className="text-[10px] leading-4 !text-[#27323a]">Mỗi số hợp đồng chỉ đếm một lần. Tổng IP/AFYP của điều kiện chính vẫn tính toàn bộ hợp đồng hợp lệ trong kỳ.</p>
                     </div>
                     {/* Điều kiện bổ sung nhận thưởng — phải đạt mới được thưởng */}
-                    <div className="text-[10px] text-amber-400/60 font-medium uppercase tracking-wider mt-2">Điều kiện nhận thưởng</div>
+                    <div className="space-y-2 rounded-xl border border-[#f0f1f2] bg-[linear-gradient(135deg,#c5cacc_0%,#858e94_48%,#d2d5d7_100%)] p-3 text-[#182027] shadow-[inset_0_1px_0_rgba(255,255,255,.65),inset_0_-2px_3px_rgba(30,38,43,.22)] [&_label]:!text-[#182027] [&_p]:!text-[#27323a]">
+                    <div className="text-[11px] font-bold !text-[#182027]">4. Điều kiện tổng để nhận thưởng</div>
+                    <p className="text-[10px] leading-4 !text-[#27323a]">Tổng IP hoặc Tổng AFYP của cùng đối tượng phải đạt ngưỡng này.</p>
                     <div className="grid grid-cols-2 gap-2">
                       <div className="space-y-1"><Label className="text-[10px] text-amber-400/70">Tổng AFYP từ (nđ)</Label><Input type="number" placeholder="0" value={secondaryTotalAFYPMin ? vndToNgan(secondaryTotalAFYPMin) : ''} onChange={(e) => setSecondaryTotalAFYPMin(nganToVnd(parseFloat(e.target.value) || 0))} className="h-7 text-xs border-amber-500/30 bg-gray-800 text-white" /></div>
                       <div className="space-y-1"><Label className="text-[10px] text-amber-400/70">Tổng IP từ (nđ)</Label><Input type="number" placeholder="0" value={secondaryTotalIPMin ? vndToNgan(secondaryTotalIPMin) : ''} onChange={(e) => setSecondaryTotalIPMin(nganToVnd(parseFloat(e.target.value) || 0))} className="h-7 text-xs border-amber-500/30 bg-gray-800 text-white" /></div>
+                    </div>
                     </div>
                   </div>
                 )}
               </div>
 
               <Separator className="bg-emerald-500/20" />
-              <div className="space-y-2">
-                <Label className="text-xs font-medium text-amber-200">Thiết lập thưởng</Label>
+                    <div className="space-y-2 rounded-xl border border-[#f0f1f2] bg-[linear-gradient(135deg,#c5cacc_0%,#858e94_48%,#d2d5d7_100%)] p-3 text-[#182027] shadow-[inset_0_1px_0_rgba(255,255,255,.65),inset_0_-2px_3px_rgba(30,38,43,.22)] [&_label]:!text-[#182027] [&_p]:!text-[#27323a]">
+                <Label className="text-xs font-medium !text-[#182027]">5. Thưởng</Label>
                 {usePhase2 ? (
                   <div className="space-y-3">
                     <div className="grid grid-cols-2 gap-2 rounded-xl border border-sky-500/25 bg-sky-950/15 p-3">
@@ -5189,13 +5186,13 @@ function ThiDuaPageInner() {
 
               {/* Tùy chọn hiển thị */}
               <Separator className="bg-emerald-500/20" />
-              <div className="space-y-2">
-                <Label className="text-xs font-medium text-emerald-200">Hiển thị kết quả</Label>
+              <div className="space-y-2 rounded-xl border border-[#f0f1f2] bg-[linear-gradient(135deg,#c5cacc_0%,#858e94_48%,#d2d5d7_100%)] p-3 text-[#182027] shadow-[inset_0_1px_0_rgba(255,255,255,.65),inset_0_-2px_3px_rgba(30,38,43,.22)]">
+                <Label className="text-xs font-medium !text-[#182027]">Hiển thị kết quả</Label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {/* Hide not achieved */}
-                  <div className="flex items-center gap-2 p-2 rounded-lg border border-emerald-500/20 bg-emerald-500/10">
+                  <div className="flex items-center gap-2 p-2 rounded-lg border border-slate-400 bg-[#68737b]">
                     <Checkbox id="hideNotAchieved" checked={hideNotAchieved} onCheckedChange={(v) => setHideNotAchieved(!!v)} />
-                    <Label htmlFor="hideNotAchieved" className="text-xs text-emerald-200/70 cursor-pointer flex items-center gap-1">
+                    <Label htmlFor="hideNotAchieved" className="text-xs !text-white cursor-pointer flex items-center gap-1">
                       <EyeOff className="w-3 h-3 text-gray-400" /> Ẩn chưa đạt mức
                     </Label>
                   </div>
@@ -5206,7 +5203,7 @@ function ThiDuaPageInner() {
 
               </>}
               {/* Poster upload inside config */}
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 rounded-xl border border-[#f0f1f2] bg-[linear-gradient(135deg,#c5cacc_0%,#858e94_48%,#d2d5d7_100%)] p-3 shadow-[inset_0_1px_0_rgba(255,255,255,.65),inset_0_-2px_3px_rgba(30,38,43,.22)]">
                 <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600/80 hover:bg-emerald-600 text-white rounded-lg text-xs font-medium transition-colors">
                   <ImageIcon className="w-3.5 h-3.5" /> Ảnh poster
                   <input type="file" accept="image/*" onChange={handlePosterUpload} className="hidden" />
@@ -5257,7 +5254,7 @@ function ThiDuaPageInner() {
         )}
 
         {/* Do not mount the full source table while its panel is closed. */}
-        <Card className={`${neonBorder} bg-[#0e1424]/95`}>
+        <Card className={`${neonBorder} text-[#182027] [&_label]:!text-[#182027] [&_p]:!text-[#27323a] [&_h3]:!text-[#182027] bg-[linear-gradient(145deg,#d9dcde_0%,#8f989e_42%,#c8ccce_72%,#7c858b_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,.55),inset_0_-2px_4px_rgba(28,35,40,.3)]`}>
           <CardHeader className="pb-2 pt-3 px-4">
             <button className="flex items-center justify-between w-full" onClick={() => setShowSourceData(!showSourceData)}>
               <div className="flex items-center gap-2"><Database className="w-4 h-4 text-emerald-400/60" /><CardTitle className="text-sm text-emerald-200">Dữ liệu nguồn</CardTitle><Badge variant="secondary" className="text-[10px]">{contracts.length} HĐ</Badge></div>
@@ -5744,7 +5741,7 @@ function ThiDuaPageInner() {
                               <TableCell className="text-right bg-amber-50 text-xs font-bold text-amber-600 whitespace-nowrap">{formatCurrency(phaseBonus.phase1Bonus + phaseBonus.phase2Bonus)}</TableCell>
                             </>
                           ) : (
-                            <TableCell className="text-right bg-emerald-50 whitespace-nowrap">{effectiveTier ? <span className="flex items-center justify-end gap-1">{effectiveTier.bonusType === 'gift' ? <Gift className="w-4 h-4 text-pink-500" /> : <Award className="w-4 h-4 text-amber-500" />}<span className="font-bold text-emerald-600 text-sm">{formatBonusAmountFromContracts(effectiveTier, getNYDContributingContracts(nyd.contracts || displayContracts, nyd.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode, nydScopeDates), isActivityRoundMode(conditionType) ? value : nyd.recruitCount)}</span></span> : <span className="text-gray-400 text-xs">—</span>}</TableCell>
+                            <TableCell className="text-right bg-emerald-50 whitespace-nowrap">{effectiveTier ? <span className="flex items-center justify-end gap-1">{effectiveTier.bonusType === 'gift' ? <Gift className="w-4 h-4 text-pink-500" /> : <Award className="w-4 h-4 text-amber-500" />}<span className="font-bold text-emerald-600 text-sm">{formatBonusAmountFromContracts(effectiveTier, getNYDContributingContracts(nyd.contracts || displayContracts, nyd.nydCode, includeIndividualNTD, recruitedAgentScope, structureStartDateByCode), isActivityRoundMode(conditionType) ? value : nyd.recruitCount)}</span></span> : <span className="text-gray-400 text-xs">—</span>}</TableCell>
                           )}
                           <TableCell className="whitespace-nowrap">{getCombinedTopNote(`nyd:${nyd.nydCode}`) ? <span className="inline-flex items-center gap-1 text-amber-700 font-bold text-sm"><Crown className="w-4 h-4" />{getCombinedTopNote(`nyd:${nyd.nydCode}`)}</span> : !effectiveTier ? <span className="text-[10px] italic text-gray-400">{nydDeficitNote}</span> : null}</TableCell>
                         </TableRow>
@@ -6037,33 +6034,6 @@ function ThiDuaPageInner() {
                 })}
               </div>
             </div>
-            {targetType === 'tvv' && (
-              <div className="space-y-1.5 rounded-lg border border-sky-500/25 bg-sky-500/5 p-2">
-                <Label className="text-xs text-sky-200">Chọn TVV theo ngày bắt đầu làm việc (từ → đến)</Label>
-                <div className="flex items-center gap-1.5">
-                  <Input type="date" value={tvvStartDateFrom} onChange={(e) => setTVVStartDateFrom(e.target.value)} className="h-7 text-xs border-sky-500/30 bg-gray-800 text-white" />
-                  <span className="text-[10px] text-emerald-300/60 shrink-0">đến</span>
-                  <Input type="date" value={tvvStartDateTo} onChange={(e) => setTVVStartDateTo(e.target.value)} className="h-7 text-xs border-sky-500/30 bg-gray-800 text-white" />
-                </div>
-                <button type="button" onClick={() => {
-                  const from = tvvStartDateFrom ? new Date(tvvStartDateFrom + 'T00:00:00').getTime() : null;
-                  const to = tvvStartDateTo ? new Date(tvvStartDateTo + 'T23:59:59').getTime() : null;
-                  if (from === null && to === null) { toast({ title: 'Thông báo', description: 'Nhập ít nhất một mốc ngày (từ hoặc đến)' }); return; }
-                  const seenDateCodes = new Set<string>(); const picked: string[] = [];
-                  for (const t of tvvStructList) {
-                    if (!t.agentCode || seenDateCodes.has(t.agentCode) || isBancaPosition(t.chucVu) || !t.ngayBatDau) continue;
-                    const d = new Date(t.ngayBatDau);
-                    if (Number.isNaN(d.getTime())) continue;
-                    if (from !== null && d.getTime() < from) continue;
-                    if (to !== null && d.getTime() > to) continue;
-                    seenDateCodes.add(t.agentCode); picked.push(t.agentCode);
-                  }
-                  setThiDuaSubjects(picked.join('\n'));
-                  toast({ title: 'Đã chọn ' + picked.length + ' TVV', description: 'Ngày BĐLV từ ' + (tvvStartDateFrom || '(không giới hạn)') + ' đến ' + (tvvStartDateTo || '(không giới hạn)') });
-                }} className="h-7 w-full rounded-lg border border-sky-500/40 bg-sky-500/15 text-xs font-bold text-sky-200 transition-colors hover:bg-sky-500/25">Chọn TVV trong khoảng ngày này</button>
-                <p className="text-[9px] text-emerald-300/50 italic">Bổ sung bên cạnh bộ nhanh TVVm/TVV cũ: chọn mọi TVV (trừ Banca) có ngày BĐLV nằm trong khoảng; để trống đầu nào thì không giới hạn đầu đó.</p>
-              </div>
-            )}
             {thiDuaSubjects.trim() && (
               <div className="rounded-lg bg-sky-500/10 border border-sky-500/20 p-2 text-xs text-sky-300">
                 <p className="font-medium">Đã nhập {subjectCodes.length} đối tượng</p>

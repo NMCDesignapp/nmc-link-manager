@@ -7,7 +7,6 @@ export const revalidate = 0;
 const recruitedAgentScopeKey = (id: string) => `contest-recruited-agent-scope-${id}`;
 const groupLeaderScopeKey = (id: string) => `contest-group-leader-scope-${id}`;
 const recruitedAgentEffectiveDateFromKey = (id: string) => `contest-recruited-agent-effective-date-from-${id}`;
-const recruitedAgentDateKey = (id: string) => `contest-recruited-agent-date-${id}`;
 const secondaryContractCountKey = (id: string) => `contest-secondary-contract-count-${id}`;
 const issueEndDateKey = (id: string) => `contest-issue-end-date-${id}`;
 
@@ -51,7 +50,7 @@ export async function GET(request: NextRequest) {
         where: { key: recruitedAgentScopeKey(id) },
         select: { value: true },
       });
-      if (setting?.value === 'tvvm' || setting?.value === 'date_range') recruitedAgentScope = setting.value;
+      if (setting?.value === 'tvvm') recruitedAgentScope = 'tvvm';
     } catch (error) {
       console.warn('[contest-detail-lite] recruitedAgentScope fallback read failed:', (error as Error)?.message);
     }
@@ -59,20 +58,11 @@ export async function GET(request: NextRequest) {
     const groupLeaderScope = groupLeaderSetting?.value === 'ttn' ? 'ttn' : 'leader';
     const recruitEffectiveDateSetting = await db.setting.findUnique({ where: { key: recruitedAgentEffectiveDateFromKey(id) }, select: { value: true } }).catch(() => null);
     const recruitedAgentEffectiveDateFrom = /^\d{4}-\d{2}-\d{2}$/.test(recruitEffectiveDateSetting?.value || '') ? recruitEffectiveDateSetting!.value : null;
-    const recruitedAgentDateSetting = await db.setting.findUnique({ where: { key: recruitedAgentDateKey(id) }, select: { value: true } }).catch(() => null);
-    let recruitedAgentDateFrom: string | null = null;
-    let recruitedAgentDateTo: string | null = null;
-    try {
-      const parsedDates = JSON.parse(recruitedAgentDateSetting?.value || 'null');
-      if (/^\d{4}-\d{2}-\d{2}$/.test(String(parsedDates?.from || ''))) recruitedAgentDateFrom = String(parsedDates.from);
-      if (/^\d{4}-\d{2}-\d{2}$/.test(String(parsedDates?.to || ''))) recruitedAgentDateTo = String(parsedDates.to);
-    } catch {}
 
     let tvvContractCountMin = 2;
     let secondaryContractCountMin = 0;
     let secondaryContractIPMin = 0;
     let secondaryContractAFYPMin = 0;
-    let tvvmStartYear = 2026;
     try {
       const setting = await db.setting.findUnique({ where: { key: secondaryContractCountKey(id) }, select: { value: true } });
       const parsed = JSON.parse(setting?.value || 'null');
@@ -84,8 +74,6 @@ export async function GET(request: NextRequest) {
       if (Number.isFinite(count)) secondaryContractCountMin = Math.max(0, Math.floor(count));
       if (Number.isFinite(ip)) secondaryContractIPMin = Math.max(0, ip);
       if (Number.isFinite(afyp)) secondaryContractAFYPMin = Math.max(0, afyp);
-      const tvvmYear = Number(parsed?.tvvmStartYear);
-      if (Number.isFinite(tvvmYear) && tvvmYear >= 2000) tvvmStartYear = Math.floor(tvvmYear);
     } catch (error) {
       console.warn('[contest-detail-lite] secondary contract count read failed:', (error as Error)?.message);
     }
@@ -110,13 +98,10 @@ export async function GET(request: NextRequest) {
         recruitedAgentScope,
         groupLeaderScope,
         recruitedAgentEffectiveDateFrom,
-        recruitedAgentDateFrom,
-        recruitedAgentDateTo,
         tvvContractCountMin,
         secondaryContractCountMin,
         secondaryContractIPMin,
         secondaryContractAFYPMin,
-        tvvmStartYear,
         posterUrl: `/api/contest-poster/${encodeURIComponent(contest.id)}?v=${Number.isFinite(version) ? version : 0}`,
       },
       { headers: { 'Cache-Control': 'no-store, max-age=0, must-revalidate' } },
