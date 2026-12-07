@@ -3860,6 +3860,29 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
   }
 }
 
+/* Daily news */
+.kpi-app .daily-news { margin: 14px 0 18px; border: 1px solid #d8a93b88; border-radius: 12px; background: linear-gradient(145deg, #102642, #0b1b30); box-shadow: 0 12px 28px #00000042; overflow: hidden; }
+.kpi-app .daily-news-head { display: flex; align-items: center; gap: 8px; padding: 10px 14px; color: #ffe08a; font-size: 13px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; border-bottom: 1px solid #d8a93b55; }
+.kpi-app .daily-news-grid { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 8px; padding: 10px; }
+.kpi-app .daily-news-card { min-width: 0; padding: 10px; border: 1px solid #ffffff22; border-radius: 8px; background: #173352; }
+.kpi-app .daily-news-card-title { margin-bottom: 8px; color: #a9d9ff; font-size: 10px; font-weight: 900; line-height: 1.25; text-transform: uppercase; }
+.kpi-app .daily-news-rank { display: grid; grid-template-columns: 24px minmax(0,1fr) auto; align-items: center; gap: 5px; padding: 5px 0; border-bottom: 1px solid #ffffff16; color: #eef7ff; font-size: 10px; }
+.kpi-app .daily-news-rank:last-child { border-bottom: 0; }
+.kpi-app .daily-news-medal { color: #ffd76b; font-size: 14px; font-weight: 900; text-align: center; }
+.kpi-app .daily-news-value { color: #8af0c5; font-weight: 900; white-space: nowrap; }
+.kpi-app .daily-news-ticker { position: relative; height: 92px; overflow: hidden; }
+.kpi-app .daily-news-ticker-track { display: flex; flex-direction: column; gap: 7px; animation: dailyNewsRoll 18s linear infinite; }
+.kpi-app .daily-news-ticker-item { display: grid; grid-template-columns: 28px 68px minmax(0,1fr); gap: 5px; align-items: center; color: #eef7ff; font-size: 10px; line-height: 1.25; }
+.kpi-app .daily-news-ticker-date { color: #ffd76b; font-weight: 900; white-space: nowrap; }
+.kpi-app .daily-news-empty { padding: 10px; color: #94aec8; font-size: 10px; text-align: center; }
+@keyframes dailyNewsRoll { from { transform: translateY(100%); } to { transform: translateY(-100%); } }
+@media (max-width: 640px) {
+  .kpi-app .daily-news { margin: 12px 0 16px; }
+  .kpi-app .daily-news-grid { grid-template-columns: 1fr; gap: 7px; padding: 8px; }
+  .kpi-app .daily-news-card { padding: 9px; }
+  .kpi-app .daily-news-ticker { height: 76px; }
+}
+
 `;
 
 /* ================= TYPES ================= */
@@ -4355,6 +4378,16 @@ const HONOUR_GOLD_SLOTS = [...Array.from({ length: 20 }, (_, i) => i + 2), ...Ar
 const HONOUR_DEFAULT_ORDER = [...HONOUR_PLATINUM_SLOTS, ...HONOUR_GOLD_SLOTS];
 const HONOUR_PLATINUM_COUNT = HONOUR_PLATINUM_SLOTS.length;
 const HONOUR_ORDER_SETTING_KEY = 'kpi-banca-order-v1';
+const HONOUR_LEGACY_RESET_KEY = 'kpi-banca-legacy-reset-v1';
+const DAILY_NEWS_MARKED_EVENTS_KEY = 'kpi-daily-news-calendar-events-v1';
+
+function toDateKey(value: string | null | undefined): string {
+  const text = String(value || '').trim();
+  const dmy = text.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})/);
+  if (dmy) return `${dmy[3].length === 2 ? `20${dmy[3]}` : dmy[3]}-${String(Number(dmy[2])).padStart(2, '0')}-${String(Number(dmy[1])).padStart(2, '0')}`;
+  const iso = text.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return iso ? `${iso[1]}-${iso[2]}-${iso[3]}` : '';
+}
 function getGoldHonourRows(indices: number[]): number[][] {
   const rows: number[][] = [];
   for (let i = 0; i < indices.length; i += 5) rows.push(indices.slice(i, i + 5));
@@ -4544,6 +4577,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   const [calMonth, setCalMonth] = useState(String(new Date().getMonth() + 1).padStart(2, '0'));
   const [calScope, setCalScope] = useState<string>('Công ty');
   const [calendarEvents, setCalendarEvents] = useState<CalendarEvent[]>([]);
+  const [dailyNewsMarkedEventIds, setDailyNewsMarkedEventIds] = useState<number[]>([]);
   const calendarEventsCacheRef = useRef<Map<string, CalendarEvent[]>>(new Map());
   const calendarRequestRef = useRef<Map<string, Promise<CalendarEvent[]>>>(new Map());
   const calMonthRef = useRef(calMonth);
@@ -4658,6 +4692,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   const [bancaProfileSavedKey, setBancaProfileSavedKey] = useState<string | null>(null);
   const [bancaProfiles, setBancaProfiles] = useState<Record<string, { name: string; title: string; note: string }>>({});
   const [honourLoading, setHonourLoading] = useState(true);
+  const honourLegacyResetStartedRef = useRef(false);
 
   // A single lightweight manifest guarantees that viewers receive every honour image
   // without downloading each binary once for checking and once again for display.
@@ -4681,6 +4716,27 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
     loadBancaImages();
     return () => { cancelled = true; };
   }, []);
+
+  // Chương trình cũ đã kết thúc: dọn ảnh và thông tin cũ đúng một lần,
+  // sau đó các ô Vinh danh được dùng lại cho chương trình mới.
+  useEffect(() => {
+    if (honourLoading || honourLegacyResetStartedRef.current || !Object.keys(onlineSettings).length || onlineSettings[HONOUR_LEGACY_RESET_KEY] === '1') return;
+    honourLegacyResetStartedRef.current = true;
+    const emptyProfiles = Object.fromEntries(Array.from({ length: BANCA_IMG_COUNT }, (_, i) => [
+      `kpi-banca-profile-${String(i + 1).padStart(2, '0')}`, JSON.stringify({ name: '', title: '', note: '' }),
+    ]));
+    void Promise.all(Object.keys(bancaImages).map(key => fetch(`/api/poster-image?key=${encodeURIComponent(key)}`, { method: 'DELETE' })))
+      .then(() => fetch('/api/settings', {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...emptyProfiles, [HONOUR_LEGACY_RESET_KEY]: '1' }),
+      }))
+      .then(() => {
+        setBancaImages({});
+        setBancaProfiles({});
+        setOnlineSettings(prev => ({ ...prev, ...emptyProfiles, [HONOUR_LEGACY_RESET_KEY]: '1' }));
+      })
+      .catch(() => { honourLegacyResetStartedRef.current = false; });
+  }, [honourLoading, onlineSettings, bancaImages, BANCA_IMG_COUNT]);
 
   const uploadBancaImage = async (key: string, file: File) => {
     setBancaImgUploading(key);
@@ -5393,6 +5449,15 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   useEffect(() => {
     if (appData.settings) setOnlineSettings(appData.settings);
   }, [appData.settings, dataVersion]);
+
+  useEffect(() => {
+    const raw = onlineSettings[DAILY_NEWS_MARKED_EVENTS_KEY];
+    if (!raw) return;
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) setDailyNewsMarkedEventIds(parsed.filter((id): id is number => Number.isInteger(id)));
+    } catch { /* dữ liệu đánh dấu hỏng thì bỏ qua */ }
+  }, [onlineSettings[DAILY_NEWS_MARKED_EVENTS_KEY]]);
 
   // Metadata is stored as compact Settings values: the image binary stays out of Settings.
   useEffect(() => {
@@ -6494,6 +6559,53 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
     return rows;
   }, [calMonth, calScope, calYear, CUR_YEAR, CUR_MONTH, calendarEvents, NOW]);
 
+  const toggleDailyNewsCalendarEvent = useCallback(async (eventId: number) => {
+    if (!adminAuthed) return;
+    const next = dailyNewsMarkedEventIds.includes(eventId)
+      ? dailyNewsMarkedEventIds.filter(id => id !== eventId)
+      : [...dailyNewsMarkedEventIds, eventId];
+    setDailyNewsMarkedEventIds(next);
+    try {
+      const response = await fetch('/api/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ [DAILY_NEWS_MARKED_EVENTS_KEY]: JSON.stringify(next) }),
+      });
+      const body = await response.json().catch(() => null);
+      if (!response.ok || !body?.success) throw new Error('save failed');
+      setOnlineSettings(prev => ({ ...prev, [DAILY_NEWS_MARKED_EVENTS_KEY]: JSON.stringify(next) }));
+    } catch {
+      setDailyNewsMarkedEventIds(dailyNewsMarkedEventIds);
+      alert('Không thể lưu đánh dấu tin nhanh. Vui lòng thử lại.');
+    }
+  }, [adminAuthed, dailyNewsMarkedEventIds]);
+
+  const dailyNews = useMemo(() => {
+    const todayKey = `${CUR_YEAR}-${CUR_MONTH}-${String(NOW.getDate()).padStart(2, '0')}`;
+    const todayRows = tamthuRowsWithResolvedGroup
+      .filter(row => toDateKey(row.effectiveDate) === todayKey && num(row.afyp) > 0);
+    const groupTotals = new Map<string, number>();
+    todayRows.forEach(row => {
+      const group = row.resolvedNhom || row.nhom || 'Chưa phân nhóm';
+      groupTotals.set(group, (groupTotals.get(group) || 0) + num(row.afyp));
+    });
+    const topGroups = Array.from(groupTotals.entries())
+      .map(([name, afyp]) => ({ name, afyp }))
+      .sort((a, b) => b.afyp - a.afyp || a.name.localeCompare(b.name, 'vi'))
+      .slice(0, 3);
+    const tvvRows = todayRows
+      .map(row => ({ name: row.agentName || row.agentCode || 'Chưa xác định', afyp: num(row.afyp), group: row.resolvedNhom || row.nhom || '' }))
+      .sort((a, b) => b.afyp - a.afyp || a.name.localeCompare(b.name, 'vi'));
+    const markedPlans = calendarEvents
+      .filter(event => dailyNewsMarkedEventIds.includes(event.id) && event.title.trim())
+      .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
+    return { topGroups, tvvRows, markedPlans, hasSales: todayRows.length > 0 };
+  }, [CUR_YEAR, CUR_MONTH, NOW, tamthuRowsWithResolvedGroup, calendarEvents, dailyNewsMarkedEventIds]);
+
+  // Chương trình Sao Việt cũ đã kết thúc; giữ nguyên khu vực để nhập chương trình mới,
+  // nhưng không phát hành ảnh/thông tin của chương trình trước ra màn hình người xem.
+  const publishedHonourImages: Record<string, string> = {};
+
   /* Render AFYP Chart SVG — with KH line */
   const renderChart = () => {
     if (typeof window === 'undefined' || !chartData.some(d => d.afyp > 0 || d.kh > 0)) return null;
@@ -6719,6 +6831,37 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
     } finally {
       setDetailExporting(false);
     }
+  };
+
+  const renderDailyNews = (visibilityClass: string) => {
+    const medal = ['①', '②', '③'];
+    return (
+      <section className={`daily-news ${visibilityClass}`} aria-label="Tin nhanh trong ngày">
+        <div className="daily-news-head"><BarChart3 size={15} /> Tin nhanh trong ngày</div>
+        <div className="daily-news-grid">
+          {dailyNews.hasSales && <div className="daily-news-card">
+            <div className="daily-news-card-title">Top 3 nhóm doanh số cao nhất</div>
+            {dailyNews.topGroups.map((item, index) => <div className="daily-news-rank" key={item.name}>
+              <span className="daily-news-medal">{medal[index]}</span><span title={item.name}>{item.name}</span><span className="daily-news-value">{fmt(item.afyp)} đ</span>
+            </div>)}
+          </div>}
+          {dailyNews.hasSales && <div className="daily-news-card">
+            <div className="daily-news-card-title">Doanh số phát sinh trong ngày</div>
+            {dailyNews.tvvRows.map((item, index) => <div className="daily-news-rank" key={`${item.name}-${index}`}>
+              <span className="daily-news-medal">★</span><span title={item.group ? `${item.name} · ${item.group}` : item.name}>{item.name}</span><span className="daily-news-value">{fmt(item.afyp)} đ</span>
+            </div>)}
+          </div>}
+          <div className="daily-news-card">
+            <div className="daily-news-card-title">Kế hoạch khung đã đánh dấu</div>
+            <div className="daily-news-ticker">{dailyNews.markedPlans.length > 0 ? <div className="daily-news-ticker-track">
+              {[...dailyNews.markedPlans, ...dailyNews.markedPlans].map((event, index) => <div className="daily-news-ticker-item" key={`${event.id}-${index}`}>
+                <span aria-hidden="true">📌</span><span className="daily-news-ticker-date">{new Date(event.date).toLocaleDateString('vi-VN')}</span><span>{event.title}</span>
+              </div>)}
+            </div> : <div className="daily-news-empty">Chưa có tin kế hoạch được đánh dấu</div>}</div>
+          </div>
+        </div>
+      </section>
+    );
   };
 
   return (
@@ -7161,8 +7304,9 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                   Non-admin không thấy gì (không hiển thị khung trống).
                   User fix (v2): bố trí so le, to nhỏ ngẫu hứng như bức tường vinh danh.
                   50% ô trống phía trên chứa ảnh, 50% phía dưới để trống. */}
+              {renderDailyNews('mobile-only')}
               {(
-                <div className={`banca-imgs-section mobile-only${Object.keys(bancaImages).length === 0 ? ' is-empty' : ''}`}>
+                <div className={`banca-imgs-section mobile-only${Object.keys(publishedHonourImages).length === 0 ? ' is-empty' : ''}`}>
                   <div className="banca-imgs-header">
                     <div className="banca-imgs-title">✦ Vinh Danh Ngôi Sao</div>
                     <button
@@ -7182,7 +7326,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   { id: 'platinum', label: 'Sao Việt Bạch Kim', indices: honourOrder.slice(0, HONOUR_PLATINUM_COUNT) },
   { id: 'gold', label: 'Sao Việt Hạng Vàng', indices: honourOrder.slice(HONOUR_PLATINUM_COUNT) },
 ].map(({ id, label, indices }) => {
-  const rows = getVisibleHonourRows(indices, id as 'platinum' | 'gold', adminAuthed, bancaImages);
+  const rows = getVisibleHonourRows(indices, id as 'platinum' | 'gold', adminAuthed, publishedHonourImages);
   if (rows.length === 0) return null;
   return (
     <section className={`honour-tier ${id}`} key={id}>
@@ -7193,7 +7337,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
           {row.map((i) => {
           const idx = String(i + 1).padStart(2, '0');
           const key = `kpi-banca-img-${idx}`;
-          const url = bancaImages[key];
+          const url = publishedHonourImages[key];
           const isUploading = bancaImgUploading === key;
           return (
             <div
@@ -7223,7 +7367,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   );
 })}
                   </div>
-                  {adminAuthed && Object.keys(bancaImages).length === 0 && (
+                  {adminAuthed && Object.keys(publishedHonourImages).length === 0 && (
                     <div className="banca-img-empty-hint">Chưa có ảnh nào. Bấm vào ô tròn hoặc nút "Cài đặt ảnh" để upload.</div>
                   )}
                   {/* 50% bottom — empty space theo yêu cầu user */}
@@ -7315,11 +7459,12 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                     </div>
                   </div>
                 {/* Desktop: biểu đồ và vinh danh hiển thị song song */}
+                {renderDailyNews('desktop-only')}
                 <div className="desktop-honour-layout">
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                     {/* Banca images section (admin only) — desktop */}
                     {(
-                      <div className={`banca-imgs-section${Object.keys(bancaImages).length === 0 ? ' is-empty' : ''}`}>
+                      <div className={`banca-imgs-section${Object.keys(publishedHonourImages).length === 0 ? ' is-empty' : ''}`}>
                         <div className="banca-imgs-header">
                           <div className="banca-imgs-title">✦ Vinh Danh Ngôi Sao</div>
                           <button
@@ -7338,7 +7483,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   { id: 'platinum', label: 'Sao Việt Bạch Kim', indices: honourOrder.slice(0, HONOUR_PLATINUM_COUNT) },
   { id: 'gold', label: 'Sao Việt Hạng Vàng', indices: honourOrder.slice(HONOUR_PLATINUM_COUNT) },
 ].map(({ id, label, indices }) => {
-  const rows = getVisibleHonourRows(indices, id as 'platinum' | 'gold', adminAuthed, bancaImages);
+  const rows = getVisibleHonourRows(indices, id as 'platinum' | 'gold', adminAuthed, publishedHonourImages);
   if (rows.length === 0) return null;
   return (
     <section className={`honour-tier ${id}`} key={id}>
@@ -7349,7 +7494,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
           {row.map((i) => {
           const idx = String(i + 1).padStart(2, '0');
           const key = `kpi-banca-img-${idx}`;
-          const url = bancaImages[key];
+          const url = publishedHonourImages[key];
           const isUploading = bancaImgUploading === key;
           return (
             <div
@@ -7388,7 +7533,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   );
 })}
                         </div>
-                        {adminAuthed && Object.keys(bancaImages).length === 0 && (
+                        {adminAuthed && Object.keys(publishedHonourImages).length === 0 && (
                           <div className="banca-img-empty-hint">Chưa có ảnh nào. Bấm vào ô tròn hoặc nút "Cài đặt ảnh" để upload.</div>
                         )}
                         <div className="honour-divider" aria-hidden="true" />
@@ -8006,13 +8151,21 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                     <div className="cal-text">
                       {row.events.length > 0
                         ? row.events.map((e, ei) => (
-                          <span
-                            className={`cal-line editable${calAuthed ? ' authed' : ' locked'}`}
-                            key={ei}
-                            onClick={() => openCalEditFor(e)}
-                            title={calAuthed ? 'Bấm để sửa' : 'Bấm để mở khóa (cần mật khẩu)'}
-                          >
-                            {e.title}
+                          <span key={ei} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                            <span
+                              className={`cal-line editable${calAuthed ? ' authed' : ' locked'}`}
+                              onClick={() => openCalEditFor(e)}
+                              title={calAuthed ? 'Bấm để sửa' : 'Bấm để mở khóa (cần mật khẩu)'}
+                            >
+                              {e.title}
+                            </span>
+                            {adminAuthed && <button
+                              type="button"
+                              onClick={() => void toggleDailyNewsCalendarEvent(e.id)}
+                              title={dailyNewsMarkedEventIds.includes(e.id) ? 'Bỏ đánh dấu Tin nhanh' : 'Đánh dấu đưa vào Tin nhanh'}
+                              aria-label={dailyNewsMarkedEventIds.includes(e.id) ? 'Bỏ đánh dấu Tin nhanh' : 'Đánh dấu đưa vào Tin nhanh'}
+                              style={{ border: 0, background: 'transparent', color: dailyNewsMarkedEventIds.includes(e.id) ? '#facc15' : '#94a3b8', cursor: 'pointer', padding: '0 2px', fontSize: 13, lineHeight: 1 }}
+                            >★</button>}
                           </span>
                         ))
                         : <span className="cal-empty" />}

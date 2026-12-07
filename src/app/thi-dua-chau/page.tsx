@@ -2149,13 +2149,14 @@ function ThiDuaPageInner() {
     const codes = groupTVVCodes.get(norm(group.maNhom || '').toLowerCase());
     if (!codes) return 0;
     const leaderCode = group.leader?.agentCode || '';
+    const includeLeader = groupLeaderScope === 'ttn' || includeTNInPassCount;
     let count = 0;
     for (const code of codes) {
-      if (!includeTNInPassCount && leaderCode && code === leaderCode) continue;
+      if (!includeLeader && leaderCode && code === leaderCode) continue;
       if (passing.has(code)) count++;
     }
     return count;
-  }, [groupTVVCodes, includeTNInPassCount]);
+  }, [groupTVVCodes, groupLeaderScope, includeTNInPassCount]);
 
   const getGroupTVVPassCount = useCallback((group: GroupData): number =>
     conditionType === 'tvv_pass_count' && referenceContestId
@@ -2165,11 +2166,11 @@ function ThiDuaPageInner() {
 
   const getGroupTVVPassCountIPAFYP = useCallback((group: GroupData): number =>
     conditionType === 'pass_count_contracts'
-      ? getGroupTVVContractDetails(group, displayContracts, staffList, { secondaryIPMin: passCountIPMin, secondaryAFYPMin: passCountAFYPMin, tvvContractCountMin, includeTNInPassCount, countedTVVScope: recruitedAgentScope, countedTVVStartDate: recruitedAgentEffectiveDateFrom || null, groupTVVSource: groupLeaderScope === 'ttn' ? 'recruited_by_leader' : 'group_members' }, tvvStructList).length
+      ? getGroupTVVContractDetails(group, displayContracts, staffList, { secondaryIPMin: passCountIPMin, secondaryAFYPMin: passCountAFYPMin, tvvContractCountMin, includeTNInPassCount: groupLeaderScope === 'ttn' || includeTNInPassCount, countedTVVScope: recruitedAgentScope, countedTVVStartDate: recruitedAgentEffectiveDateFrom || null, groupTVVSource: groupLeaderScope === 'ttn' ? 'recruited_by_leader' : 'group_members' }, tvvStructList).length
       : conditionType === 'pass_count_ip_afyp'
       ? countPassingTVVs(group, passingIPAFYPAgentCodes)
       : 0,
-  [conditionType, passingIPAFYPAgentCodes, countPassingTVVs, displayContracts, staffList, passCountIPMin, passCountAFYPMin, tvvContractCountMin, includeTNInPassCount, tvvStructList]);
+  [conditionType, passingIPAFYPAgentCodes, countPassingTVVs, displayContracts, staffList, passCountIPMin, passCountAFYPMin, tvvContractCountMin, includeTNInPassCount, groupLeaderScope, recruitedAgentScope, recruitedAgentEffectiveDateFrom, tvvStructList]);
 
   // Tất cả chỉ tiêu phụ được đánh giá độc lập trên cùng đúng một đối tượng.
   // Ví dụ NTD A: mọi TVVm hợp lệ của A cùng tạo Tổng IP, còn Lượt HĐC chỉ
@@ -2652,7 +2653,7 @@ function ThiDuaPageInner() {
         if (isTVVPassCountMode(conditionType)) {
           // Bảng đơn giản cho TVV đạt thi đua
           const bonusLabel = tier ? `Thưởng: ${formatBonusFromContracts(tier, g.contracts, tvvPassCount)}` : 'Chưa đạt';
-          text += `${idx + 1}. ${g.nhom || '—'} | ${g.leader?.agentCode || '—'} | ${g.leader?.agentName || '—'} | ${tvvPassCount} TVV đạt${!includeTNInPassCount ? ' (KO tính TN)' : ''} | ${bonusLabel}\n`;
+          text += `${idx + 1}. ${g.nhom || '—'} | ${g.leader?.agentCode || '—'} | ${g.leader?.agentName || '—'} | ${tvvPassCount} TVV đạt${groupLeaderScope !== 'ttn' && !includeTNInPassCount ? ' (KO tính TN)' : ''} | ${bonusLabel}\n`;
         } else {
           const valueLabel = isActivityRoundMode(conditionType)
             ? `${g.activityRounds} ${isStandardMode(conditionType) ? 'Lượt chuẩn' : 'Lượt'}`
@@ -2960,10 +2961,10 @@ function ThiDuaPageInner() {
         // Bảng đơn giản cho TVV đạt thi đua: STT - NHÓM - MÃ TN - HỌ TÊN TN - SL TVV đạt thi đua - THƯỞNG - GHI CHÚ
         const refContestLabel = referenceContestId ? (() => { const rc = savedContests.find(sc => sc.id === referenceContestId); return rc ? ` (${rc.title})` : ''; })() : '';
         const passCountCondLabel = (conditionType === 'pass_count_ip_afyp' || conditionType === 'pass_count_contracts')
-          ? ` (IP≥${vndToNgan(passCountIPMin)}k + AFYP≥${vndToNgan(passCountAFYPMin)}k)`
+          ? ` (IP≥${vndToNgan(passCountIPMin)}k${passCountAFYPMin > 0 ? ` + AFYP≥${vndToNgan(passCountAFYPMin)}k` : ''})`
           : refContestLabel || ' (CTĐK)';
         const ownerLabel = groupLeaderScope === 'ttn' ? 'TTN' : 'TN';
-        headers = ['STT', 'Nhóm', `Mã ${ownerLabel}`, `Họ tên ${ownerLabel}`, `SL TVV đủ điều kiện${passCountCondLabel}${!includeTNInPassCount ? ` (KO tính ${ownerLabel})` : ''}`, ...extraMetricHeaders, 'Thưởng', 'Ghi chú'];
+        headers = ['STT', 'Nhóm', `Mã ${ownerLabel}`, `Họ tên ${ownerLabel}`, `SL TVV đủ điều kiện${passCountCondLabel}${groupLeaderScope !== 'ttn' && !includeTNInPassCount ? ' (KO tính TN)' : ''}`, ...extraMetricHeaders, 'Thưởng', 'Ghi chú'];
         rows = [];
         const sortedGroups = [...groupedData].map((g) => {
           const tvvPassCount = (conditionType === 'pass_count_ip_afyp' || conditionType === 'pass_count_contracts') ? getGroupTVVPassCountIPAFYP(g) : getGroupTVVPassCount(g);
@@ -4868,7 +4869,7 @@ function ThiDuaPageInner() {
                 <div className="space-y-1.5">
                   <button type="button" onClick={() => { setConditionType('pass_count_ip_afyp'); setTargetType('nhom'); }}
                     className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer w-full ${conditionType === 'pass_count_ip_afyp' ? 'bg-indigo-600 text-white shadow-lg brightness-110 ring-2 ring-white/30' : 'bg-indigo-600/50 text-emerald-200 hover:brightness-110 hover:text-white/90'}`}
-                  ><Users className="w-3 h-3 shrink-0" /><span>{groupLeaderScope === 'ttn' ? 'Đếm TVV do TTN tuyển đạt IP/AFYP' : 'Đếm TVV đạt IP+AFYP'}</span><span className="text-[9px] opacity-60">(IP≥{vndToNgan(passCountIPMin)}k · AFYP≥{vndToNgan(passCountAFYPMin)}k)</span></button>
+                  ><Users className="w-3 h-3 shrink-0" /><span>{groupLeaderScope === 'ttn' ? 'Đếm TVV do TTN tuyển đạt IP/AFYP' : 'Đếm TVV đạt IP+AFYP'}</span><span className="text-[9px] opacity-60">(IP≥{vndToNgan(passCountIPMin)}k{passCountAFYPMin > 0 ? ` · AFYP≥${vndToNgan(passCountAFYPMin)}k` : ''})</span></button>
                   {conditionType === 'pass_count_ip_afyp' && (
                     <div className="space-y-1.5 pl-3 border-l-2 border-indigo-500/30">
                       <p className="text-[9px] !text-[#27323a] italic">{groupLeaderScope === 'ttn' ? 'Đếm riêng TVV do từng TTN tuyển trực tiếp.' : 'Đếm TVV thuộc nhóm.'} Mỗi TVV phải đạt Tổng IP ≥ ngưỡng AND Tổng AFYP ≥ ngưỡng trong kỳ; đặt AFYP = 0 nếu chỉ xét Tổng IP. Mỗi TVV đạt được tính 1 và thưởng theo tổng số TVV đạt.</p>
@@ -4896,7 +4897,7 @@ function ThiDuaPageInner() {
                 <div className="space-y-1.5">
                   <button type="button" onClick={() => { setConditionType('pass_count_contracts'); setTargetType('nhom'); setUsePhase2(false); }}
                     className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer w-full ${conditionType === 'pass_count_contracts' ? 'bg-indigo-600 text-white shadow-lg brightness-110 ring-2 ring-white/30' : 'bg-indigo-600/50 text-emerald-200 hover:brightness-110 hover:text-white/90'}`}
-                  ><Users className="w-3 h-3 shrink-0" /><span>Đếm TVV đủ số HĐ</span><span className="text-[9px] opacity-60">(IP≥{vndToNgan(passCountIPMin)}k · AFYP≥{vndToNgan(passCountAFYPMin)}k)</span></button>
+                  ><Users className="w-3 h-3 shrink-0" /><span>Đếm TVV đủ số HĐ</span><span className="text-[9px] opacity-60">(IP≥{vndToNgan(passCountIPMin)}k{passCountAFYPMin > 0 ? ` · AFYP≥${vndToNgan(passCountAFYPMin)}k` : ''})</span></button>
                   {conditionType === 'pass_count_contracts' && (
                     <div className="space-y-1.5 pl-3 border-l-2 border-indigo-500/30">
                       <p className="text-xs text-indigo-200">Mỗi TVV được đếm một lần khi có đủ số HĐ; từng HĐ phải đồng thời đạt IP và AFYP tối thiểu.</p>
@@ -5539,12 +5540,12 @@ function ThiDuaPageInner() {
                               <div>SL TVV ĐỦ ĐIỀU KIỆN</div>
                               <div className="text-[9px] italic font-normal normal-case text-amber-300">
                                 {conditionType === 'pass_count_ip_afyp'
-                                  ? `(IP≥${vndToNgan(passCountIPMin)}k + AFYP≥${vndToNgan(passCountAFYPMin)}k)`
+                                  ? `(IP≥${vndToNgan(passCountIPMin)}k${passCountAFYPMin > 0 ? ` + AFYP≥${vndToNgan(passCountAFYPMin)}k` : ''})`
                                   : referenceContestId
                                     ? (() => { const rc = savedContests.find(sc => sc.id === referenceContestId); return rc ? rc.title : ''; })()
                                     : '(CTĐK)'}
                               </div>
-                              {!includeTNInPassCount && <div className="text-[9px] font-bold text-amber-400 italic">(KO tính TN)</div>}
+                              {groupLeaderScope !== 'ttn' && !includeTNInPassCount && <div className="text-[9px] font-bold text-amber-400 italic">(KO tính TN)</div>}
                             </TableHead>
                             {renderSecondaryConditionHeadings()}
                             <TableHead className="text-yellow-100 min-w-[80px] font-bold uppercase text-center bg-emerald-700">
