@@ -112,13 +112,14 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
 @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
 /* Company Card */
-.kpi-app #kpi-company { margin-top: 8px; }
+.kpi-app #kpi-company { margin-top: 0; }
 .kpi-app .kpi-cty { background: linear-gradient(180deg, #1a3460, #152c52); border: 1.5px solid #e0a84066; border-top: 4px solid #f2b24d; box-shadow: 0 20px 50px #0000005c, inset 0 1px 0 #ffffff14; padding: 18px 20px 22px; margin-bottom: 10px; border-radius: 14px; position: relative; overflow: visible; }
 .kpi-app .kpi-cty.glow-full { border-color: #f2d38d; box-shadow: 0 0 0 2px #f2d38d6b, 0 24px 54px #00000066, 0 0 34px #f2d38d38; }
 .kpi-app .kpi-cty.glow-full::before, .kpi-app .kpi-ad.glow-full::before { content: 'HTKH'; position: absolute; top: 10px; left: 10px; z-index: 4; padding: 4px 8px; border-radius: 999px; background: linear-gradient(135deg, #a8ffa8, #6fff6f); color: #2d5c26; font-size: 10px; font-weight: 900; letter-spacing: .05em; box-shadow: 0 8px 18px #73f26e35; }
 .kpi-app .cty-inner { position: relative; z-index: 1; }
-.kpi-app .company-period-pin { position: absolute; top: -1px; left: 14px; z-index: 8; }
-.kpi-app .company-period-pin .ctrl-select { height: 30px; min-width: 74px; padding: 0 9px; gap: 5px; border-radius: 0 0 8px 8px; background: #fff; border: 1.5px solid #f2b24d; border-top: 0; color: #17345d; box-shadow: 0 3px 7px #00000026; }
+.kpi-app .company-period-pin { position: absolute; top: -17px; left: 14px; z-index: 8; min-width: 78px; height: 30px; padding: 0 8px; border: 1.5px solid #f2b24d; border-radius: 4px; background: #fff; box-shadow: 0 3px 7px #00000026; overflow: hidden; }
+.kpi-app .company-period-pin::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1.5px; background: #f2b24d; pointer-events: none; }
+.kpi-app .company-period-pin .ctrl-select { position: relative; z-index: 1; height: 27px; min-width: 0; width: 100%; padding: 0; gap: 5px; border: 0; border-radius: 0; background: #fff; color: #17345d; box-shadow: none; }
 .kpi-app .company-period-pin .ctrl-select .ctrl-icon { color: #d58d19; }
 .kpi-app .company-period-pin .ctrl-period-label { color: #17345d; font-size: 12px; text-shadow: none; }
 .kpi-app .company-period-pin .ctrl-select:hover { background: #fffdf7; border-color: #f2b24d; color: #17345d; }
@@ -2008,7 +2009,9 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
 }
 /* Responsive mobile */
 @media (max-width: 640px) {
-  .kpi-app .ctrl-bar { gap: 6px; margin-top: 10px; }
+  .kpi-app .ctrl-bar { gap: 6px; margin-top: 0; }
+  .kpi-app .ctrl-bar:not(.has-notice) { height: 0; min-height: 0; overflow: visible; }
+  .kpi-app .ctrl-bar:not(.has-notice) .ctrl-sync-placeholder { display: none; }
   .kpi-app .ctrl-select { height: 34px; }
   .kpi-app .ctrl-hint { font-size: 9px; }
   .kpi-app .sync-status { width: 34px; height: 34px; }
@@ -6874,8 +6877,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
               {/* Company Card (Mobile) — chỉ hiển thị mobile, ẩn desktop để tránh trùng với .dsk-company */}
               <div id="kpi-company" className="mobile-only">
                 <div className={`kpi-card kpi-cty anim-in${glowCls(pct)}`}>
-                  <div className="cty-inner">
-                     <div className={`ctrl-select-wrap company-period-pin ${periodDropdownOpen ? 'open' : ''}`}>
+                  <div className={`ctrl-select-wrap company-period-pin ${periodDropdownOpen ? 'open' : ''}`}>
                        <button type="button" className="ctrl-select" aria-label="Chọn kỳ xem" onClick={() => setPeriodDropdownOpen(!periodDropdownOpen)}>
                          <CalendarDays size={13} className="ctrl-icon" />
                          <span className="ctrl-period-label">{overviewPeriod.startsWith('month-') ? `T${overviewPeriod.split('-')[1]}` : overviewPeriod.startsWith('q') ? overviewPeriod.replace('q', 'Q').toUpperCase() : overviewPeriod === 'h1' ? 'H1' : overviewPeriod === 'h2' ? 'H2' : overviewPeriod === 'year' ? 'Năm' : 'T?'}</span>
@@ -6890,7 +6892,8 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                          <button className={`ctrl-select-opt ${overviewPeriod === 'h2' ? 'on' : ''}`} onClick={() => { setOverviewPeriod('h2'); setPeriodDropdownOpen(false); }}>H2</button>
                          <button className={`ctrl-select-opt ${overviewPeriod === 'year' ? 'on' : ''}`} onClick={() => { setOverviewPeriod('year'); setPeriodDropdownOpen(false); }}>Cả năm</button>
                        </div>
-                     </div>
+                  </div>
+                  <div className="cty-inner">
                     <div className="cty-head">
                       <div className="cty-name"><Trophy size={16} style={{ color: '#ffc46b' }} /><span>Công Ty</span></div>
                       <div className="cty-pct-num"><AnimPct value={pct} /></div>
