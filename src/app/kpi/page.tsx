@@ -112,7 +112,7 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
 @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
 /* Company Card */
-.kpi-app #kpi-company { margin-top: 0; }
+.kpi-app #kpi-company { margin-top: 10px; }
 .kpi-app .kpi-cty { background: linear-gradient(180deg, #1a3460, #152c52); border: 1.5px solid #e0a84066; border-top: 4px solid #f2b24d; box-shadow: 0 20px 50px #0000005c, inset 0 1px 0 #ffffff14; padding: 18px 20px 22px; margin-bottom: 10px; border-radius: 14px; position: relative; overflow: visible; }
 .kpi-app .kpi-cty.glow-full { border-color: #f2d38d; box-shadow: 0 0 0 2px #f2d38d6b, 0 24px 54px #00000066, 0 0 34px #f2d38d38; }
 .kpi-app .kpi-cty.glow-full::before, .kpi-app .kpi-ad.glow-full::before { content: 'HTKH'; position: absolute; top: 10px; left: 10px; z-index: 4; padding: 4px 8px; border-radius: 999px; background: linear-gradient(135deg, #a8ffa8, #6fff6f); color: #2d5c26; font-size: 10px; font-weight: 900; letter-spacing: .05em; box-shadow: 0 8px 18px #73f26e35; }
@@ -133,8 +133,8 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
 .kpi-app .kh-small { font-weight: 400; color: #b7aa982e; font-size: .8em; }
 .kpi-app .cty .afyp-big { font-size: clamp(2rem, 6vw, 2.7rem); }
 .kpi-app .cty .kh-small { font-size: clamp(.8rem, 2vw, 1rem); color: #6ab0e8; font-weight: 700; }
-.kpi-app .cty-progress { width: 100%; height: 12px; border-radius: 99px; background: repeating-linear-gradient(105deg, #9bc9e5 0 6px, #edf8ff 6px 9px); border: 1px solid rgba(255,255,255,.78); overflow: hidden; box-shadow: inset 0 1px 2px #1b477033, 0 0 0 1px rgba(74,130,174,.28); }
-.kpi-app .cty-progress-fill { height: 100%; width: 0; border-radius: inherit; transition: width 1s cubic-bezier(.22,1,.36,1); background: repeating-linear-gradient(105deg, #22c55e 0 6px, #86efac 6px 9px); will-change: width; box-shadow: 0 0 8px #22c55e66; }
+.kpi-app .cty-progress { width: 100%; height: 12px; border-radius: 4px; background: repeating-linear-gradient(105deg, #9bc9e5 0 4px, #edf8ff 4px 6px); border: 1px solid rgba(255,255,255,.78); overflow: hidden; box-shadow: inset 0 1px 2px #1b477033, 0 0 0 1px rgba(74,130,174,.28); }
+.kpi-app .cty-progress-fill { height: 100%; width: 0; border-radius: 3px; transition: width 1s cubic-bezier(.22,1,.36,1); background: repeating-linear-gradient(105deg, #22c55e 0 4px, #86efac 4px 6px); will-change: width; box-shadow: 0 0 8px #22c55e66; }
 .kpi-app .cty-stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 3px; margin-top: 10px; }
 .kpi-app .cty-stat { border-radius: 5px; padding: 4px 3px 4px; text-align: center; border: none; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 38px; }
 .kpi-app .cty-stat-label { font-size: 7px; font-weight: 800; text-transform: uppercase; margin-bottom: 2px; color: rgba(255,255,255,.85); line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; letter-spacing: .03em; }
@@ -1747,8 +1747,8 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
   .kpi-app .dsk-cty-main-body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 18px 22px; background: #132a4a; gap: 8px; }
   .kpi-app .dsk-cty-pct { font-size: 2.8rem; font-weight: 900; line-height: 1; color: #ffe0a0; text-shadow: 0 0 24px rgba(242,178,77,.32); }
   .kpi-app .dsk-cty-prog-wrap { margin-top: 4px; }
-  .kpi-app .dsk-cty-prog { width: 100%; height: 10px; border-radius: 99px; background: repeating-linear-gradient(105deg, #9bc9e5 0 6px, #edf8ff 6px 9px); border: 1px solid rgba(255,255,255,.72); overflow: hidden; box-shadow: inset 0 1px 3px rgba(27,71,112,.25), 0 0 0 1px rgba(74,130,174,.24); }
-  .kpi-app .dsk-cty-prog-fill { height: 100%; border-radius: inherit; background: repeating-linear-gradient(105deg, #22c55e 0 6px, #86efac 6px 9px); transition: width 1s cubic-bezier(.22,1,.36,1); box-shadow: 0 0 12px rgba(34,197,94,.45); }
+  .kpi-app .dsk-cty-prog { width: 100%; height: 10px; border-radius: 4px; background: repeating-linear-gradient(105deg, #9bc9e5 0 4px, #edf8ff 4px 6px); border: 1px solid rgba(255,255,255,.72); overflow: hidden; box-shadow: inset 0 1px 3px rgba(27,71,112,.25), 0 0 0 1px rgba(74,130,174,.24); }
+  .kpi-app .dsk-cty-prog-fill { height: 100%; border-radius: 3px; background: repeating-linear-gradient(105deg, #22c55e 0 4px, #86efac 4px 6px); transition: width 1s cubic-bezier(.22,1,.36,1); box-shadow: 0 0 12px rgba(34,197,94,.45); }
   .kpi-app .dsk-cty-afyp { margin-top: 6px; font-size: 1.5rem; font-weight: 900; color: #fff; line-height: 1.1; }
   .kpi-app .dsk-cty-kh { font-size: .8rem; font-weight: 700; color: #6ab0e8; }
   .kpi-app .dsk-cty-right { display: flex; flex-direction: column; gap: 6px; }
