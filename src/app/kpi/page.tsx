@@ -6580,28 +6580,6 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
     }
   }, [adminAuthed, dailyNewsMarkedEventIds]);
 
-  const dailyNews = useMemo(() => {
-    const todayKey = `${CUR_YEAR}-${CUR_MONTH}-${String(NOW.getDate()).padStart(2, '0')}`;
-    const todayRows = tamthuRowsWithResolvedGroup
-      .filter(row => toDateKey(row.effectiveDate) === todayKey && num(row.afyp) > 0);
-    const groupTotals = new Map<string, number>();
-    todayRows.forEach(row => {
-      const group = row.resolvedNhom || row.nhom || 'Chưa phân nhóm';
-      groupTotals.set(group, (groupTotals.get(group) || 0) + num(row.afyp));
-    });
-    const topGroups = Array.from(groupTotals.entries())
-      .map(([name, afyp]) => ({ name, afyp }))
-      .sort((a, b) => b.afyp - a.afyp || a.name.localeCompare(b.name, 'vi'))
-      .slice(0, 3);
-    const tvvRows = todayRows
-      .map(row => ({ name: row.agentName || row.agentCode || 'Chưa xác định', afyp: num(row.afyp), group: row.resolvedNhom || row.nhom || '' }))
-      .sort((a, b) => b.afyp - a.afyp || a.name.localeCompare(b.name, 'vi'));
-    const markedPlans = calendarEvents
-      .filter(event => dailyNewsMarkedEventIds.includes(event.id) && event.title.trim())
-      .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
-    return { topGroups, tvvRows, markedPlans, hasSales: todayRows.length > 0 };
-  }, [CUR_YEAR, CUR_MONTH, NOW, tamthuRowsWithResolvedGroup, calendarEvents, dailyNewsMarkedEventIds]);
-
   // Chương trình Sao Việt cũ đã kết thúc; giữ nguyên khu vực để nhập chương trình mới,
   // nhưng không phát hành ảnh/thông tin của chương trình trước ra màn hình người xem.
   const publishedHonourImages: Record<string, string> = {};
@@ -6765,6 +6743,23 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
     tamthuContracts.map((contract) => contract.resolvedNhom)
   )).sort((a, b) => a.localeCompare(b, 'vi')), [tamthuContracts]);
   const tamthuAfypTotal = useMemo(() => tamthuContracts.reduce((sum, contract) => sum + num(contract.afyp), 0), [tamthuContracts]);
+
+  const dailyNews = useMemo(() => {
+    const todayKey = `${CUR_YEAR}-${CUR_MONTH}-${String(NOW.getDate()).padStart(2, '0')}`;
+    const todayRows = tamthuRowsWithResolvedGroup.filter(row => toDateKey(row.effectiveDate) === todayKey && num(row.afyp) > 0);
+    const groupTotals = new Map<string, number>();
+    todayRows.forEach(row => {
+      const group = row.resolvedNhom || row.nhom || 'Chưa phân nhóm';
+      groupTotals.set(group, (groupTotals.get(group) || 0) + num(row.afyp));
+    });
+    const topGroups = Array.from(groupTotals.entries()).map(([name, afyp]) => ({ name, afyp }))
+      .sort((a, b) => b.afyp - a.afyp || a.name.localeCompare(b.name, 'vi')).slice(0, 3);
+    const tvvRows = todayRows.map(row => ({ name: row.agentName || row.agentCode || 'Chưa xác định', afyp: num(row.afyp), group: row.resolvedNhom || row.nhom || '' }))
+      .sort((a, b) => b.afyp - a.afyp || a.name.localeCompare(b.name, 'vi'));
+    const markedPlans = calendarEvents.filter(event => dailyNewsMarkedEventIds.includes(event.id) && event.title.trim())
+      .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
+    return { topGroups, tvvRows, markedPlans, hasSales: todayRows.length > 0 };
+  }, [CUR_YEAR, CUR_MONTH, NOW, tamthuRowsWithResolvedGroup, calendarEvents, dailyNewsMarkedEventIds]);
 
   /* Detail top 3 */
   const top3Items = detailData.filter(x => x.kh > 0).slice(0, 3);
