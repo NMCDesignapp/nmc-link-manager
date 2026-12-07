@@ -112,11 +112,17 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
 @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
 /* Company Card */
-.kpi-app #kpi-company { margin-top: 32px; }
-.kpi-app .kpi-cty { background: linear-gradient(180deg, #1a3460, #152c52); border: 1.5px solid #e0a84066; border-top: 4px solid #f2b24d; box-shadow: 0 20px 50px #0000005c, inset 0 1px 0 #ffffff14; padding: 18px 20px 22px; margin-bottom: 10px; border-radius: 14px; position: relative; overflow: hidden; }
+.kpi-app #kpi-company { margin-top: 8px; }
+.kpi-app .kpi-cty { background: linear-gradient(180deg, #1a3460, #152c52); border: 1.5px solid #e0a84066; border-top: 4px solid #f2b24d; box-shadow: 0 20px 50px #0000005c, inset 0 1px 0 #ffffff14; padding: 18px 20px 22px; margin-bottom: 10px; border-radius: 14px; position: relative; overflow: visible; }
 .kpi-app .kpi-cty.glow-full { border-color: #f2d38d; box-shadow: 0 0 0 2px #f2d38d6b, 0 24px 54px #00000066, 0 0 34px #f2d38d38; }
 .kpi-app .kpi-cty.glow-full::before, .kpi-app .kpi-ad.glow-full::before { content: 'HTKH'; position: absolute; top: 10px; left: 10px; z-index: 4; padding: 4px 8px; border-radius: 999px; background: linear-gradient(135deg, #a8ffa8, #6fff6f); color: #2d5c26; font-size: 10px; font-weight: 900; letter-spacing: .05em; box-shadow: 0 8px 18px #73f26e35; }
 .kpi-app .cty-inner { position: relative; z-index: 1; }
+.kpi-app .company-period-pin { position: absolute; top: -1px; left: 14px; z-index: 8; }
+.kpi-app .company-period-pin .ctrl-select { height: 30px; min-width: 74px; padding: 0 9px; gap: 5px; border-radius: 0 0 8px 8px; background: #fff; border: 1.5px solid #f2b24d; border-top: 0; color: #17345d; box-shadow: 0 3px 7px #00000026; }
+.kpi-app .company-period-pin .ctrl-select .ctrl-icon { color: #d58d19; }
+.kpi-app .company-period-pin .ctrl-period-label { color: #17345d; font-size: 12px; text-shadow: none; }
+.kpi-app .company-period-pin .ctrl-select:hover { background: #fffdf7; border-color: #f2b24d; color: #17345d; }
+.kpi-app .company-period-pin .ctrl-select-popup { top: calc(100% + 7px); left: 0; right: auto; width: min(300px, calc(100vw - 42px)); }
 .kpi-app .cty-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .kpi-app .cty-name { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 900; text-transform: uppercase; color: #ffb040; }
 .kpi-app .cty-pct-num { font-size: clamp(2rem, 6vw, 2.5rem); font-weight: 900; line-height: 1; color: #ffe0a0; }
@@ -126,8 +132,8 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
 .kpi-app .kh-small { font-weight: 400; color: #b7aa982e; font-size: .8em; }
 .kpi-app .cty .afyp-big { font-size: clamp(2rem, 6vw, 2.7rem); }
 .kpi-app .cty .kh-small { font-size: clamp(.8rem, 2vw, 1rem); color: #6ab0e8; font-weight: 700; }
-.kpi-app .cty-progress { width: 100%; height: 12px; border-radius: 99px; background: #1a3050; overflow: hidden; box-shadow: inset 0 1px 2px #00000033; }
-.kpi-app .cty-progress-fill { height: 100%; width: 0; border-radius: inherit; transition: width 1s cubic-bezier(.22,1,.36,1); background: linear-gradient(90deg, #40d890, #70f0b8); will-change: width; box-shadow: 0 0 8px #40d89044; }
+.kpi-app .cty-progress { width: 100%; height: 12px; border-radius: 99px; background: repeating-linear-gradient(105deg, #9bc9e5 0 10px, #edf8ff 10px 15px); border: 1px solid rgba(255,255,255,.78); overflow: hidden; box-shadow: inset 0 1px 2px #1b477033, 0 0 0 1px rgba(74,130,174,.28); }
+.kpi-app .cty-progress-fill { height: 100%; width: 0; border-radius: inherit; transition: width 1s cubic-bezier(.22,1,.36,1); background: repeating-linear-gradient(105deg, #35d798 0 10px, #8af0c5 10px 15px); will-change: width; box-shadow: 0 0 8px #40d89044; }
 .kpi-app .cty-stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 3px; margin-top: 10px; }
 .kpi-app .cty-stat { border-radius: 5px; padding: 4px 3px 4px; text-align: center; border: none; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 38px; }
 .kpi-app .cty-stat-label { font-size: 7px; font-weight: 800; text-transform: uppercase; margin-bottom: 2px; color: rgba(255,255,255,.85); line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; letter-spacing: .03em; }
@@ -1740,8 +1746,8 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
   .kpi-app .dsk-cty-main-body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 18px 22px; background: #132a4a; gap: 8px; }
   .kpi-app .dsk-cty-pct { font-size: 2.8rem; font-weight: 900; line-height: 1; color: #ffe0a0; text-shadow: 0 0 24px rgba(242,178,77,.32); }
   .kpi-app .dsk-cty-prog-wrap { margin-top: 4px; }
-  .kpi-app .dsk-cty-prog { width: 100%; height: 10px; border-radius: 99px; background: #0d1e36; overflow: hidden; box-shadow: inset 0 1px 3px rgba(0,0,0,.4); }
-  .kpi-app .dsk-cty-prog-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, #40d890, #70f0b8); transition: width 1s cubic-bezier(.22,1,.36,1); box-shadow: 0 0 12px rgba(64,216,144,.4); }
+  .kpi-app .dsk-cty-prog { width: 100%; height: 10px; border-radius: 99px; background: repeating-linear-gradient(105deg, #9bc9e5 0 9px, #edf8ff 9px 14px); border: 1px solid rgba(255,255,255,.72); overflow: hidden; box-shadow: inset 0 1px 3px rgba(27,71,112,.25), 0 0 0 1px rgba(74,130,174,.24); }
+  .kpi-app .dsk-cty-prog-fill { height: 100%; border-radius: inherit; background: repeating-linear-gradient(105deg, #35d798 0 9px, #8af0c5 9px 14px); transition: width 1s cubic-bezier(.22,1,.36,1); box-shadow: 0 0 12px rgba(64,216,144,.4); }
   .kpi-app .dsk-cty-afyp { margin-top: 6px; font-size: 1.5rem; font-weight: 900; color: #fff; line-height: 1.1; }
   .kpi-app .dsk-cty-kh { font-size: .8rem; font-weight: 700; color: #6ab0e8; }
   .kpi-app .dsk-cty-right { display: flex; flex-direction: column; gap: 6px; }
@@ -6828,42 +6834,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                 <LockKeyhole size={15} />
               </button>
             </div>
-            <div className={`ctrl-bar${noticeEnabled && noticeContent ? ' has-notice' : ''}`}>
-              <span className="ctrl-hint">Chọn thời gian xem</span>
-              <div className={`ctrl-select-wrap ${periodDropdownOpen ? 'open' : ''}`}>
-                <button type="button" className="ctrl-select ctrl-select-period" onClick={() => setPeriodDropdownOpen(!periodDropdownOpen)}>
-                  <span className="ctrl-period-label">{overviewPeriod.startsWith('month-') ? `T${overviewPeriod.split('-')[1]}` : overviewPeriod.startsWith('q') ? overviewPeriod.replace('q', 'Q').toUpperCase() : overviewPeriod === 'h1' ? 'H1' : overviewPeriod === 'h2' ? 'H2' : overviewPeriod === 'year' ? 'Năm' : 'T?'}</span>
-                </button>
-                <div className="ctrl-select-popup" role="listbox">
-                  {/* Months */}
-                  <p style={{ gridColumn: '1/-1', fontSize: '10px', fontWeight: 800, color: '#9db3d2', textTransform: 'uppercase', letterSpacing: '0.1em', padding: '2px 0' }}>Tháng</p>
-                  {Array.from({ length: 12 }, (_, i) => {
-                    const key = `month-${i + 1}`;
-                    return (
-                      <button key={key} className={`ctrl-select-opt ${overviewPeriod === key ? 'on' : ''}`}
-                        onClick={() => { setOverviewPeriod(key); setPeriodDropdownOpen(false); }}>
-                        T{i + 1}
-                      </button>
-                    );
-                  })}
-                  {/* Quarters */}
-                  <p style={{ gridColumn: '1/-1', fontSize: '10px', fontWeight: 800, color: '#9db3d2', textTransform: 'uppercase', letterSpacing: '0.1em', padding: '2px 0', marginTop: '4px' }}>Quý</p>
-                  {(['q1', 'q2', 'q3', 'q4'] as const).map(q => (
-                    <button key={q} className={`ctrl-select-opt ${overviewPeriod === q ? 'on' : ''}`}
-                      onClick={() => { setOverviewPeriod(q); setPeriodDropdownOpen(false); }}>
-                      {q.replace('q', 'Q').toUpperCase()}
-                    </button>
-                  ))}
-                  {/* Half / Year */}
-                  <p style={{ gridColumn: '1/-1', fontSize: '10px', fontWeight: 800, color: '#9db3d2', textTransform: 'uppercase', letterSpacing: '0.1em', padding: '2px 0', marginTop: '4px' }}>Khác</p>
-                  <button className={`ctrl-select-opt ${overviewPeriod === 'h1' ? 'on' : ''}`}
-                    onClick={() => { setOverviewPeriod('h1'); setPeriodDropdownOpen(false); }}>H1</button>
-                  <button className={`ctrl-select-opt ${overviewPeriod === 'h2' ? 'on' : ''}`}
-                    onClick={() => { setOverviewPeriod('h2'); setPeriodDropdownOpen(false); }}>H2</button>
-                  <button className={`ctrl-select-opt ${overviewPeriod === 'year' ? 'on' : ''}`}
-                    onClick={() => { setOverviewPeriod('year'); setPeriodDropdownOpen(false); }}>Cả năm</button>
-                </div>
-              </div>
+             <div className={`ctrl-bar${noticeEnabled && noticeContent ? ' has-notice' : ''}`}>
               {noticeEnabled && noticeContent && (
                 <div className="kpi-notice-banner" role="marquee" aria-live="polite" aria-label="Thông báo KPI">
                   <span
@@ -6904,6 +6875,22 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
               <div id="kpi-company" className="mobile-only">
                 <div className={`kpi-card kpi-cty anim-in${glowCls(pct)}`}>
                   <div className="cty-inner">
+                     <div className={`ctrl-select-wrap company-period-pin ${periodDropdownOpen ? 'open' : ''}`}>
+                       <button type="button" className="ctrl-select" aria-label="Chọn kỳ xem" onClick={() => setPeriodDropdownOpen(!periodDropdownOpen)}>
+                         <CalendarDays size={13} className="ctrl-icon" />
+                         <span className="ctrl-period-label">{overviewPeriod.startsWith('month-') ? `T${overviewPeriod.split('-')[1]}` : overviewPeriod.startsWith('q') ? overviewPeriod.replace('q', 'Q').toUpperCase() : overviewPeriod === 'h1' ? 'H1' : overviewPeriod === 'h2' ? 'H2' : overviewPeriod === 'year' ? 'Năm' : 'T?'}</span>
+                       </button>
+                       <div className="ctrl-select-popup" role="listbox">
+                         <p style={{ gridColumn: '1/-1', fontSize: '10px', fontWeight: 800, color: '#9db3d2', textTransform: 'uppercase', letterSpacing: '0.1em', padding: '2px 0' }}>Tháng</p>
+                         {Array.from({ length: 12 }, (_, i) => { const key = `month-${i + 1}`; return <button key={key} className={`ctrl-select-opt ${overviewPeriod === key ? 'on' : ''}`} onClick={() => { setOverviewPeriod(key); setPeriodDropdownOpen(false); }}>T{i + 1}</button>; })}
+                         <p style={{ gridColumn: '1/-1', fontSize: '10px', fontWeight: 800, color: '#9db3d2', textTransform: 'uppercase', letterSpacing: '0.1em', padding: '2px 0', marginTop: '4px' }}>Quý</p>
+                         {(['q1', 'q2', 'q3', 'q4'] as const).map(q => <button key={q} className={`ctrl-select-opt ${overviewPeriod === q ? 'on' : ''}`} onClick={() => { setOverviewPeriod(q); setPeriodDropdownOpen(false); }}>{q.replace('q', 'Q').toUpperCase()}</button>)}
+                         <p style={{ gridColumn: '1/-1', fontSize: '10px', fontWeight: 800, color: '#9db3d2', textTransform: 'uppercase', letterSpacing: '0.1em', padding: '2px 0', marginTop: '4px' }}>Khác</p>
+                         <button className={`ctrl-select-opt ${overviewPeriod === 'h1' ? 'on' : ''}`} onClick={() => { setOverviewPeriod('h1'); setPeriodDropdownOpen(false); }}>H1</button>
+                         <button className={`ctrl-select-opt ${overviewPeriod === 'h2' ? 'on' : ''}`} onClick={() => { setOverviewPeriod('h2'); setPeriodDropdownOpen(false); }}>H2</button>
+                         <button className={`ctrl-select-opt ${overviewPeriod === 'year' ? 'on' : ''}`} onClick={() => { setOverviewPeriod('year'); setPeriodDropdownOpen(false); }}>Cả năm</button>
+                       </div>
+                     </div>
                     <div className="cty-head">
                       <div className="cty-name"><Trophy size={16} style={{ color: '#ffc46b' }} /><span>Công Ty</span></div>
                       <div className="cty-pct-num"><AnimPct value={pct} /></div>

@@ -9061,11 +9061,11 @@ export default function QuanLyPage() {
         </div>
 
         {/* ====== DESKTOP LAYOUT (existing): 160px banner (image + summary cards + filters) -> table -> footer ====== */}
-        <div className="hidden md:flex flex-col h-full" data-nmc-kpi-detail-desktop style={{ backgroundColor: '#0F172A' }}>
+        <div className="hidden md:flex flex-col h-full nmc-desktop-detail-layout" data-nmc-kpi-detail-desktop style={{ backgroundColor: '#0F172A' }}>
           {/* Top: ảnh trái + tổng hợp/filter phải — MÀU BẠC ĐẶC (#C0C0C0), ô bọc đổ bóng, không dùng rgba */}
-          <div className="flex flex-shrink-0 border mb-1.5" style={{ height: '160px', backgroundColor: '#C0C0C0', boxShadow: '0 4px 14px rgba(0,0,0,0.4)' }}>
+          <div className="nmc-desktop-detail-controls flex flex-shrink-0 border mb-1.5" style={{ height: '160px', backgroundColor: '#C0C0C0', boxShadow: '0 4px 14px rgba(0,0,0,0.4)' }}>
             {/* Left: Image + Excel button overlay */}
-            <div className="relative w-1/2 overflow-hidden flex-shrink-0" style={{ backgroundColor: '#0F1729' }}>
+            <div className="nmc-desktop-detail-poster relative w-1/2 overflow-hidden flex-shrink-0" style={{ backgroundColor: '#0F1729' }}>
               {imageLink ? (
                 <img src={imageLink} alt={item.label} loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'fill' }} />
               ) : (
@@ -9086,7 +9086,7 @@ export default function QuanLyPage() {
               </button>
             </div>
             {/* Right: nền BẠC ĐẶC + ô bọc đổ bóng + viền */}
-            <div className="w-1/2 flex flex-col gap-1 p-1.5 overflow-visible relative z-[200] border-l-2" style={{ backgroundColor: '#D1D5DB', boxShadow: 'inset 2px 0 6px rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.15)', borderColor: '#9CA3AF' }}>
+            <div className="nmc-desktop-detail-filters w-1/2 flex flex-col gap-1 p-1.5 overflow-visible relative z-[200] border-l-2" style={{ backgroundColor: '#D1D5DB', boxShadow: 'inset 2px 0 6px rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.15)', borderColor: '#9CA3AF' }}>
               {/* 2 ô tổng hợp */}
               <div className={`gap-1 ${isTvvPolicy ? 'flex flex-shrink-0' : 'flex flex-1 flex-col'}`}>
                 <div className={`px-1 py-1 text-center ${isTvvPolicy ? 'flex-1' : 'flex-1 flex flex-col justify-center'}`} style={{ backgroundColor: '#059669', boxShadow: '0 2px 4px rgba(0,0,0,0.3)', border: '1px solid #047857' }}>
@@ -10574,10 +10574,10 @@ export default function QuanLyPage() {
           </div>
 
           {/* ====== DESKTOP LAYOUT: 160px banner (poster trái + filter phải) -> table -> footer ====== */}
-          <div className="hidden md:flex flex-col flex-1 min-h-0" data-nmc-kpi-detail-desktop>
-            <div className="flex flex-shrink-0 border mb-1.5" style={{ height: '160px', backgroundColor: '#C0C0C0', boxShadow: '0 4px 14px rgba(0,0,0,0.4)' }}>
+          <div className="hidden md:flex flex-col flex-1 min-h-0 nmc-desktop-detail-layout" data-nmc-kpi-detail-desktop>
+            <div className="nmc-desktop-detail-controls flex flex-shrink-0 border mb-1.5" style={{ height: '160px', backgroundColor: '#C0C0C0', boxShadow: '0 4px 14px rgba(0,0,0,0.4)' }}>
               {/* Left: poster + Excel button overlay */}
-              <div className="relative w-1/2 overflow-hidden flex-shrink-0" style={{ backgroundColor: '#0F1729' }}>
+              <div className="nmc-desktop-detail-poster relative w-1/2 overflow-hidden flex-shrink-0" style={{ backgroundColor: '#0F1729' }}>
                 {posterUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={posterUrl} alt={item.label} loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'fill' }} />
@@ -10599,7 +10599,7 @@ export default function QuanLyPage() {
                 </button>
               </div>
               {/* Right: filter nhóm + search tên TVV */}
-              <div className="w-1/2 flex flex-col justify-center gap-1.5 p-2 overflow-visible relative z-[200] border-l-2" style={{ backgroundColor: '#D1D5DB', boxShadow: 'inset 2px 0 6px rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.15)', borderColor: '#9CA3AF' }}>
+              <div className="nmc-desktop-detail-filters w-1/2 flex flex-col justify-center gap-1.5 p-2 overflow-visible relative z-[200] border-l-2" style={{ backgroundColor: '#D1D5DB', boxShadow: 'inset 2px 0 6px rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.15)', borderColor: '#9CA3AF' }}>
                 <div className="relative z-[200]">
                   <span className="block text-[9px] font-bold uppercase tracking-wider text-gray-700 mb-0.5">Nhóm KD</span>
                   <button

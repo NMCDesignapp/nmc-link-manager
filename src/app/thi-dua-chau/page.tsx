@@ -46,7 +46,7 @@ import {
 } from 'lucide-react';
 import { NeonDatePicker } from '@/components/neon-date-picker';
 import { TVVContractCountTable } from '@/components/tvv-contract-count-table';
-import { computeNYDData, filterNYDDisplayContracts, getNYDContributingContracts, getGroupTVVContractDetails, getGroupTVVContractProgress, formatTVVContractProgressNote, computeDirectTTNContractGroups } from '@/lib/contest-calculator';
+import { computeNYDData, filterNYDDisplayContracts, getNYDContributingContracts, getGroupTVVContractDetails, getGroupTVVContractProgress, formatTVVContractProgressNote, computeDirectTTNContractGroups, isDirectTTNContractCountMode } from '@/lib/contest-calculator';
 import { expandActivityExportDetails } from '@/lib/contest-export-details';
 import { achievedFirstThenIp, usesMienTayDaySongTvvOrder } from '@/lib/contest-result-order';
 import { buildCombinedTopRanking, passesCombinedTopEligibility, supportsCombinedTopRanking } from '@/lib/contest-combined-top-ranking';
@@ -1796,10 +1796,11 @@ function ThiDuaPageInner() {
   // Nhóm không có HĐ vẫn hiện với giá trị 0
   const groupedData: GroupData[] = useMemo(() => {
     if (targetType !== 'nhom') return [];
-    if (conditionType === 'pass_count_contracts' && groupLeaderScope === 'ttn') {
-      return computeDirectTTNContractGroups(displayContracts, parseContestConfig({
+    const directTTNConfig = parseContestConfig({
         conditionType, targetType, groupLeaderScope, participants: JSON.stringify(subjectCodes),
-      }), recruiterList, tvvStructList);
+    });
+    if (isDirectTTNContractCountMode(directTTNConfig)) {
+      return computeDirectTTNContractGroups(displayContracts, directTTNConfig, recruiterList, tvvStructList);
     }
     const map = new Map<string, GroupData>();
 

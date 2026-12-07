@@ -25,6 +25,62 @@ body.nmc-kpi-linked-page .nmc-compact-loader-overlay {
  * thead sticky sẽ nổi lên trên poster + bộ lọc và tạo đúng lỗi desktop đã gặp.
  */
 @media (min-width: 768px) {
+  /* nmc-three-detail-desktop-columns-v1
+   * Desktop: poster + bộ lọc cố định ở 1/3 bên trái; bảng chi tiết chiếm 2/3
+   * bên phải. Chỉ vùng bảng nhận cuộn ngang/dọc, không kéo cả trang theo bảng.
+   */
+  html[data-kpi-embed='1'] .nmc-desktop-detail-layout,
+  .nmc-desktop-detail-layout {
+    display: grid !important;
+    grid-template-columns: minmax(250px, 1fr) minmax(0, 2fr) !important;
+    grid-template-rows: auto auto minmax(0, 1fr) !important;
+    gap: 8px !important;
+    overflow: hidden !important;
+    min-height: 0 !important;
+  }
+
+  .nmc-desktop-detail-layout > .nmc-desktop-detail-controls {
+    display: contents !important;
+  }
+
+  .nmc-desktop-detail-layout .nmc-desktop-detail-poster {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+    height: 160px !important;
+    min-height: 0 !important;
+  }
+
+  .nmc-desktop-detail-layout .nmc-desktop-detail-filters {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    height: auto !important;
+  }
+
+  html[data-kpi-embed='1'] .nmc-desktop-detail-layout > .policy-detail-table-wrapper,
+  html[data-kpi-embed='1'] .nmc-desktop-detail-layout > .saoviet-detail-table-wrapper,
+  html[data-kpi-embed='1'] .nmc-desktop-detail-layout > .clbsv-detail-table-wrapper,
+  .nmc-desktop-detail-layout > .policy-detail-table-wrapper,
+  .nmc-desktop-detail-layout > .saoviet-detail-table-wrapper,
+  .nmc-desktop-detail-layout > .clbsv-detail-table-wrapper {
+    grid-column: 2 !important;
+    grid-row: 1 / span 2 !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    overflow: auto !important;
+    overscroll-behavior: contain;
+  }
+
+  html[data-kpi-embed='1'] .nmc-desktop-detail-layout > div:last-child,
+  .nmc-desktop-detail-layout > div:last-child {
+    grid-column: 2 !important;
+    grid-row: 3 !important;
+    min-width: 0 !important;
+  }
+
   html[data-kpi-embed='1'],
   html[data-kpi-embed='1'] body {
     height: 100% !important;
@@ -63,16 +119,6 @@ body.nmc-kpi-linked-page .nmc-compact-loader-overlay {
     display: none !important;
   }
 
-  html[data-kpi-embed='1'] [data-nmc-kpi-detail-desktop] {
-    display: flex !important;
-    flex: 1 1 0% !important;
-    min-height: 0 !important;
-    overflow-y: auto !important;
-    overflow-x: hidden !important;
-    gap: 8px;
-    scrollbar-gutter: stable;
-  }
-
   html[data-kpi-embed='1'] [data-nmc-kpi-detail-shell] .saoviet-detail-table-wrapper,
   html[data-kpi-embed='1'] [data-nmc-kpi-detail-shell] .clbsv-detail-table-wrapper,
   html[data-kpi-embed='1'] [data-nmc-kpi-detail-shell] .policy-detail-table-wrapper {
@@ -91,15 +137,6 @@ body.nmc-kpi-linked-page .nmc-compact-loader-overlay {
     flex: 1 1 0% !important;
     min-height: 0 !important;
     overflow: auto !important;
-  }
-
-  html[data-kpi-embed='1'] [data-nmc-kpi-detail-desktop] .saoviet-detail-table-wrapper,
-  html[data-kpi-embed='1'] [data-nmc-kpi-detail-desktop] .clbsv-detail-table-wrapper,
-  html[data-kpi-embed='1'] [data-nmc-kpi-detail-desktop] .policy-detail-table-wrapper {
-    flex: 0 0 auto !important;
-    min-height: auto !important;
-    overflow: visible !important;
-    contain: none;
   }
 
   html[data-kpi-embed='1'] [data-nmc-kpi-detail-shell] table {
