@@ -773,7 +773,7 @@ export const SavedContestInline: React.FC<SavedContestInlineProps> = ({ contest 
       <Table>
         <TableHeader className="sticky top-0 z-10">
           <TableRow className="border-b" style={{ backgroundColor: '#065F46', borderColor: '#047857' }}>
-            <TableHead className="text-[10px] font-bold uppercase text-center align-middle w-[40px]" style={{ color: '#FEF3C7', backgroundColor: '#065F46' }}>STT</TableHead>
+            <TableHead className="w-[40px] max-w-[40px] text-[10px] font-bold uppercase text-center align-middle" style={{ color: '#FEF3C7', backgroundColor: '#065F46' }}>STT</TableHead>
             <TableHead className="text-[10px] font-bold uppercase whitespace-nowrap text-center align-middle" style={{ color: '#FEF3C7', backgroundColor: '#065F46' }}>NHÓM KD</TableHead>
             <TableHead className="text-[10px] font-bold uppercase whitespace-nowrap text-center align-middle" style={{ color: '#FEF3C7', backgroundColor: '#065F46' }}>MÃ SỐ ĐẠI LÝ</TableHead>
             <TableHead className="text-[10px] font-bold uppercase whitespace-nowrap text-center align-middle" style={{ color: '#FEF3C7', backgroundColor: '#065F46' }}>HỌ TÊN TVV</TableHead>
@@ -1081,14 +1081,18 @@ export const SavedContestInline: React.FC<SavedContestInlineProps> = ({ contest 
       : isAFYP
       ? 'TỔNG AFYP'
       : 'TỔNG IP';
+    const passConditions = [
+      (config.secondaryIPMin ?? 0) > 0 ? `IP ≥ ${formatCurrency(config.secondaryIPMin ?? 0)}` : '',
+      (config.secondaryAFYPMin ?? 0) > 0 ? `AFYP ≥ ${formatCurrency(config.secondaryAFYPMin ?? 0)}` : '',
+    ].filter(Boolean).join(' + ');
     const valueSubLabel = isPassCountIPAFYP
-      ? `IP ≥ ${formatCurrency(config.secondaryIPMin ?? 0)} + AFYP ≥ ${formatCurrency(config.secondaryAFYPMin ?? 0)}${config.includeTNInPassCount ? '' : ' · Không tính TN'}`
+      ? passConditions
       : isPassCount && !isAnhTaiToaSang
-      ? `${config.referenceContestId ? 'Theo chương trình tham chiếu' : 'Theo CTĐK'}${config.includeTNInPassCount ? '' : ' · Không tính TN'}`
+      ? (referenceContest?.title || '')
       : '';
 
     return (
-      <Table>
+      <Table className="table-fixed">
         <TableHeader className="sticky top-0 z-10">
           <TableRow className="border-b" style={{ backgroundColor: '#065F46', borderColor: '#047857' }}>
             <TableHead className="text-[10px] font-bold uppercase text-center align-middle w-[40px]" style={{ color: '#FEF3C7', backgroundColor: '#065F46' }}>STT</TableHead>
@@ -1096,9 +1100,9 @@ export const SavedContestInline: React.FC<SavedContestInlineProps> = ({ contest 
             <TableHead className="text-[10px] font-bold uppercase whitespace-nowrap text-center align-middle" style={{ color: '#FEF3C7', backgroundColor: '#065F46' }}>MÃ TN</TableHead>
             <TableHead className="text-[10px] font-bold uppercase whitespace-nowrap text-center align-middle" style={{ color: '#FEF3C7', backgroundColor: '#065F46' }}>TÊN TRƯỞNG NHÓM</TableHead>
             <TableHead className="text-[10px] font-bold uppercase whitespace-nowrap text-center align-middle" style={{ color: '#FEF3C7', backgroundColor: '#065F46' }}>CHỨC VỤ</TableHead>
-            <TableHead className="text-[10px] font-bold uppercase whitespace-normal leading-tight text-center align-middle" style={{ color: '#FEF3C7', backgroundColor: '#065F46' }}>
+            <TableHead className="w-[120px] max-w-[120px] whitespace-normal break-words text-[10px] font-bold uppercase text-center align-middle leading-tight" style={{ color: '#FEF3C7', backgroundColor: '#065F46' }}>
               <div className="mx-auto max-w-[92px]">{valueLabel}</div>
-              {valueSubLabel && <div className="text-[9px] italic font-normal normal-case" style={{ color: '#FCD34D' }}>{valueSubLabel}</div>}
+              {valueSubLabel && <div className="mx-auto max-w-[110px] whitespace-normal break-words text-[9px] italic font-normal normal-case leading-tight" style={{ color: '#F87171' }}>{valueSubLabel}</div>}
             </TableHead>
             {renderSupplementaryHeadings()}
             {showRateColumn && (
