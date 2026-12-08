@@ -1138,7 +1138,9 @@ function ThiDuaPageInner() {
     }
     if (appData.staff) setStaffList(appData.staff);
     if (appData.recruiters) setRecruiterList(appData.recruiters);
-    if (appData.structureTvv) setTvvStructList(appData.structureTvv);
+    // APM01/Cấu trúc là nguồn chính. Không để một lần preload rỗng ghi đè
+    // danh sách đã tải đúng từ /api/structure/tvv trong lúc context khởi tạo.
+    if (appData.structureTvv?.length) setTvvStructList(appData.structureTvv);
     if (appData.leaders) setLeadersList(appData.leaders);
     if (appData.structurePhong) setPhongStructList(appData.structurePhong);
     if (appData.structureAd) setAdStructList(appData.structureAd);
@@ -2104,8 +2106,8 @@ function ThiDuaPageInner() {
         if (isEligible(member) && sourceMatches) add(member.maBanNhom, member.agentCode);
       });
     } else {
-      // Khi thiếu nguồn Cấu trúc, vẫn phải giữ đúng điều kiện TVVm/ngày bắt đầu
-      // và quan hệ TVV do TTN tuyển; không được fallback thành đếm toàn bộ TVV.
+      // Chỉ dùng dữ liệu hợp đồng như phương án dự phòng khi API Cấu trúc chưa
+      // trả dữ liệu; vẫn giữ đúng điều kiện TVVm/ngày bắt đầu và người tuyển.
       const fallbackMembers = new Map<string, { maNhom?: string | null; agentCode?: string | null; ngayBatDau?: string | null; maTVVTuyendung?: string | null }>();
       staffList.forEach(member => fallbackMembers.set(norm(member.agentCode || '').toLowerCase(), member));
       contracts.forEach(contract => {
