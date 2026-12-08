@@ -372,6 +372,12 @@ function formatDate(dateStr: string): string {
 }
 function nganToVnd(val: number): number { return val * 1_000; }
 function vndToNgan(val: number): number { return val / 1_000; }
+function formatTVVPassConditions(ipMin: number, afypMin: number): string {
+  return [
+    ipMin > 0 ? `IP≥${vndToNgan(ipMin)}k` : '',
+    afypMin > 0 ? `AFYP≥${vndToNgan(afypMin)}k` : '',
+  ].filter(Boolean).join(' + ');
+}
 function trieuToVnd(val: number): number { return val * 1_000_000; }
 function vndToTrieu(val: number): number { return val / 1_000_000; }
 
@@ -2960,7 +2966,7 @@ function ThiDuaPageInner() {
         // Bảng đơn giản cho TVV đạt thi đua: STT - NHÓM - MÃ TN - HỌ TÊN TN - SL TVV đạt thi đua - THƯỞNG - GHI CHÚ
         const refContestLabel = referenceContestId ? (() => { const rc = savedContests.find(sc => sc.id === referenceContestId); return rc ? ` (${rc.title})` : ''; })() : '';
         const passCountCondLabel = (conditionType === 'pass_count_ip_afyp' || conditionType === 'pass_count_contracts')
-          ? ` (IP≥${vndToNgan(passCountIPMin)}k${passCountAFYPMin > 0 ? ` + AFYP≥${vndToNgan(passCountAFYPMin)}k` : ''})`
+          ? (formatTVVPassConditions(passCountIPMin, passCountAFYPMin) ? ` (${formatTVVPassConditions(passCountIPMin, passCountAFYPMin)})` : '')
           : refContestLabel || ' (CTĐK)';
         const ownerLabel = groupLeaderScope === 'ttn' ? 'TTN' : 'TN';
         headers = ['STT', 'Nhóm', `Mã ${ownerLabel}`, `Họ tên ${ownerLabel}`, `SL TVV đủ điều kiện${passCountCondLabel}${groupLeaderScope !== 'ttn' && !includeTNInPassCount ? ' (KO tính TN)' : ''}`, ...extraMetricHeaders, 'Thưởng', 'Ghi chú'];
@@ -5539,7 +5545,7 @@ function ThiDuaPageInner() {
                               <div>SL TVV ĐỦ ĐIỀU KIỆN</div>
                               <div className="max-w-[150px] whitespace-normal break-words text-[9px] italic font-normal normal-case leading-tight text-red-400">
                                 {conditionType === 'pass_count_ip_afyp'
-                                  ? `(IP≥${vndToNgan(passCountIPMin)}k${passCountAFYPMin > 0 ? ` + AFYP≥${vndToNgan(passCountAFYPMin)}k` : ''})`
+                                  ? (formatTVVPassConditions(passCountIPMin, passCountAFYPMin) ? `(${formatTVVPassConditions(passCountIPMin, passCountAFYPMin)})` : '')
                                   : referenceContestId
                                     ? (() => { const rc = savedContests.find(sc => sc.id === referenceContestId); return rc ? rc.title : ''; })()
                                     : '(CTĐK)'}
