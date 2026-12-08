@@ -2673,7 +2673,7 @@ export function getGroupTVVContractDetails(
 /** Display every TVV with at least one valid HĐ, without adding pending TVV to rewards. */
 export function getGroupTVVContractProgress(
   group: GroupData, contracts: Contract[], staff: StaffMember[],
-  config: Pick<ContestConfig, 'secondaryIPMin' | 'secondaryAFYPMin' | 'tvvContractCountMin' | 'includeTNInPassCount'>,
+  config: Pick<ContestConfig, 'secondaryIPMin' | 'secondaryAFYPMin' | 'tvvContractCountMin' | 'includeTNInPassCount' | 'countedTVVScope' | 'countedTVVStartDate' | 'groupTVVSource'>,
   structure: TVVStructMember[] = [],
 ): { agentCode: string; contracts: Contract[]; qualified: boolean }[] {
   const qualifying = getTVVQualifyingContractMap(contracts, config.secondaryIPMin ?? 0,
