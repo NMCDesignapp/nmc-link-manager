@@ -766,8 +766,17 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
   background-color: #062c72; background-image: linear-gradient(180deg, rgba(4,25,78,.08), rgba(4,25,78,.20)), url('/kpi-target-registration-poster.png');
   background-repeat: no-repeat; background-position: top center; background-size: 100% auto; border: 0;
   border-radius: 0; padding: 24px 18px 30px;
-  max-width: none; width: 100vw; min-height: 100vh; height: 100%; overflow-y: auto;
+  max-width: none; width: 100vw; min-height: 100vh; height: 100%; overflow: hidden;
   box-shadow: 0 20px 60px rgba(0,0,0,.6);
+}
+.kpi-app .tgr-modal-inner.role-picker {
+  width: min(620px, calc(100vw - 24px)); min-height: 0; height: auto; max-height: calc(100vh - 24px);
+  overflow: hidden; padding: 24px 18px 22px;
+  background-image: linear-gradient(180deg, #0b2b52 0%, #123f6d 52%, #0a294b 100%);
+  background-color: #0b2b52;
+}
+.kpi-app .tgr-modal-inner.registration {
+  background-attachment: fixed;
 }
 .kpi-app .tgr-modal-title {
   font-size: 14px; font-weight: 800; color: #6cc78a; text-transform: uppercase;
@@ -8861,7 +8870,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
       {/* ===== TARGET REGISTRATION POPUP (Đăng ký mục tiêu tháng) ===== */}
       {targetRegOpen && (
         <div className="tgr-modal" onClick={closeTargetReg}>
-          <div className="tgr-modal-inner" onClick={(e) => e.stopPropagation()}>
+          <div className={`tgr-modal-inner${targetRegRole ? ' registration' : ' role-picker'}`} onClick={(e) => e.stopPropagation()}>
             {!targetRegRole ? (
               <>
                 <div className="tgr-brand">
