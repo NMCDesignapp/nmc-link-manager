@@ -2965,11 +2965,12 @@ function ThiDuaPageInner() {
       if (isTVVPassCountMode(conditionType)) {
         // Bảng đơn giản cho TVV đạt thi đua: STT - NHÓM - MÃ TN - HỌ TÊN TN - SL TVV đạt thi đua - THƯỞNG - GHI CHÚ
         const refContestLabel = referenceContestId ? (() => { const rc = savedContests.find(sc => sc.id === referenceContestId); return rc ? ` (${rc.title})` : ''; })() : '';
+        const isReferenceTVVCount = conditionType === 'tvv_pass_count' && Boolean(referenceContestId);
         const passCountCondLabel = (conditionType === 'pass_count_ip_afyp' || conditionType === 'pass_count_contracts')
           ? (formatTVVPassConditions(passCountIPMin, passCountAFYPMin) ? ` (${formatTVVPassConditions(passCountIPMin, passCountAFYPMin)})` : '')
           : refContestLabel || ' (CTĐK)';
         const ownerLabel = groupLeaderScope === 'ttn' ? 'TTN' : 'TN';
-        headers = ['STT', 'Nhóm', `Mã ${ownerLabel}`, `Họ tên ${ownerLabel}`, `SL TVV đủ điều kiện${passCountCondLabel}${groupLeaderScope !== 'ttn' && !includeTNInPassCount ? ' (KO tính TN)' : ''}`, ...extraMetricHeaders, 'Thưởng', 'Ghi chú'];
+        headers = ['STT', 'Nhóm', `Mã ${ownerLabel}`, `Họ tên ${ownerLabel}`, `${isReferenceTVVCount ? 'SL TVV ĐẠT CTĐK' : 'SL TVV đủ điều kiện'}${passCountCondLabel}${isReferenceTVVCount ? '' : groupLeaderScope !== 'ttn' && !includeTNInPassCount ? ' (KO tính TN)' : ''}`, ...extraMetricHeaders, 'Thưởng', 'Ghi chú'];
         rows = [];
         const sortedGroups = [...groupedData].map((g) => {
           const tvvPassCount = (conditionType === 'pass_count_ip_afyp' || conditionType === 'pass_count_contracts') ? getGroupTVVPassCountIPAFYP(g) : getGroupTVVPassCount(g);
@@ -5542,7 +5543,7 @@ function ThiDuaPageInner() {
                             <TableHead className="text-yellow-100 min-w-[55px] font-bold uppercase text-center">MÃ {groupLeaderScope === 'ttn' ? 'TTN' : 'TN'}</TableHead>
                             <TableHead className="text-yellow-100 min-w-[100px] font-bold uppercase text-center">HỌ TÊN {groupLeaderScope === 'ttn' ? 'TTN' : 'TN'}</TableHead>
                             <TableHead className="text-yellow-100 min-w-[90px] font-bold uppercase text-center">
-                              <div>SL TVV ĐỦ ĐIỀU KIỆN</div>
+                              <div>{conditionType === 'tvv_pass_count' ? 'SL TVV ĐẠT CTĐK' : 'SL TVV ĐỦ ĐIỀU KIỆN'}</div>
                               <div className="max-w-[150px] whitespace-normal break-words text-[9px] italic font-normal normal-case leading-tight text-red-400">
                                 {conditionType === 'pass_count_ip_afyp'
                                   ? (formatTVVPassConditions(passCountIPMin, passCountAFYPMin) ? `(${formatTVVPassConditions(passCountIPMin, passCountAFYPMin)})` : '')
@@ -5550,7 +5551,7 @@ function ThiDuaPageInner() {
                                     ? (() => { const rc = savedContests.find(sc => sc.id === referenceContestId); return rc ? rc.title : ''; })()
                                     : '(CTĐK)'}
                               </div>
-                              {groupLeaderScope !== 'ttn' && !includeTNInPassCount && <div className="whitespace-normal text-[9px] font-bold text-red-400 italic">(KO tính TN)</div>}
+                              {conditionType !== 'tvv_pass_count' && groupLeaderScope !== 'ttn' && !includeTNInPassCount && <div className="whitespace-normal text-[9px] font-bold text-red-400 italic">(KO tính TN)</div>}
                             </TableHead>
                             {renderSecondaryConditionHeadings()}
                             <TableHead className="text-yellow-100 min-w-[80px] font-bold uppercase text-center bg-emerald-700">
