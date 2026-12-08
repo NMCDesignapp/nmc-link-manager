@@ -6812,6 +6812,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   };
 
   const renderDailyNews = (visibilityClass: string) => {
+    if (!dailyNews.hasSales && dailyNews.markedPlans.length === 0) return null;
     const medal = ['①', '②', '③'];
     return (
       <section className={`daily-news ${visibilityClass}`} aria-label="Tin nhanh trong ngày">
@@ -6829,14 +6830,14 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
               <span className="daily-news-medal">★</span><span title={item.group ? `${item.name} · ${item.group}` : item.name}>{item.name}</span><span className="daily-news-value">{fmt(item.afyp)} đ</span>
             </div>)}
           </div>}
-          <div className="daily-news-card">
-            <div className="daily-news-card-title">Kế hoạch khung đã đánh dấu</div>
-            <div className="daily-news-ticker">{dailyNews.markedPlans.length > 0 ? <div className="daily-news-ticker-track">
+          {dailyNews.markedPlans.length > 0 && <div className="daily-news-card">
+            <div className="daily-news-card-title">Kế hoạch khung</div>
+            <div className="daily-news-ticker"><div className="daily-news-ticker-track">
               {[...dailyNews.markedPlans, ...dailyNews.markedPlans].map((event, index) => <div className="daily-news-ticker-item" key={`${event.id}-${index}`}>
                 <span aria-hidden="true">📌</span><span className="daily-news-ticker-date">{new Date(event.date).toLocaleDateString('vi-VN')}</span><span>{event.title}</span>
               </div>)}
-            </div> : <div className="daily-news-empty">Chưa có tin kế hoạch được đánh dấu</div>}</div>
-          </div>
+            </div></div>
+          </div>}
         </div>
       </section>
     );
