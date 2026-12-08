@@ -98,6 +98,7 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
 }
 .kpi-app .ctrl-hint { font-style: italic; font-size: 10px; color: #5a7a9a; font-weight: 400; white-space: nowrap; }
 .kpi-app .ctrl-select-popup { position: absolute; top: calc(100% + 8px); left: 0; right: 0; width: auto; max-width: none; background: #0f2040ee; border: 1px solid #2a5a8a; border-radius: 14px; box-shadow: 0 18px 36px #00000066; backdrop-filter: blur(14px); padding: 10px; display: none; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 6px; z-index: 30; max-height: 260px; overflow-y: auto; }
+.kpi-app .desktop-period-filter { display: none; }
 .kpi-app .ctrl-select-wrap.open .ctrl-select-popup { display: grid; }
 .kpi-app .ctrl-select-opt { min-height: 34px; border-radius: 8px; border: 1px solid #2a4a70; background: #132a4a; color: #c0d8f0; font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; transition: all .2s; }
 .kpi-app .ctrl-select-opt:hover { background: #1a3a5e; color: #fff; border-color: #3a7cc8; }
@@ -670,6 +671,11 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
   /* Mobile: ảnh nhỏ hơn để vừa màn hình */
   .kpi-app .banca-img-cell { transform: scale(.85) translate(-50%, -50%); transform-origin: 0 0; }
   .kpi-app .banca-img-cell:hover { transform: scale(.95) translate(-50%, -50%); }
+}
+@media (min-width: 641px) {
+  .kpi-app .desktop-period-filter { display: inline-flex; position: relative; }
+  .kpi-app .desktop-period-filter .ctrl-select { min-width: 78px; }
+  .kpi-app .desktop-period-filter .ctrl-select-popup { left: 0; right: auto; width: 300px; }
 }
 
 /* ============= VINH DANH NGÔI SAO — 2 HẠNG ĐỒNG NHẤT ============= */
@@ -6953,6 +6959,22 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
               </button>
             </div>
              <div className={`ctrl-bar${noticeEnabled && noticeContent ? ' has-notice' : ''}`}>
+              <div className={`ctrl-select-wrap desktop-period-filter ${periodDropdownOpen ? 'open' : ''}`}>
+                <button type="button" className="ctrl-select ctrl-select-period" aria-label="Chọn kỳ xem" onClick={() => setPeriodDropdownOpen(!periodDropdownOpen)}>
+                  <CalendarDays size={14} className="ctrl-icon" />
+                  <span className="ctrl-period-label">{overviewPeriod.startsWith('month-') ? `T${overviewPeriod.split('-')[1]}` : overviewPeriod.startsWith('q') ? overviewPeriod.replace('q', 'Q').toUpperCase() : overviewPeriod === 'h1' ? 'H1' : overviewPeriod === 'h2' ? 'H2' : overviewPeriod === 'year' ? 'Năm' : 'T?'}</span>
+                </button>
+                <div className="ctrl-select-popup" role="listbox">
+                  <p style={{ gridColumn: '1/-1', fontSize: '10px', fontWeight: 800, color: '#9db3d2', textTransform: 'uppercase', letterSpacing: '0.1em', padding: '2px 0' }}>Tháng</p>
+                  {Array.from({ length: 12 }, (_, i) => { const key = `month-${i + 1}`; return <button key={key} className={`ctrl-select-opt ${overviewPeriod === key ? 'on' : ''}`} onClick={() => { setOverviewPeriod(key); setPeriodDropdownOpen(false); }}>T{i + 1}</button>; })}
+                  <p style={{ gridColumn: '1/-1', fontSize: '10px', fontWeight: 800, color: '#9db3d2', textTransform: 'uppercase', letterSpacing: '0.1em', padding: '2px 0', marginTop: '4px' }}>Quý</p>
+                  {(['q1', 'q2', 'q3', 'q4'] as const).map(q => <button key={q} className={`ctrl-select-opt ${overviewPeriod === q ? 'on' : ''}`} onClick={() => { setOverviewPeriod(q); setPeriodDropdownOpen(false); }}>{q.replace('q', 'Q').toUpperCase()}</button>)}
+                  <p style={{ gridColumn: '1/-1', fontSize: '10px', fontWeight: 800, color: '#9db3d2', textTransform: 'uppercase', letterSpacing: '0.1em', padding: '2px 0', marginTop: '4px' }}>Khác</p>
+                  <button className={`ctrl-select-opt ${overviewPeriod === 'h1' ? 'on' : ''}`} onClick={() => { setOverviewPeriod('h1'); setPeriodDropdownOpen(false); }}>H1</button>
+                  <button className={`ctrl-select-opt ${overviewPeriod === 'h2' ? 'on' : ''}`} onClick={() => { setOverviewPeriod('h2'); setPeriodDropdownOpen(false); }}>H2</button>
+                  <button className={`ctrl-select-opt ${overviewPeriod === 'year' ? 'on' : ''}`} onClick={() => { setOverviewPeriod('year'); setPeriodDropdownOpen(false); }}>Cả năm</button>
+                </div>
+              </div>
               {noticeEnabled && noticeContent && (
                 <div className="kpi-notice-banner" role="marquee" aria-live="polite" aria-label="Thông báo KPI">
                   <span
