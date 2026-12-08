@@ -4378,7 +4378,6 @@ const HONOUR_GOLD_SLOTS = [...Array.from({ length: 20 }, (_, i) => i + 2), ...Ar
 const HONOUR_DEFAULT_ORDER = [...HONOUR_PLATINUM_SLOTS, ...HONOUR_GOLD_SLOTS];
 const HONOUR_PLATINUM_COUNT = HONOUR_PLATINUM_SLOTS.length;
 const HONOUR_ORDER_SETTING_KEY = 'kpi-banca-order-v1';
-const HONOUR_LEGACY_RESET_KEY = 'kpi-banca-legacy-reset-v1';
 const DAILY_NEWS_MARKED_EVENTS_KEY = 'kpi-daily-news-calendar-events-v1';
 
 function toDateKey(value: string | null | undefined): string {
@@ -4692,7 +4691,6 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   const [bancaProfileSavedKey, setBancaProfileSavedKey] = useState<string | null>(null);
   const [bancaProfiles, setBancaProfiles] = useState<Record<string, { name: string; title: string; note: string }>>({});
   const [honourLoading, setHonourLoading] = useState(true);
-  const honourLegacyResetStartedRef = useRef(false);
 
   // A single lightweight manifest guarantees that viewers receive every honour image
   // without downloading each binary once for checking and once again for display.
@@ -4716,27 +4714,6 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
     loadBancaImages();
     return () => { cancelled = true; };
   }, []);
-
-  // Chương trình cũ đã kết thúc: dọn ảnh và thông tin cũ đúng một lần,
-  // sau đó các ô Vinh danh được dùng lại cho chương trình mới.
-  useEffect(() => {
-    if (honourLoading || honourLegacyResetStartedRef.current || !Object.keys(onlineSettings).length || onlineSettings[HONOUR_LEGACY_RESET_KEY] === '1') return;
-    honourLegacyResetStartedRef.current = true;
-    const emptyProfiles = Object.fromEntries(Array.from({ length: BANCA_IMG_COUNT }, (_, i) => [
-      `kpi-banca-profile-${String(i + 1).padStart(2, '0')}`, JSON.stringify({ name: '', title: '', note: '' }),
-    ]));
-    void Promise.all(Object.keys(bancaImages).map(key => fetch(`/api/poster-image?key=${encodeURIComponent(key)}`, { method: 'DELETE' })))
-      .then(() => fetch('/api/settings', {
-        method: 'PUT', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...emptyProfiles, [HONOUR_LEGACY_RESET_KEY]: '1' }),
-      }))
-      .then(() => {
-        setBancaImages({});
-        setBancaProfiles({});
-        setOnlineSettings(prev => ({ ...prev, ...emptyProfiles, [HONOUR_LEGACY_RESET_KEY]: '1' }));
-      })
-      .catch(() => { honourLegacyResetStartedRef.current = false; });
-  }, [honourLoading, onlineSettings, bancaImages, BANCA_IMG_COUNT]);
 
   const uploadBancaImage = async (key: string, file: File) => {
     setBancaImgUploading(key);
