@@ -160,6 +160,61 @@ body.nmc-kpi-linked-page .nmc-compact-loader-overlay {
   html[data-kpi-embed='1'] [data-nmc-kpi-detail-shell] tbody tr:hover td {
     filter: brightness(.95);
   }
+
+  /* Desktop: poster + filters cố định bên trái 1/3, bảng chi tiết cuộn riêng bên phải 2/3. */
+  html[data-kpi-embed='1'] [data-nmc-kpi-detail-desktop] {
+    display: grid !important;
+    grid-template-columns: minmax(250px, 1fr) minmax(0, 2fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 8px;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  html[data-kpi-embed='1'] [data-nmc-kpi-detail-desktop] > .nmc-desktop-detail-controls {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    display: flex !important;
+    flex-direction: column !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+  }
+
+  html[data-kpi-embed='1'] [data-nmc-kpi-detail-desktop] > .nmc-desktop-detail-controls > div:first-child,
+  html[data-kpi-embed='1'] [data-nmc-kpi-detail-desktop] > .nmc-desktop-detail-controls > .nmc-desktop-detail-poster {
+    width: 100% !important;
+    height: 42% !important;
+    min-height: 120px;
+    flex: 0 0 42% !important;
+  }
+
+  html[data-kpi-embed='1'] [data-nmc-kpi-detail-desktop] > .nmc-desktop-detail-controls > div:nth-child(2),
+  html[data-kpi-embed='1'] [data-nmc-kpi-detail-desktop] > .nmc-desktop-detail-controls > .nmc-desktop-detail-filters {
+    width: 100% !important;
+    min-height: 0;
+    flex: 1 1 auto !important;
+    border-left: 0 !important;
+    border-top: 2px solid currentColor;
+  }
+
+  html[data-kpi-embed='1'] [data-nmc-kpi-detail-desktop] > .policy-detail-table-wrapper,
+  html[data-kpi-embed='1'] [data-nmc-kpi-detail-desktop] > .saoviet-detail-table-wrapper,
+  html[data-kpi-embed='1'] [data-nmc-kpi-detail-desktop] > .clbsv-detail-table-wrapper {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    overflow: auto !important;
+  }
+
+  html[data-kpi-embed='1'] [data-nmc-kpi-detail-desktop] > .policy-detail-table-wrapper + .flex-shrink-0,
+  html[data-kpi-embed='1'] [data-nmc-kpi-detail-desktop] > .saoviet-detail-table-wrapper + .flex-shrink-0,
+  html[data-kpi-embed='1'] [data-nmc-kpi-detail-desktop] > .clbsv-detail-table-wrapper + .flex-shrink-0 {
+    grid-column: 2;
+    grid-row: 2;
+  }
 }
 
 /* nmc-kpi-embedded-mobile-scroll-v1

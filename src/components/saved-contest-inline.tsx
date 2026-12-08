@@ -1401,9 +1401,9 @@ export const SavedContestInline: React.FC<SavedContestInlineProps> = ({ contest 
         </div>
 
         {/* ====== DESKTOP LAYOUT ====== */}
-        <div className="hidden md:flex flex-col flex-1 min-h-0">
+        <div className="hidden md:flex flex-col flex-1 min-h-0 nmc-desktop-detail-layout" data-nmc-kpi-detail-desktop>
           <div
-            className="flex flex-shrink-0 border mb-1.5"
+            className="nmc-desktop-detail-controls flex flex-shrink-0 border mb-1.5"
             style={{ height: '160px', backgroundColor: '#C0C0C0', boxShadow: '0 4px 14px rgba(0,0,0,0.4)' }}
           >
             {/* Left: poster */}
