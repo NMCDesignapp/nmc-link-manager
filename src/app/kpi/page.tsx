@@ -8613,7 +8613,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                   <tbody>
                     {tamthuSortedContracts.map((contract, index) => (
                       <tr key={`${contract.rowNo}-${contract.agentCode}-${index}`}>
-                        <td className="stt">{contract.rowNo || index + 1}</td>
+                        <td className="stt">{index + 1}</td>
                         <td className="text-left" title={contract.resolvedNhom}>{contract.resolvedNhom}</td>
                         <td className="code">{contract.agentCode || '—'}</td>
                         <td className="text-left" title={contract.agentName || ''}>{contract.agentName || '—'}</td>
