@@ -3877,7 +3877,7 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
 .kpi-app .daily-news-medal { color: #ffd76b; font-size: 14px; font-weight: 900; text-align: center; }
 .kpi-app .daily-news-value { color: #8af0c5; font-weight: 900; white-space: nowrap; }
 .kpi-app .daily-news-ticker { position: relative; height: 170px; overflow: hidden; }
-.kpi-app .daily-news-ticker-track { display: flex; flex-direction: column; gap: 0; animation: dailyNewsRoll 20s linear infinite; will-change: transform; }
+.kpi-app .daily-news-ticker-track { display: flex; flex-direction: column; gap: 0; animation: dailyNewsRoll 28s linear infinite; will-change: transform; }
 .kpi-app .daily-news-ticker-item { display: grid; grid-template-columns: 30px 78px minmax(0,1fr); gap: 7px; align-items: center; padding: 8px 0; border-bottom: 1px solid #ffffff2b; color: #eef7ff; font-size: 12px; line-height: 1.3; }
 .kpi-app .daily-news-ticker-date { color: #ffd76b; font-weight: 900; white-space: nowrap; }
 .kpi-app .daily-news-empty { padding: 10px; color: #94aec8; font-size: 10px; text-align: center; }
