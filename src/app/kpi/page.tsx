@@ -800,26 +800,28 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
 .kpi-app .tgr-target-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 10px 0; border-bottom: 1px solid #ffffff24; color: #edf7ff; font-size: 13px; }
 .kpi-app .tgr-target-row:last-child { border-bottom: 0; }
 .kpi-app .tgr-check-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.kpi-app .tgr-check-card { display: flex; align-items: center; gap: 8px; padding: 12px; border: 1px solid #6cc78a55; border-radius: 8px; background: #16344e; color: #eef7ff; font-size: 12px; font-weight: 800; }
-.kpi-app .tgr-check-card input { width: 18px; height: 18px; accent-color: #6cc78a; }
+.kpi-app .tgr-check-card { display: flex; align-items: center; gap: 9px; padding: 12px; border: 2px solid #cfa02e; border-radius: 8px; background: rgba(18,58,111,.94); color: #fff4bd; font-size: 12px; font-weight: 900; transition: background .16s, border-color .16s, color .16s, transform .16s; }
+.kpi-app .tgr-check-card.selected { background: linear-gradient(135deg, #f5c84b, #c88717); border-color: #fff2a5; color: #102f5a; transform: translateY(-1px); box-shadow: 0 5px 14px #0004; }
+.kpi-app .tgr-check-card input { width: 19px; height: 19px; accent-color: #f5c84b; }
+.kpi-app .tgr-check-card.selected input { accent-color: #123b70; }
 .kpi-app .tgr-track-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 0; }
 .kpi-app .tgr-track-switch button { min-height: 38px; border: 1px solid #d8a93b99; border-radius: 8px; background: #12305b; color: #ffe08a; font-weight: 900; cursor: pointer; }
 .kpi-app .tgr-track-switch button.active { background: linear-gradient(135deg, #e3ad25, #9d6712); color: #fff; box-shadow: 0 3px 10px #0005; }
 .kpi-app .tgr-field { display: flex; flex-direction: column; gap: 4px; }
 .kpi-app .tgr-field-label {
-  font-size: 10px; font-weight: 700; color: #8ab8e0; text-transform: uppercase;
+  font-size: 11px; font-weight: 900; color: #ffe08a; text-transform: uppercase;
   letter-spacing: .06em;
 }
-.kpi-app .tgr-field-input,
-.kpi-app .tgr-field-select {
-  height: 38px; padding: 0 12px;
-  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.15);
-  border-radius: 8px; color: #fff; font-size: 13px; font-weight: 600;
+.kpi-app .tgr-modal .tgr-field-input,
+.kpi-app .tgr-modal .tgr-field-select {
+  height: 42px; padding: 0 13px;
+  background: rgba(255,249,218,.94); border: 2px solid #d9a832;
+  border-radius: 9px; color: #123b70; font-size: 14px; font-weight: 800;
   outline: none; transition: border-color .15s;
   font-family: inherit;
 }
-.kpi-app .tgr-field-input:focus,
-.kpi-app .tgr-field-select:focus { border-color: #6cc78a; }
+.kpi-app .tgr-modal .tgr-field-input:focus,
+.kpi-app .tgr-modal .tgr-field-select:focus { border-color: #fff0a3; box-shadow: 0 0 0 3px #ffd45a55; }
 .kpi-app .tgr-field-select option {
   /* Danh sách native trên điện thoại dùng nền sáng: phải ép màu chữ tối
      để tên Nhóm không bị trắng trên nền trắng. */
@@ -854,7 +856,7 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
 .kpi-app .tgr-group-picker-option.selected { background: #1a4b3a; color: #aaf4cc; }
 .kpi-app .tgr-group-picker-code { color: #7ea6c8; font-size: 10px; font-weight: 800; white-space: nowrap; }
 .kpi-app .tgr-group-picker-option.selected .tgr-group-picker-code { color: #91dcb3; }
-.kpi-app .tgr-field-input:read-only { background: rgba(255,255,255,.03); color: #8ab8e0; }
+.kpi-app .tgr-modal .tgr-field-input:read-only { background: rgba(230,242,255,.94); color: #31547a; border-color: #8db8dc; }
 .kpi-app .tgr-field-row { display: flex; gap: 10px; }
 .kpi-app .tgr-field-row > .tgr-field { flex: 1; }
 .kpi-app .tgr-field-suffix {
@@ -8982,7 +8984,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                     <div className="tgr-target-panel-title">Bảng chỉ tiêu đăng ký</div>
                     <div className="tgr-check-grid">
                       {activeTargetRegTargets.map((target) => (
-                        <label className="tgr-check-card" key={target.id}>
+                        <label className={`tgr-check-card${targetRegSelectedTargets.includes(target.id) ? ' selected' : ''}`} key={target.id}>
                           <input
                             type="checkbox"
                             checked={targetRegSelectedTargets.includes(target.id)}
