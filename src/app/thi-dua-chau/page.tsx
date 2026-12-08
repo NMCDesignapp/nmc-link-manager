@@ -5494,9 +5494,9 @@ function ThiDuaPageInner() {
                   hideNotAchieved={hideNotAchieved}
                   reward={(g, count) => { const tier = calculateBonus(count).tier; return tier && checkSecondaryTotalCondition(g.contracts).passed ? formatBonusAmountFromContracts(tier, g.contracts, count) : null; }}
                 /> : (
-                <Table className={isEmbedMode ? 'text-sm' : 'contest-result-table'}>
+                <Table className={`${isEmbedMode ? 'text-sm' : 'contest-result-table'} table-fixed`}>
                   <TableHeader>
-                    <TableRow className="bg-emerald-800 hover:bg-emerald-800 [&>th]:whitespace-nowrap">
+                    <TableRow className="bg-emerald-800 hover:bg-emerald-800">
                       <TableHead className="text-yellow-100 text-center w-[40px] font-bold uppercase">STT</TableHead>
                       {targetType === 'nyd' ? (
                         <>
@@ -5542,9 +5542,9 @@ function ThiDuaPageInner() {
                             <TableHead className="text-yellow-100 min-w-[70px] font-bold uppercase text-center">NHÓM</TableHead>
                             <TableHead className="text-yellow-100 min-w-[55px] font-bold uppercase text-center">MÃ {groupLeaderScope === 'ttn' ? 'TTN' : 'TN'}</TableHead>
                             <TableHead className="text-yellow-100 min-w-[100px] font-bold uppercase text-center">HỌ TÊN {groupLeaderScope === 'ttn' ? 'TTN' : 'TN'}</TableHead>
-                            <TableHead className="text-yellow-100 min-w-[90px] font-bold uppercase text-center">
+                            <TableHead className="w-[120px] max-w-[120px] whitespace-normal break-words text-yellow-100 font-bold uppercase text-center leading-tight">
                               <div>{conditionType === 'tvv_pass_count' ? 'SL TVV ĐẠT CTĐK' : 'SL TVV ĐỦ ĐIỀU KIỆN'}</div>
-                              <div className="max-w-[150px] whitespace-normal break-words text-[9px] italic font-normal normal-case leading-tight text-red-400">
+                              <div className="mx-auto max-w-[110px] whitespace-normal break-words text-[9px] italic font-normal normal-case leading-tight text-red-400">
                                 {conditionType === 'pass_count_ip_afyp'
                                   ? (formatTVVPassConditions(passCountIPMin, passCountAFYPMin) ? `(${formatTVVPassConditions(passCountIPMin, passCountAFYPMin)})` : '')
                                   : referenceContestId
