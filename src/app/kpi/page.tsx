@@ -762,6 +762,9 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
   background: rgba(0,0,0,.75); backdrop-filter: blur(4px);
   display: flex; align-items: stretch; justify-content: center; padding: 0;
 }
+.kpi-app .tgr-modal.registration-view {
+  background: transparent; backdrop-filter: none; padding: 0;
+}
 .kpi-app .tgr-modal-inner {
   background-color: #062c72; background-image: linear-gradient(180deg, rgba(4,25,78,.08), rgba(4,25,78,.20)), url('/kpi-target-registration-poster.png');
   background-repeat: no-repeat; background-position: top center; background-size: 100% auto; border: 0;
@@ -8869,7 +8872,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
 
       {/* ===== TARGET REGISTRATION POPUP (Đăng ký mục tiêu tháng) ===== */}
       {targetRegOpen && (
-        <div className="tgr-modal" onClick={closeTargetReg}>
+        <div className={`tgr-modal${targetRegRole ? ' registration-view' : ''}`} onClick={closeTargetReg}>
           <div className={`tgr-modal-inner${targetRegRole ? ' registration' : ' role-picker'}`} onClick={(e) => e.stopPropagation()}>
             {!targetRegRole ? (
               <>
