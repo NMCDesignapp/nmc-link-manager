@@ -766,7 +766,7 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
   background-color: #062c72; background-image: linear-gradient(180deg, rgba(4,25,78,.08), rgba(4,25,78,.20)), url('/kpi-target-registration-poster.png');
   background-repeat: no-repeat; background-position: top center; background-size: 100% auto; border: 0;
   border-radius: 0; padding: 24px 18px 30px;
-  max-width: 720px; width: 100%; height: 100%; overflow-y: auto;
+  max-width: none; width: 100vw; min-height: 100vh; height: 100%; overflow-y: auto;
   box-shadow: 0 20px 60px rgba(0,0,0,.6);
 }
 .kpi-app .tgr-modal-title {
@@ -774,20 +774,20 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
   letter-spacing: .08em; margin-bottom: 16px; text-align: center;
 }
 .kpi-app .tgr-choice-grid {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 18px auto 0; max-width: 760px;
 }
 .kpi-app .tgr-choice-btn {
-  padding: 18px 12px; border-radius: 10px; border: 1px solid rgba(108,199,138,.30);
-  background: rgba(108,199,138,.06); color: #6cc78a;
-  font-size: 12px; font-weight: 700; cursor: pointer; transition: all .15s;
+  min-height: 150px; padding: 24px 16px; border-radius: 12px; border: 2px solid #e6b83e;
+  background: linear-gradient(180deg, rgba(9,65,145,.96), rgba(6,38,104,.96)); color: #fff;
+  font-size: 17px; font-weight: 900; cursor: pointer; transition: all .15s;
   display: flex; flex-direction: column; align-items: center; gap: 6px;
 }
 .kpi-app .tgr-choice-btn:hover {
-  background: rgba(108,199,138,.18); transform: translateY(-2px);
-  border-color: rgba(108,199,138,.60);
+  background: linear-gradient(180deg, rgba(20,91,183,.98), rgba(8,51,126,.98)); transform: translateY(-2px);
+  border-color: #ffe48a; box-shadow: 0 8px 22px rgba(0,0,0,.32);
 }
-.kpi-app .tgr-choice-btn .tgr-choice-icon { font-size: 22px; }
-.kpi-app .tgr-choice-btn .tgr-choice-sub { font-size: 9px; opacity: .7; font-weight: 500; }
+.kpi-app .tgr-choice-btn .tgr-choice-icon { font-size: 34px; }
+.kpi-app .tgr-choice-btn .tgr-choice-sub { font-size: 11px; color: #ffe08a; opacity: 1; font-weight: 700; }
 
 .kpi-app .tgr-form { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
 .kpi-app .tgr-brand { text-align: center; padding: 4px 0 18px; border-bottom: 1px solid #d8a93b66; margin-bottom: 18px; }
@@ -930,6 +930,10 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
 
 /* Mobile compact: smaller fonts/padding */
 @media (max-width: 640px) {
+  .kpi-app .tgr-modal-inner { padding: 18px 12px 24px; background-size: auto 100%; background-position: top center; }
+  .kpi-app .tgr-choice-grid { grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }
+  .kpi-app .tgr-choice-btn { min-height: 112px; padding: 16px 12px; font-size: 15px; }
+  .kpi-app .tgr-choice-btn .tgr-choice-icon { font-size: 28px; }
   .kpi-app .tgr-list-heading { grid-template-columns: 30px minmax(0, 1fr) 30px; }
   .kpi-app .tgr-list-heading-top { font-size: 20px; }
   .kpi-app .tgr-list-heading-bottom { font-size: 14px; }
@@ -8856,6 +8860,10 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
           <div className="tgr-modal-inner" onClick={(e) => e.stopPropagation()}>
             {!targetRegRole ? (
               <>
+                <div className="tgr-brand">
+                  <div className="tgr-brand-main">BAOVIET LIFE · SAO VIỆT</div>
+                  <div className="tgr-brand-sub">BẢNG ĐĂNG KÝ MỤC TIÊU THÁNG {ACTIVE_TARGET_MONTH_LABEL}</div>
+                </div>
                 <div className="tgr-modal-title">Đăng Ký Mục Tiêu Tháng {ACTIVE_TARGET_MONTH_LABEL}</div>
                 <div className="tgr-choice-grid">
                   <button
@@ -8866,8 +8874,8 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                     }}
                   >
                     <span className="tgr-choice-icon">👨‍💼</span>
-                    <span>Trưởng Nhóm</span>
-                    <span className="tgr-choice-sub">Chọn từ DS nhóm có sẵn</span>
+                    <span>TRƯỞNG NHÓM</span>
+                    <span className="tgr-choice-sub">Chọn Ban/Nhóm và chỉ tiêu</span>
                   </button>
                   <button
                     className="tgr-choice-btn"
@@ -8877,8 +8885,8 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                     }}
                   >
                     <span className="tgr-choice-icon">📋</span>
-                    <span>Cá Nhân</span>
-                    <span className="tgr-choice-sub">Nhập thông tin TVV</span>
+                    <span>TVV</span>
+                    <span className="tgr-choice-sub">Nhập thông tin và chọn chỉ tiêu</span>
                   </button>
                 </div>
                 <div className="tgr-actions" style={{ marginTop: 16 }}>
