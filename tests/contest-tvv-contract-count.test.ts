@@ -132,3 +132,17 @@ test('TTN contract tracker uses direct recruiter relation, never business-group 
   assert.deepEqual(result.memberAgentCodes, ['DIRECT']);
   assert.equal(getGroupTVVPassCountIPAFYP(result, filtered, [], directConfig, structure), 1);
 });
+
+test('ngày bắt đầu cấu hình lọc đúng TVV APM01, kể cả khi phạm vi là tất cả TVV', () => {
+  const rows = [contract('BEFORE', '1'), contract('AFTER', '1'), contract('AFTER', '2')];
+  const structure = [
+    { id: 'before', agentCode: 'BEFORE', agentName: 'Trước mốc', maBanNhom: 'G1', chucVu: 'TVV', ngayBatDau: '2026-08-31', maTVVTuyendung: '' },
+    { id: 'after-1', agentCode: 'AFTER', agentName: 'Sau mốc', maBanNhom: 'G1', chucVu: 'TVV', ngayBatDau: '2026-09-01', maTVVTuyendung: '' },
+  ];
+  const filtered = getGroupTVVContractProgress(group, rows, [], {
+    ...config,
+    countedTVVScope: 'all',
+    countedTVVStartDate: '2026-09-01',
+  }, structure);
+  assert.deepEqual(filtered.map(item => item.agentCode), ['AFTER']);
+});

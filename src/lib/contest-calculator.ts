@@ -2582,6 +2582,13 @@ export function getGroupTVVAgentCodes(
   const scope = config?.countedTVVScope || 'all';
   const startDate = config?.countedTVVStartDate ? new Date(config.countedTVVStartDate).getTime() : null;
   const eligible = (member: TVVStructMember) => {
+    // Mốc ngày cấu hình luôn có ưu tiên cao nhất, kể cả khi UI đang để phạm vi
+    // "tất cả TVV". Không được để phạm vi tổng quát bỏ qua ngày người dùng chọn.
+    if (startDate) {
+      if (!member.ngayBatDau) return false;
+      const joined = new Date(member.ngayBatDau).getTime();
+      return Number.isFinite(joined) && joined >= startDate;
+    }
     if (scope === 'all') return true;
     if (scope === 'tvvm') {
       if (!member.ngayBatDau) return false;
