@@ -788,6 +788,8 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
 }
 .kpi-app .tgr-choice-btn .tgr-choice-icon { font-size: 34px; }
 .kpi-app .tgr-choice-btn .tgr-choice-sub { font-size: 11px; color: #ffe08a; opacity: 1; font-weight: 700; }
+.kpi-app .tgr-choice-targets { width: 100%; margin-top: 5px; padding-top: 7px; border-top: 1px solid #ffffff45; color: #dff3ff; font-size: 10px; line-height: 1.45; text-align: left; font-weight: 700; }
+.kpi-app .tgr-choice-targets span { display: block; }
 
 .kpi-app .tgr-form { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
 .kpi-app .tgr-brand { text-align: center; padding: 4px 0 18px; border-bottom: 1px solid #d8a93b66; margin-bottom: 18px; }
@@ -8876,6 +8878,10 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                     <span className="tgr-choice-icon">👨‍💼</span>
                     <span>TRƯỞNG NHÓM</span>
                     <span className="tgr-choice-sub">Chọn Ban/Nhóm và chỉ tiêu</span>
+                    <span className="tgr-choice-targets">
+                      <span>• TN KTM: FYP 6,5 tỷ → 24 tỷ</span>
+                      <span>• TN Tuyển dụng: FYP 500 triệu → 1,2 tỷ / 8 → 12 TVV</span>
+                    </span>
                   </button>
                   <button
                     className="tgr-choice-btn"
@@ -8887,6 +8893,10 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                     <span className="tgr-choice-icon">📋</span>
                     <span>TVV</span>
                     <span className="tgr-choice-sub">Nhập thông tin và chọn chỉ tiêu</span>
+                    <span className="tgr-choice-targets">
+                      <span>• FYP 550 triệu - 01 vé Hạng Vàng</span>
+                      <span>• FYP 900 triệu → 3 tỷ - Hạng Bạch Kim/Kim Cương</span>
+                    </span>
                   </button>
                 </div>
                 <div className="tgr-actions" style={{ marginTop: 16 }}>
