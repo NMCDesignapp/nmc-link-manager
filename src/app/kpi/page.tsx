@@ -760,12 +760,13 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
 .kpi-app .tgr-modal {
   position: fixed; inset: 0; z-index: 200;
   background: rgba(0,0,0,.75); backdrop-filter: blur(4px);
-  display: flex; align-items: center; justify-content: center; padding: 16px;
+  display: flex; align-items: stretch; justify-content: center; padding: 0;
 }
 .kpi-app .tgr-modal-inner {
-  background: #0e1424; border: 1px solid rgba(108,199,138,.30);
-  border-radius: 14px; padding: 22px;
-  max-width: 480px; width: 100%;
+  background-color: #062c72; background-image: linear-gradient(180deg, rgba(4,25,78,.08), rgba(4,25,78,.20)), url('/kpi-target-registration-poster.png');
+  background-repeat: no-repeat; background-position: top center; background-size: 100% auto; border: 0;
+  border-radius: 0; padding: 24px 18px 30px;
+  max-width: 720px; width: 100%; height: 100%; overflow-y: auto;
   box-shadow: 0 20px 60px rgba(0,0,0,.6);
 }
 .kpi-app .tgr-modal-title {
@@ -789,6 +790,19 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
 .kpi-app .tgr-choice-btn .tgr-choice-sub { font-size: 9px; opacity: .7; font-weight: 500; }
 
 .kpi-app .tgr-form { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+.kpi-app .tgr-brand { text-align: center; padding: 4px 0 18px; border-bottom: 1px solid #d8a93b66; margin-bottom: 18px; }
+.kpi-app .tgr-brand-main { color: #f4cc62; font-size: 20px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
+.kpi-app .tgr-brand-sub { color: #86d9f4; font-size: 12px; font-weight: 800; margin-top: 5px; letter-spacing: .08em; }
+.kpi-app .tgr-target-panel { margin: 12px 0 18px; padding: 14px; border: 1px solid #d8a93b88; border-radius: 10px; background: #173352; }
+.kpi-app .tgr-target-panel-title { color: #ffe08a; font-size: 13px; font-weight: 900; text-align: center; text-transform: uppercase; margin-bottom: 10px; }
+.kpi-app .tgr-target-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 10px 0; border-bottom: 1px solid #ffffff24; color: #edf7ff; font-size: 13px; }
+.kpi-app .tgr-target-row:last-child { border-bottom: 0; }
+.kpi-app .tgr-check-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.kpi-app .tgr-check-card { display: flex; align-items: center; gap: 8px; padding: 12px; border: 1px solid #6cc78a55; border-radius: 8px; background: #16344e; color: #eef7ff; font-size: 12px; font-weight: 800; }
+.kpi-app .tgr-check-card input { width: 18px; height: 18px; accent-color: #6cc78a; }
+.kpi-app .tgr-track-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 0; }
+.kpi-app .tgr-track-switch button { min-height: 38px; border: 1px solid #d8a93b99; border-radius: 8px; background: #12305b; color: #ffe08a; font-weight: 900; cursor: pointer; }
+.kpi-app .tgr-track-switch button.active { background: linear-gradient(135deg, #e3ad25, #9d6712); color: #fff; box-shadow: 0 3px 10px #0005; }
 .kpi-app .tgr-field { display: flex; flex-direction: column; gap: 4px; }
 .kpi-app .tgr-field-label {
   font-size: 10px; font-weight: 700; color: #8ab8e0; text-transform: uppercase;
@@ -5005,11 +5019,41 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   }>({ nhom: '', maNhom: '', agentCode: '', agentName: '', position: '', afypTrieu: '', luotHD: '', note: '' });
   const [targetRegSaving, setTargetRegSaving] = useState(false);
   const [targetRegGroupPickerOpen, setTargetRegGroupPickerOpen] = useState(false);
+  const [targetRegLeaderTrack, setTargetRegLeaderTrack] = useState<'ktm' | 'tuyenDung'>('ktm');
+  const [targetRegSelectedTargets, setTargetRegSelectedTargets] = useState<string[]>([]);
+
+  const targetRegPersonalTargets = [
+    { id: 'personal-550', label: 'FYP 550 triệu - 01 vé Hạng Vàng', afyp: 550000000, luotHD: 0 },
+    { id: 'personal-900', label: 'FYP 900 triệu - 01 vé Hạng Bạch Kim', afyp: 900000000, luotHD: 0 },
+    { id: 'personal-1400', label: 'FYP 1,4 tỷ - 02 vé Hạng Bạch Kim', afyp: 1400000000, luotHD: 0 },
+    { id: 'personal-1600', label: 'FYP 1,6 tỷ - 01 vé Hạng Kim Cương', afyp: 1600000000, luotHD: 0 },
+    { id: 'personal-3000', label: 'FYP 3 tỷ - 02 vé Hạng Kim Cương', afyp: 3000000000, luotHD: 0 },
+  ];
+  const targetRegLeaderTargets = {
+    ktm: [
+      { id: 'ktm-6500', label: 'FYP 6,5 tỷ - Hạng Vàng', afyp: 6500000000, luotHD: 0 },
+      { id: 'ktm-8500', label: 'FYP 8,5 tỷ - Hạng Bạch Kim 01 vé', afyp: 8500000000, luotHD: 0 },
+      { id: 'ktm-13000', label: 'FYP 13 tỷ - Hạng Bạch Kim 02 vé', afyp: 13000000000, luotHD: 0 },
+      { id: 'ktm-15000', label: 'FYP 15 tỷ - Hạng Kim Cương 01 vé', afyp: 15000000000, luotHD: 0 },
+      { id: 'ktm-24000', label: 'FYP 24 tỷ - Hạng Kim Cương 02 vé', afyp: 24000000000, luotHD: 0 },
+    ],
+    tuyenDung: [
+      { id: 'td-500', label: 'FYP TVW mới 500 triệu', afyp: 500000000, luotHD: 0 },
+      { id: 'td-1200', label: 'FYP TVW mới 1,2 tỷ', afyp: 1200000000, luotHD: 0 },
+      { id: 'td-8', label: 'Số TV mới đạt chuẩn 8 TVV', afyp: 0, luotHD: 8 },
+      { id: 'td-12', label: 'Số TV mới đạt chuẩn 12 TVV', afyp: 0, luotHD: 12 },
+    ],
+  };
+  const activeTargetRegTargets = targetRegRole === 'tn'
+    ? targetRegLeaderTargets[targetRegLeaderTrack]
+    : targetRegPersonalTargets;
 
   const closeTargetReg = () => {
     setTargetRegOpen(false);
     setTargetRegRole(null);
     setTargetRegGroupPickerOpen(false);
+    setTargetRegSelectedTargets([]);
+    setTargetRegLeaderTrack('ktm');
     setTargetRegForm({ nhom: '', maNhom: '', agentCode: '', agentName: '', position: '', afypTrieu: '', luotHD: '', note: '' });
   };
 
@@ -5034,9 +5078,11 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
       ...prev,
       nhom: leader?.nhom || '',
       maNhom,
-      agentCode: leader?.agentCode || '',
-      agentName: leader?.agentName || '',
-      position: leader?.position || 'Trưởng nhóm',
+      ...(targetRegRole === 'tn' ? {
+        agentCode: leader?.agentCode || '',
+        agentName: leader?.agentName || '',
+        position: leader?.position || 'Trưởng nhóm',
+      } : {}),
     }));
   };
 
@@ -5047,8 +5093,11 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
       return;
     }
     if (!targetRegRole) return;
-    const afypTrieu = targetRegForm.afypTrieu.trim() ? parseFloat(targetRegForm.afypTrieu) : 0;
-    const luotHD = targetRegForm.luotHD.trim() ? parseFloat(targetRegForm.luotHD) : 0;
+    const selectedTargets = activeTargetRegTargets.filter((target) => targetRegSelectedTargets.includes(target.id));
+    const selectedAfyp = selectedTargets.reduce((max, target) => Math.max(max, target.afyp), 0);
+    const selectedLuotHD = selectedTargets.reduce((max, target) => Math.max(max, target.luotHD), 0);
+    const afypTrieu = selectedTargets.length ? selectedAfyp / 1000000 : (targetRegForm.afypTrieu.trim() ? parseFloat(targetRegForm.afypTrieu) : 0);
+    const luotHD = selectedTargets.length ? selectedLuotHD : (targetRegForm.luotHD.trim() ? parseFloat(targetRegForm.luotHD) : 0);
     if (isNaN(afypTrieu) || afypTrieu < 0 || isNaN(luotHD) || luotHD < 0) {
       alert('Mục tiêu cần là số không âm.');
       return;
@@ -8828,8 +8877,8 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                     }}
                   >
                     <span className="tgr-choice-icon">📋</span>
-                    <span>Tiền Trưởng Nhóm</span>
-                    <span className="tgr-choice-sub">Nhập tay thông tin</span>
+                    <span>Cá Nhân</span>
+                    <span className="tgr-choice-sub">Nhập thông tin TVV</span>
                   </button>
                 </div>
                 <div className="tgr-actions" style={{ marginTop: 16 }}>
@@ -8839,47 +8888,41 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
             ) : (
               <>
                 <div className="tgr-modal-title">
-                  {targetRegRole === 'tn' ? 'Đăng Ký — Trưởng Nhóm' : 'Đăng Ký — Tiền Trưởng Nhóm'}
+                  {targetRegRole === 'tn' ? 'Đăng Ký — Trưởng Nhóm' : 'Đăng Ký — Cá Nhân'}
                 </div>
                 <div className="tgr-form">
+                  <div className="tgr-field">
+                    <label className="tgr-field-label">Ban/Nhóm</label>
+                    <div className="tgr-group-picker">
+                      <button
+                        type="button"
+                        className={`tgr-group-picker-trigger${targetRegGroupPickerOpen ? ' open' : ''}`}
+                        onClick={() => setTargetRegGroupPickerOpen((open) => !open)}
+                        aria-expanded={targetRegGroupPickerOpen}
+                      >
+                        <span>{targetRegForm.nhom ? `${targetRegForm.nhom} (${targetRegForm.maNhom})` : '— Chọn ban/nhóm —'}</span>
+                        <span className="tgr-group-picker-arrow">⌄</span>
+                      </button>
+                      {targetRegGroupPickerOpen && (
+                        <div className="tgr-group-picker-menu" role="listbox" aria-label="Danh sách ban nhóm">
+                          {(rawData?.leaders || []).map((l: LeaderInfo) => (
+                            <button
+                              type="button"
+                              role="option"
+                              aria-selected={targetRegForm.maNhom === l.maNhom}
+                              className={`tgr-group-picker-option${targetRegForm.maNhom === l.maNhom ? ' selected' : ''}`}
+                              key={l.id}
+                              onClick={() => { selectTargetRegNhom(l.maNhom); setTargetRegGroupPickerOpen(false); }}
+                            >
+                              <span>{l.nhom}</span><span className="tgr-group-picker-code">{l.maNhom}</span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
                   {targetRegRole === 'tn' ? (
                     <>
-                      <div className="tgr-field">
-                        <label className="tgr-field-label">Nhóm</label>
-                        <div className="tgr-group-picker">
-                          <button
-                            type="button"
-                            className={`tgr-group-picker-trigger${targetRegGroupPickerOpen ? ' open' : ''}`}
-                            onClick={() => setTargetRegGroupPickerOpen((open) => !open)}
-                            aria-expanded={targetRegGroupPickerOpen}
-                          >
-                            <span>{targetRegForm.nhom ? `${targetRegForm.nhom} (${targetRegForm.maNhom})` : '— Chọn nhóm —'}</span>
-                            <span className="tgr-group-picker-arrow">⌄</span>
-                          </button>
-                          {targetRegGroupPickerOpen && (
-                            <div className="tgr-group-picker-menu" role="listbox" aria-label="Danh sách nhóm">
-                              {(rawData?.leaders || [])
-                                .filter((l: LeaderInfo) => {
-                                  const pos = (l.position || '').toLowerCase().trim();
-                                  if (pos.includes('tiền trưởng') || pos.includes('trưởng tổ') || pos === 'ttn') return false;
-                                  return pos.includes('trưởng nhóm') || pos.includes('trưởng ban');
-                                })
-                                .map((l: LeaderInfo) => (
-                                  <button
-                                    type="button"
-                                    role="option"
-                                    aria-selected={targetRegForm.maNhom === l.maNhom}
-                                    className={`tgr-group-picker-option${targetRegForm.maNhom === l.maNhom ? ' selected' : ''}`}
-                                    key={l.id}
-                                    onClick={() => { selectTargetRegNhom(l.maNhom); setTargetRegGroupPickerOpen(false); }}
-                                  >
-                                    <span>{l.nhom}</span><span className="tgr-group-picker-code">{l.maNhom}</span>
-                                  </button>
-                                ))}
-                            </div>
-                          )}
-                        </div>
-                      </div>
                       <div className="tgr-field">
                         <label className="tgr-field-label">Họ tên Trưởng nhóm</label>
                         <input
@@ -8897,7 +8940,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                           className="tgr-field-input"
                           value={targetRegForm.agentName}
                           onChange={(e) => setTargetRegForm((p) => ({ ...p, agentName: e.target.value }))}
-                          placeholder="Nhập họ tên Tiền trưởng nhóm"
+                          placeholder="Nhập họ tên TVV"
                         />
                       </div>
                       <div className="tgr-field">
@@ -8906,39 +8949,30 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                           className="tgr-field-input"
                           value={targetRegForm.agentCode}
                           onChange={(e) => setTargetRegForm((p) => ({ ...p, agentCode: e.target.value }))}
-                          placeholder="Nhập mã số đại lý"
+                          placeholder="Nhập mã số TVV"
                         />
                       </div>
                     </>
                   )}
-                  <div className="tgr-field">
-                    <label className="tgr-field-label">Mục tiêu đăng ký: AFYP <span>(tùy chọn)</span></label>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <input
-                        className="tgr-field-input"
-                        type="number"
-                        inputMode="decimal"
-                        value={targetRegForm.afypTrieu}
-                        onChange={(e) => setTargetRegForm((p) => ({ ...p, afypTrieu: e.target.value }))}
-                        placeholder="VD: 50"
-                        style={{ flex: 1 }}
-                      />
-                      <span className="tgr-field-suffix">triệu đồng</span>
+                  {targetRegRole === 'tn' && (
+                    <div className="tgr-track-switch" role="tablist" aria-label="Hướng chỉ tiêu trưởng nhóm">
+                      <button type="button" className={targetRegLeaderTrack === 'ktm' ? 'active' : ''} onClick={() => { setTargetRegLeaderTrack('ktm'); setTargetRegSelectedTargets([]); }}>TN KTM</button>
+                      <button type="button" className={targetRegLeaderTrack === 'tuyenDung' ? 'active' : ''} onClick={() => { setTargetRegLeaderTrack('tuyenDung'); setTargetRegSelectedTargets([]); }}>TN Tuyển dụng</button>
                     </div>
-                  </div>
-                  <div className="tgr-field">
-                    <label className="tgr-field-label">Lượt HĐ <span>(tùy chọn)</span></label>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <input
-                        className="tgr-field-input"
-                        type="number"
-                        inputMode="decimal"
-                        value={targetRegForm.luotHD}
-                        onChange={(e) => setTargetRegForm((p) => ({ ...p, luotHD: e.target.value }))}
-                        placeholder="VD: 10"
-                        style={{ flex: 1 }}
-                      />
-                      <span className="tgr-field-suffix">lượt</span>
+                  )}
+                  <div className="tgr-target-panel">
+                    <div className="tgr-target-panel-title">Bảng chỉ tiêu đăng ký</div>
+                    <div className="tgr-check-grid">
+                      {activeTargetRegTargets.map((target) => (
+                        <label className="tgr-check-card" key={target.id}>
+                          <input
+                            type="checkbox"
+                            checked={targetRegSelectedTargets.includes(target.id)}
+                            onChange={(e) => setTargetRegSelectedTargets((prev) => e.target.checked ? [...prev, target.id] : prev.filter((id) => id !== target.id))}
+                          />
+                          <span>{target.label}</span>
+                        </label>
+                      ))}
                     </div>
                   </div>
                   <div className="tgr-field">
@@ -8953,7 +8987,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                   <div className="tgr-actions">
                     <button className="tgr-btn tgr-btn-cancel" onClick={() => setTargetRegRole(null)}>← Quay lại</button>
                     <button className="tgr-btn tgr-btn-confirm" onClick={submitTargetReg} disabled={targetRegSaving}>
-                      {targetRegSaving ? 'Đang lưu...' : '✓ Xác nhận đăng ký'}
+                      {targetRegSaving ? 'Đang lưu...' : 'GỬI ĐĂNG KÝ'}
                     </button>
                   </div>
                 </div>
