@@ -2098,35 +2098,14 @@ function ThiDuaPageInner() {
       if (!Number.isFinite(joinedAt)) return false;
       return recruitedAgentEffectiveDateFrom ? joinedAt >= (scopeStart || 0) : joinedAt >= cutoff12Months;
     };
-    if (tvvStructList.length > 0) {
-      tvvStructList.forEach(member => {
-        const group = groupedData.find(item => norm(item.maNhom).toLowerCase() === norm(member.maBanNhom).toLowerCase());
-        const leaderCode = group?.leader?.agentCode || '';
-        const sourceMatches = groupLeaderScope !== 'ttn' || norm(member.maTVVTuyendung || '').toLowerCase() === norm(leaderCode).toLowerCase();
-        if (isEligible(member) && sourceMatches) add(member.maBanNhom, member.agentCode);
-      });
-    } else {
-      // Chỉ dùng dữ liệu hợp đồng như phương án dự phòng khi API Cấu trúc chưa
-      // trả dữ liệu; vẫn giữ đúng điều kiện TVVm/ngày bắt đầu và người tuyển.
-      const fallbackMembers = new Map<string, { maNhom?: string | null; agentCode?: string | null; ngayBatDau?: string | null; maTVVTuyendung?: string | null }>();
-      staffList.forEach(member => fallbackMembers.set(norm(member.agentCode || '').toLowerCase(), member));
-      contracts.forEach(contract => {
-        if (!fallbackMembers.has(norm(contract.agentCode || '').toLowerCase())) {
-          fallbackMembers.set(norm(contract.agentCode || '').toLowerCase(), {
-            maNhom: contract.maNhom,
-            agentCode: contract.agentCode,
-            ngayBatDau: contract.ngayBatDauLamViec || contract.startDate || null,
-            maTVVTuyendung: contract.recruiterCode || null,
-          });
-        }
-      });
-      fallbackMembers.forEach(member => {
-        const group = groupedData.find(item => norm(item.maNhom).toLowerCase() === norm(member.maNhom || '').toLowerCase());
-        const leaderCode = group?.leader?.agentCode || '';
-        const sourceMatches = groupLeaderScope !== 'ttn' || norm(member.maTVVTuyendung || '').toLowerCase() === norm(leaderCode).toLowerCase();
-        if (isEligible(member as TVVStructItem) && sourceMatches) add(member.maNhom, member.agentCode);
-      });
-    }
+    // APM01/Cấu trúc là nguồn duy nhất. Nếu chưa tải được thì không tự lấy
+    // hợp đồng hoặc DS khác để bù, tránh tạo kết quả sai mà không truy ra được.
+    tvvStructList.forEach(member => {
+      const group = groupedData.find(item => norm(item.maNhom).toLowerCase() === norm(member.maBanNhom).toLowerCase());
+      const leaderCode = group?.leader?.agentCode || '';
+      const sourceMatches = groupLeaderScope !== 'ttn' || norm(member.maTVVTuyendung || '').toLowerCase() === norm(leaderCode).toLowerCase();
+      if (isEligible(member) && sourceMatches) add(member.maBanNhom, member.agentCode);
+    });
     return groups;
   }, [conditionType, tvvStructList, contracts, staffList, recruitedAgentScope, recruitedAgentEffectiveDateFrom, groupLeaderScope, groupedData]);
 

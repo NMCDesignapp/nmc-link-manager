@@ -2570,7 +2570,7 @@ export function doesTVVPassReferenceContest(
   ).has(agentCode);
 }
 
-/** Danh sách TVV của nhóm luôn ưu tiên nguồn Cấu trúc; chỉ fallback khi nguồn này trống. */
+/** Danh sách TVV của nhóm lấy duy nhất từ APM01/Cấu trúc; không suy luận từ nguồn khác. */
 export function getGroupTVVAgentCodes(
   group: GroupData,
   allContracts: Contract[],
@@ -2592,26 +2592,12 @@ export function getGroupTVVAgentCodes(
     const joined = new Date(member.ngayBatDau).getTime();
     return Number.isFinite(joined) && joined >= startDate;
   };
-  if (group.memberAgentCodes && source === 'group_members') {
-    if (scope === 'all') return [...group.memberAgentCodes];
-    const allowed = new Set(tvvStructList.filter(eligible).map(member => normalizeAgentCode(member.agentCode)));
-    return [...group.memberAgentCodes].filter(code => allowed.has(normalizeAgentCode(code)));
-  }
   const sameGroup = (value?: string | null) =>
     norm(value || '').toLowerCase() === norm(group.maNhom || '').toLowerCase();
   const codes = new Set<string>();
 
-  if (tvvStructList.length > 0) {
-    for (const member of tvvStructList) {
-      if (member.agentCode && (source === 'recruited_by_leader' ? normalizeAgentCode(member.maTVVTuyendung) === normalizeAgentCode(group.leader?.agentCode) : sameGroup(member.maBanNhom)) && eligible(member)) codes.add(member.agentCode);
-    }
-  } else {
-    for (const contract of allContracts) {
-      if (contract.agentCode && sameGroup(contract.maNhom)) codes.add(contract.agentCode);
-    }
-    for (const member of staffList) {
-      if (member.agentCode && sameGroup(member.maNhom)) codes.add(member.agentCode);
-    }
+  for (const member of tvvStructList) {
+    if (member.agentCode && (source === 'recruited_by_leader' ? normalizeAgentCode(member.maTVVTuyendung) === normalizeAgentCode(group.leader?.agentCode) : sameGroup(member.maBanNhom)) && eligible(member)) codes.add(member.agentCode);
   }
   return Array.from(codes);
 }
