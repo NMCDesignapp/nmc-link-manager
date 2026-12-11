@@ -12690,7 +12690,7 @@ export default function QuanLyPage() {
   };
 
   const renderSheet = () => {
-    if (isLoading) return isInIframe ? null : <div className="nmc-kpi-embedded-internal-loader flex items-center justify-center py-20"><Loader2 className="w-8 h-8 text-emerald-400 animate-spin" /><span className="ml-3 text-emerald-300 text-sm">Đang tải...</span></div>;
+    if (isLoading) return isInIframe ? <AppLoader show /> : <div className="nmc-kpi-embedded-internal-loader flex items-center justify-center py-20"><Loader2 className="w-8 h-8 text-emerald-400 animate-spin" /><span className="ml-3 text-emerald-300 text-sm">Đang tải...</span></div>;
     // Mounted guard: khi chưa mounted (SSR hoặc hydration đầu tiên) → render skeleton
     // tránh flash bug hiện overview rồi mới switch sang sheet từ URL (?sheet=xxx)
     if (!mounted) return <div className="nmc-kpi-embedded-internal-loader flex items-center justify-center py-20"><Loader2 className="w-8 h-8 text-emerald-400 animate-spin" /><span className="ml-3 text-emerald-300 text-sm">Đang tải...</span></div>;
@@ -12721,12 +12721,7 @@ export default function QuanLyPage() {
     }
   };
 
-  if (!mounted) {
-    // KPI cha đã quản lý một loading overlay duy nhất; không render AppLoader
-    // thứ hai bên trong iframe. Trang quản lý độc lập vẫn giữ loader ban đầu.
-    if (isInIframe) return null;
-    return <AppLoader show />;
-  }
+  if (!mounted) return <AppLoader show />;
 
   return (
     <div className="nmc-management-skin h-screen flex flex-col fixed inset-0 z-50" style={{ backgroundColor: 'transparent' }}>
