@@ -11,6 +11,14 @@ for (const kpiPagePath of kpiPagePaths) {
 
   let source = fs.readFileSync(kpiPagePath, 'utf8');
 
+  // NC Link hiện mở các chương trình trực tiếp bằng router, không còn dùng
+  // iframe trung gian. Khi đó không chạy các bước vá loader của iframe cũ;
+  // nếu vẫn bắt buộc tìm marker cũ thì chính bước build sẽ làm deploy thất bại.
+  if (source.includes('router.push(`/quan-ly?sheet=${encodeURIComponent(sheet)}&from=kpi`)')) {
+    console.log(`✓ KPI linked pages: dùng điều hướng trực tiếp, bỏ qua loader iframe cũ (${path.relative(path.resolve(__dirname, '..'), kpiPagePath)}).`);
+    continue;
+  }
+
   // The Render app passes from=kpi so /quan-ly knows it is embedded and can suppress its own initial loading layers.
   const oldMainIframe = ': `/quan-ly?sheet=${kpiSheet}&admin=1`';
   const newMainIframe = ': `/quan-ly?sheet=${kpiSheet}&admin=1&from=kpi`';
