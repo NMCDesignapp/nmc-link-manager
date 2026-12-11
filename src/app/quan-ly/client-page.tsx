@@ -8795,13 +8795,6 @@ export default function QuanLyPage() {
       // Tổng hợp chính sách — grid 2 cột, mỗi ô 1 chương trình (ảnh 16:9 + tên) — SELECTION ONLY
       return (
         <div>
-          {/* Top bar: title */}
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-sm sm:text-base font-extrabold text-emerald-300 flex items-center gap-2">
-              <BookOpen className="w-4 h-4" /> TỔNG QUAN CHÍNH SÁCH
-            </h2>
-            <span className="text-[11px] text-emerald-200/60 italic">{POLICY_ITEMS.length} chính sách</span>
-          </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {POLICY_ITEMS.map(item => {
               const currentImage = policyImageLinks[item.key] || '';
@@ -10325,13 +10318,6 @@ export default function QuanLyPage() {
 
   const renderSaoVietList = () => (
     <div>
-      {/* Top bar: title + Settings button (mở modal chứa all sync/upload + poster management) */}
-      <div className="flex items-center justify-between mb-3">
-        <h2 className="text-sm sm:text-base font-extrabold text-amber-300 flex items-center gap-2">
-          <Flag className="w-4 h-4" /> THI ĐUA
-        </h2>
-      </div>
-
       {/* Chỉ các chương trình tạo từ Trang Thi Đua. Ba chương trình toàn chặng đã chuyển sang CLB Sao Việt. */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {/* ===== Saved contests từ Trang Thi Đua — tự động hiện thành card thứ 4, 5... =====
@@ -12140,10 +12126,7 @@ export default function QuanLyPage() {
   // CLB theo tháng giữ nguyên thứ tự và công thức ở phần kế tiếp.
   const renderCLBSaoVietList = () => (
     <div>
-      <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
-        <h2 className="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
-          <Award className="w-4 h-4 text-amber-300" /> TỔNG QUAN CLB SAO VIỆT
-        </h2>
+      <div className="flex items-center justify-end mb-3 gap-2 flex-wrap">
         <div className="flex items-center gap-2">
           <span className="text-[10px] text-amber-200/80 italic hidden sm:inline">
             Chỉ tiêu tự động cập nhật theo tháng hiện tại

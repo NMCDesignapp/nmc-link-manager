@@ -95,10 +95,6 @@ export function Cskk2026({ contracts, leaders, tvvMembers, groups }: Props) {
   if (!kind) {
     return (
       <section className="h-full overflow-auto p-2 text-white" data-cskk-2026>
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="flex items-center gap-2 text-sm font-extrabold text-emerald-300 sm:text-base"><BookOpen className="h-4 w-4" /> TỔNG QUAN CHÍNH SÁCH KHUYẾN KHÍCH 2026</h2>
-          <span className="text-[11px] italic text-emerald-200/60">2 chính sách</span>
-        </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {(['leader', 'tvv'] as CskkKind[]).map(itemKind => {
             const item = programInfo[itemKind];
