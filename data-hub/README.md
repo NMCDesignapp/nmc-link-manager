@@ -11,7 +11,9 @@ Data Hub chạy trên máy quản trị và là nguồn ưu tiên cho toàn bộ
 
 ## Kiến trúc production
 
-Ứng dụng web duy nhất chạy trên Render tại https://nmc-link-manager.onrender.com. Data Hub là tiến trình riêng chạy trên máy quản trị và gửi dữ liệu vào API của ứng dụng Render; cập nhật web app không tự cập nhật tiến trình Data Hub trên Windows.
+Ứng dụng web production hiện chạy trên Render tại https://nmc-link-manager-wcxi.onrender.com. Data Hub là tiến trình riêng chạy trên máy quản trị và gửi dữ liệu vào API của ứng dụng Render; cập nhật web app không tự cập nhật tiến trình Data Hub trên Windows.
+
+**Khi đổi Render host:** sửa trường `appUrl` trong file cấu hình thật `data-hub.config.json` trên máy quản trị thành URL production ở trên. Mẫu `data-hub.config.example.json` trong GitHub cũng phải phản ánh URL hiện hành. Giữ nguyên `NMC_DATA_HUB_TOKEN`, các đường dẫn Excel, sheet, state và các thiết lập nguồn. Token trên Windows phải trùng giá trị bí mật `NMC_DATA_HUB_IMPORT_TOKEN` của Web Service Render.
 
 Khi Data Hub mất kết nối, Sao Việt mất dòng đầu hoặc Tamthu báo sai số dòng, kiểm tra cấu hình local, heartbeat và trạng thái nguồn trước khi thay đổi dữ liệu production.
 
@@ -27,7 +29,7 @@ Khi Data Hub mất kết nối, Sao Việt mất dòng đầu hoặc Tamthu báo
 ## Cài đặt trên máy tính
 
 1. Cài Node.js LTS 20+.
-2. Đặt thư mục Data Hub ở vị trí cố định, ví dụ `C:\NMCDataHub`.
+2. Đặt thư mục Data Hub ở vị trí cố định, ví dụ `C:\\NMCDataHub`.
 3. Chạy:
 
 ```powershell
@@ -41,6 +43,17 @@ notepad data-hub.config.json
 6. Kiểm tra một lần bằng `npm run once`.
 7. Bật nguồn Excel bằng `npm run activate`.
 8. Khuyến nghị chạy `REPAIR-NMC-DATA-HUB.cmd` để cài launcher ẩn nền + watchdog + Startup.
+
+### Chuyển Data Hub sang Render host mới
+
+Trên máy đang chạy Data Hub, trong thư mục cài đặt thực tế (thường là `C:\\NMCDataHub`):
+
+1. Sao lưu file `data-hub.config.json` hiện tại.
+2. Chỉ đổi `appUrl` thành `https://nmc-link-manager-wcxi.onrender.com`. Không thay bằng file mẫu mới vì có thể làm mất đường dẫn Excel và cấu hình nguồn đang chạy.
+3. Giữ nguyên token; xác nhận biến Windows `NMC_DATA_HUB_TOKEN` có cùng giá trị với secret `NMC_DATA_HUB_IMPORT_TOKEN` trên Render. Không ghi token vào GitHub hoặc worklog.
+4. Chạy `npm run once` để đồng bộ thử và kiểm tra kết quả từng nguồn.
+5. Chỉ khi đồng bộ thử thành công, chạy `npm run activate` để bật nguồn Excel.
+6. Kiểm tra heartbeat/last-sync trên Main App và xác nhận dữ liệu nguồn vẫn đầy đủ. Nếu lỗi, dừng activate và khôi phục file cấu hình đã sao lưu.
 
 Mỗi 15 giây Data Hub kiểm tra checksum của file. File thay đổi sẽ được gửi lên. Khi nâng cấp quy tắc sheet-tháng v2, Data Hub tự đồng bộ lại hai nguồn doanh số một lần dù file không đổi, sau khi bản Data Hub local được cập nhật bằng `REPAIR-NMC-DATA-HUB.cmd`. Main App nhận heartbeat để hiển thị máy tính đang kết nối hay đang ngoại tuyến.
 
@@ -66,8 +79,8 @@ Windows Startup
 
 - Không cần giữ cửa sổ CMD mở.
 - Nếu `node index.mjs` thoát/crash, watchdog tự chạy lại sau vài giây.
-- Nếu nghi Data Hub bị tắt, chạy `C:\NMCDataHub\RESTART-DATA-HUB.cmd`.
-- Log local thường ở `C:\NMCDataHub\data-hub.log` và `C:\NMCDataHub\data-hub-supervisor.log`.
+- Nếu nghi Data Hub bị tắt, chạy `C:\\NMCDataHub\\RESTART-DATA-HUB.cmd`.
+- Log local thường ở `C:\\NMCDataHub\\data-hub.log` và `C:\\NMCDataHub\\data-hub-supervisor.log`.
 
 ## Sao Việt — mapping nguồn bắt buộc
 
@@ -101,4 +114,3 @@ KPI04 bổ sung Chức vụ, Ngày bắt đầu, AD và Mã ĐL tuyển dụng b
 - Phạm vi kỳ của BC02 đã được người vận hành thiết lập ngay khi tải báo cáo DMS; Data Hub **không được thay đổi phạm vi đó**. Nếu số liệu khác mẫu, dừng để đối chiếu file nguồn trước khi mở ghi.
 - Đối chiếu tối thiểu: tổng số dòng, IP, AFYP, mã TVV, ngày thu, 4 trạng thái TRỪ HỦY; phân biệt `Tamthu` hiện hành với dữ liệu `Doanhso` lịch sử. Cần đối chiếu số liệu thực tế trên Main App trước khi cho phép thay snapshot.
 - Nếu Excel mới chỉ được tải xuống máy nhưng Data Hub local chưa chạy hoặc nguồn active là Google, NC-Link **chưa có dữ liệu mới**. Xác nhận heartbeat, last-sync và kết quả từng nguồn trước khi kết luận đã tự động.
-
