@@ -5508,7 +5508,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
         {kpiAdminAuthed && QUICK_LINK_KEYS.map((_, index) => {
           const link = quickLinks[index];
           return link.title && link.url ? (
-            <div key={index} className="kpi-quick-link-item"><button type="button" className="kpi-quick-link-btn" style={{ background: `linear-gradient(135deg, ${link.color}, #071f38)` }} onClick={() => { setKpiLinkTitle(link.title); setKpiLinkUrl(link.url); setKpiEmbedLoading(true); setKpiSheet('link'); }} title={link.title}>{link.title}</button><button type="button" className="kpi-quick-link-remove" onClick={() => void removeQuickLink(index)} aria-label={`Xóa ${link.title}`} title="Xóa liên kết">×</button></div>
+            <div key={index} className="kpi-quick-link-item"><button type="button" className="kpi-quick-link-btn" style={{ background: `linear-gradient(135deg, ${link.color}, #071f38)` }} onClick={() => { setKpiLinkTitle(link.title); setKpiLinkUrl(link.url); setKpiEmbedLoading(true); setKpiSheet('link'); }} title={link.title}>{link.title}</button><button type="button" className="kpi-quick-link-remove" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.preventDefault(); event.stopPropagation(); void removeQuickLink(index); }} aria-label={`Xóa ${link.title}`} title="Xóa liên kết">×</button></div>
           ) : (
             <button key={index} type="button" className="kpi-quick-link-add" onClick={() => setQuickLinkDraft({ index, title: '', url: '', color: QUICK_LINK_COLORS[0].value })} aria-label={`Thêm liên kết ${index + 1}`}>＋</button>
           );
