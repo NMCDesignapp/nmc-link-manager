@@ -9173,7 +9173,7 @@ export default function QuanLyPage() {
 
           {/* Middle: bảng chi tiết */}
           <div
-            className="flex-none overflow-auto border bg-white policy-detail-table-wrapper"
+            className="flex-1 min-h-0 overflow-auto border bg-white policy-detail-table-wrapper"
             style={{ borderColor: '#9CA3AF', boxShadow: '0 4px 14px rgba(0,0,0,0.4)' }}
             data-policy-table={policyOpen}
             onClick={(e) => {
@@ -9221,6 +9221,23 @@ export default function QuanLyPage() {
                 background-color: #FEF3C7 !important;
                 color: #92400E !important;
                 font-weight: 700 !important;
+              }
+              @media (min-width: 768px) {
+                .nmc-desktop-detail-layout { min-height: 0; }
+                .nmc-desktop-detail-layout .nmc-desktop-detail-controls { height: 220px !important; }
+                .nmc-desktop-detail-layout .nmc-desktop-detail-filters { gap: 8px !important; padding: 12px !important; }
+                .nmc-desktop-detail-layout .nmc-desktop-detail-filters::before { content: 'BỘ LỌC VÀ TỔNG HỢP'; display: block; color: #1f2937; font-size: 15px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
+                .nmc-desktop-detail-layout .nmc-desktop-detail-filters > div:first-child { min-height: 62px; gap: 8px !important; }
+                .nmc-desktop-detail-layout .nmc-desktop-detail-filters > div:first-child p:first-child { font-size: 11px !important; }
+                .nmc-desktop-detail-layout .nmc-desktop-detail-filters > div:first-child p:last-child { font-size: 22px !important; }
+                .nmc-desktop-detail-layout .nmc-desktop-detail-filters > div:last-child { min-height: 82px; padding: 10px !important; gap: 8px !important; flex-wrap: wrap; }
+                .nmc-desktop-detail-layout .nmc-desktop-detail-filters > div:last-child::before { content: 'THỜI GIAN VÀ NHÓM'; display: block; flex: 0 0 100%; color: #d1fae5; font-size: 12px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
+                .nmc-desktop-detail-layout .policy-month-trigger,
+                .nmc-desktop-detail-layout .nmc-desktop-detail-filters > div:last-child > .relative button { min-height: 42px !important; font-size: 14px !important; padding: 8px 12px !important; }
+                .nmc-desktop-detail-layout .nmc-desktop-detail-filters > div:last-child > .policy-month-popup,
+                .nmc-desktop-detail-layout .nmc-desktop-detail-filters > div:last-child > .relative { flex: 1 1 calc(50% - 8px); }
+                .nmc-desktop-detail-layout .nmc-desktop-detail-filters [data-nmc-multi-group-menu] { left: 50% !important; right: 0 !important; }
+                .nmc-desktop-detail-layout .policy-detail-table-wrapper { flex: 1 1 auto; min-height: 0; }
               }
             `}} />
             {renderPolicyContent(policyOpen)}
@@ -10461,7 +10478,7 @@ export default function QuanLyPage() {
     // Shared table block
     const tableBlock = (
       <div
-         className="flex-none overflow-auto border bg-white saoviet-detail-table-wrapper"
+        className="flex-1 min-h-0 overflow-auto border bg-white saoviet-detail-table-wrapper"
         style={{ borderColor: '#9CA3AF', boxShadow: '0 4px 14px rgba(0,0,0,0.4)' }}
         data-saoviet-table={program}
         onClick={(e) => {
@@ -10509,6 +10526,16 @@ export default function QuanLyPage() {
             background-color: #FED7AA !important;
             color: #7C2D12 !important;
             font-weight: 700 !important;
+          }
+          @media (min-width: 768px) {
+            .nmc-desktop-detail-layout { min-height: 0; }
+            .nmc-desktop-detail-layout .nmc-desktop-detail-controls { height: 220px !important; }
+            .nmc-desktop-detail-layout .nmc-desktop-detail-filters { justify-content: flex-start !important; gap: 12px !important; padding: 16px !important; }
+            .nmc-desktop-detail-layout .nmc-desktop-detail-filters::before { content: 'BỘ LỌC'; display: block; color: #451a03; font-size: 15px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+            .nmc-desktop-detail-layout .nmc-desktop-detail-filters > div > span { font-size: 12px !important; margin-bottom: 5px !important; }
+            .nmc-desktop-detail-layout .nmc-desktop-detail-filters > div > button,
+            .nmc-desktop-detail-layout .nmc-desktop-detail-filters input { min-height: 42px !important; font-size: 14px !important; padding: 8px 12px !important; }
+            .nmc-desktop-detail-layout .saoviet-detail-table-wrapper { flex: 1 1 auto; min-height: 0; }
           }
         `}} />
         {tableJsx}
@@ -11176,7 +11203,7 @@ export default function QuanLyPage() {
     // Shared table block (mobile + desktop)
     const tableBlock = (
       <div
-         className="flex-none overflow-auto border bg-white clbsv-detail-table-wrapper"
+        className="flex-1 min-h-0 overflow-auto border bg-white clbsv-detail-table-wrapper"
         style={{ borderColor: '#3B82F6' }}
         onClick={(e) => {
           const row = (e.target as HTMLElement).closest<HTMLTableRowElement>('tbody tr');
@@ -11212,6 +11239,15 @@ export default function QuanLyPage() {
             color: #DC2626 !important;
             font-style: italic !important;
             font-weight: 400 !important;
+          }
+          @media (min-width: 768px) {
+            [data-nmc-kpi-detail-desktop] { min-height: 0; }
+            [data-nmc-kpi-detail-desktop] > div:first-child { height: 220px !important; }
+            [data-nmc-kpi-detail-desktop] > div:first-child > div:last-child { justify-content: flex-start !important; gap: 12px !important; padding: 16px !important; }
+            [data-nmc-kpi-detail-desktop] > div:first-child > div:last-child::before { content: 'BỘ LỌC'; display: block; color: #172554; font-size: 15px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+            [data-nmc-kpi-detail-desktop] > div:first-child > div:last-child > div > button,
+            [data-nmc-kpi-detail-desktop] > div:first-child > div:last-child input { min-height: 42px !important; font-size: 14px !important; padding: 8px 12px !important; }
+            [data-nmc-kpi-detail-desktop] .clbsv-detail-table-wrapper { flex: 1 1 auto; min-height: 0; }
           }
         `}} />
         {tableJsx}
