@@ -3915,6 +3915,22 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
 .kpi-app .daily-news-ticker-item { display: grid; grid-template-columns: 30px 78px minmax(0,1fr); gap: 7px; align-items: center; padding: 8px 0; border-bottom: 1px solid #ffffff2b; color: #eef7ff; font-size: 12px; line-height: 1.3; }
 .kpi-app .daily-news-ticker-date { color: #ffd76b; font-weight: 900; white-space: nowrap; }
 .kpi-app .daily-news-empty { padding: 10px; color: #94aec8; font-size: 10px; text-align: center; }
+.kpi-app .kpi-quick-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; margin: 0; }
+.kpi-app .kpi-quick-link-btn,
+.kpi-app .kpi-quick-link-add { min-width: 0; min-height: 48px; padding: 8px 10px; border: 1px solid rgba(70,190,230,.45); border-radius: 10px; background: linear-gradient(135deg, #15577a, #0a3858); color: #f0fbff; font: inherit; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; box-shadow: 0 6px 14px #00000030, inset 0 1px 0 #ffffff1a; }
+.kpi-app .kpi-quick-link-btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
+.kpi-app .kpi-quick-link-add { border-style: dashed; border-color: #62d7d0; background: rgba(13,104,112,.35); color: #9fffea; font-size: 27px; line-height: 1; }
+.kpi-app .kpi-quick-link-add:hover { background: rgba(13,140,145,.55); }
+.kpi-app .kpi-quick-link-modal { position: fixed; inset: 0; z-index: 500; display: flex; align-items: center; justify-content: center; padding: 18px; background: rgba(1,10,20,.72); backdrop-filter: blur(5px); }
+.kpi-app .kpi-quick-link-card { width: min(420px, 100%); padding: 18px; border: 1px solid #42d5c1; border-radius: 14px; background: #102b40; box-shadow: 0 24px 70px #000a; }
+.kpi-app .kpi-quick-link-card h2 { margin: 0 0 14px; color: #d8fff5; font-size: 16px; font-weight: 900; }
+.kpi-app .kpi-quick-link-card label { display: block; margin-top: 10px; color: #a7d6d8; font-size: 11px; font-weight: 800; text-transform: uppercase; }
+.kpi-app .kpi-quick-link-card input { width: 100%; margin-top: 5px; padding: 10px 11px; border: 1px solid #39758a; border-radius: 8px; background: #071a2b; color: #f2ffff; font: inherit; font-size: 13px; outline: none; }
+.kpi-app .kpi-quick-link-card-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.kpi-app .kpi-quick-link-card-actions button { padding: 9px 14px; border-radius: 8px; font: inherit; font-size: 12px; font-weight: 900; cursor: pointer; }
+.kpi-app .kpi-quick-link-cancel { background: #263d50; color: #c4d6e1; }
+.kpi-app .kpi-quick-link-save { background: #0d9b75; color: #fff; }
+@media (min-width: 900px) { .kpi-app .kpi-quick-links { grid-column: 1 / -1; grid-row: 4; } .kpi-app .split-center > .afyp-chart-wrap { grid-row: 5 !important; } .kpi-app .split-center > .daily-news { grid-row: 5 !important; } .kpi-app .split-center > .kpi-contest-notice { grid-row: 6 !important; } .kpi-app .split-center > .desktop-honour-layout { grid-row: 6 !important; } }
 @keyframes dailyNewsRoll { from { transform: translateY(0); } to { transform: translateY(-50%); } }
 @media (max-width: 640px) {
   .kpi-app .daily-news { margin: 12px 0 16px; }
@@ -3928,7 +3944,7 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
 @media (min-width: 900px) {
   .kpi-app .split-center {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
-    grid-template-rows: auto auto auto minmax(220px, 1fr) minmax(180px, 1fr);
+    grid-template-rows: auto auto auto auto minmax(220px, 1fr) minmax(180px, 1fr);
     align-items: stretch !important;
   }
   .kpi-app .split-center > .region-divider {
@@ -4534,7 +4550,9 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   // sẽ được mở NGAY TRONG KPI app bằng iframe overlay đến /quan-ly?sheet=xxx&from=kpi.
   // /quan-ly đã có logic ẩn sidebar + nút Cài đặt khi from=kpi → user chỉ xem đúng sheet đó.
   // State default 'home' để tránh hydration mismatch (SSR cũng render 'home').
-  const [kpiSheet, setKpiSheet] = useState<'home' | 'saoviet' | 'report' | 'clb-saoviet' | 'cskk-2026'>('home');
+  const [kpiSheet, setKpiSheet] = useState<'home' | 'saoviet' | 'report' | 'clb-saoviet' | 'cskk-2026' | 'link'>('home');
+  const [kpiLinkUrl, setKpiLinkUrl] = useState('');
+  const [kpiLinkTitle, setKpiLinkTitle] = useState('Liên kết');
   // Cache-buster timestamp — mỗi lần mở sheet sẽ sinh timestamp mới để iframe
   // luôn fetch HTML mới nhất, tránh bị SW cache hoặc HTTP cache serving stale content.
   const kpiIframeRef = useRef<HTMLIFrameElement>(null);
@@ -4577,7 +4595,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
     const handleEmbeddedReady = (event: MessageEvent) => {
       if (event.source !== kpiIframeRef.current?.contentWindow) return;
       if (event.data?.type !== 'nmc:kpi-embedded-ready') return;
-      if (event.data?.sheet !== kpiSheet) return;
+      if (kpiSheet === 'link' || event.data?.sheet !== kpiSheet) return;
       setKpiEmbedLoading(false);
     };
     window.addEventListener('message', handleEmbeddedReady);
@@ -5430,6 +5448,49 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   const noticeContent = (onlineSettings['kpi-notice-content'] || '').trim();
   const noticeEnabled = onlineSettings['kpi-notice-enabled'] !== '0'; // default true
   const targetRegistrationOpen = onlineSettings['kpi-target-registration-open'] !== '0';
+
+  type KpiQuickLink = { title: string; url: string };
+  const QUICK_LINK_KEYS = Array.from({ length: 6 }, (_, index) => `kpi-quick-link-${index + 1}`);
+  const [quickLinkDraft, setQuickLinkDraft] = useState<{ index: number; title: string; url: string } | null>(null);
+  const quickLinks = useMemo<KpiQuickLink[]>(() => QUICK_LINK_KEYS.map(key => {
+    try {
+      const value = JSON.parse(onlineSettings[key] || '{}');
+      return { title: String(value.title || '').trim(), url: String(value.url || '').trim() };
+    } catch { return { title: '', url: '' }; }
+  }), [onlineSettings]);
+  const saveQuickLink = useCallback(async () => {
+    if (!kpiAdminAuthed || !quickLinkDraft) return;
+    const { index, title, url } = quickLinkDraft;
+    const normalizedUrl = url.trim();
+    if (title.trim() && !/^https?:\/\//i.test(normalizedUrl)) { alert('Link kết phải bắt đầu bằng http:// hoặc https://'); return; }
+    const value = JSON.stringify({ title: title.trim(), url: normalizedUrl });
+    const key = QUICK_LINK_KEYS[index];
+    try {
+      const response = await fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ [key]: value }) });
+      const body = await response.json().catch(() => null);
+      if (!response.ok || !body?.success) throw new Error('save failed');
+      setOnlineSettings(previous => ({ ...previous, [key]: value }));
+      setQuickLinkDraft(null);
+    } catch { alert('Không thể lưu liên kết. Vui lòng thử lại.'); }
+  }, [kpiAdminAuthed, quickLinkDraft]);
+
+  const renderQuickLinks = (visibilityClass: string) => {
+    const visible = quickLinks.filter(link => link.title && link.url);
+    if (!kpiAdminAuthed && visible.length === 0) return null;
+    return (
+      <section className={`kpi-quick-links ${visibilityClass}`} aria-label="Liên kết nhanh">
+        {kpiAdminAuthed && QUICK_LINK_KEYS.map((_, index) => {
+          const link = quickLinks[index];
+          return link.title && link.url ? (
+            <button key={index} type="button" className="kpi-quick-link-btn" onClick={() => { setKpiLinkTitle(link.title); setKpiLinkUrl(link.url); setKpiEmbedLoading(true); setKpiSheet('link'); }} title={link.title}>{link.title}</button>
+          ) : (
+            <button key={index} type="button" className="kpi-quick-link-add" onClick={() => setQuickLinkDraft({ index, title: '', url: '' })} aria-label={`Thêm liên kết ${index + 1}`}>＋</button>
+          );
+        })}
+        {!kpiAdminAuthed && visible.map((link, index) => <button key={index} type="button" className="kpi-quick-link-btn" onClick={() => { setKpiLinkTitle(link.title); setKpiLinkUrl(link.url); setKpiEmbedLoading(true); setKpiSheet('link'); }} title={link.title}>{link.title}</button>)}
+      </section>
+    );
+  };
 
   const NOW = useMemo(() => new Date(), []);
   const CUR_YEAR = NOW.getFullYear();
@@ -7007,6 +7068,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
               {kpiSheet === 'report' && (<><BookOpen size={16} /> <span>Chính Sách 2026</span></>)}
                {kpiSheet === 'cskk-2026' && (<><BookOpen size={16} /> <span>Chính Sách Khuyến Khích 2026</span></>)}
               {kpiSheet === 'clb-saoviet' && (<><Star size={16} /> <span>CLB Sao Việt</span></>)}
+              {kpiSheet === 'link' && (<><span aria-hidden="true">↗</span> <span>{kpiLinkTitle}</span></>)}
             </div>
             {/* Nút "Mở trong tab mới": chỉ hiện ở KPI0 (admin).
                 KPI tách (standalone) ẩn vì user không được mở /quan-ly trực tiếp. */}
@@ -7015,7 +7077,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                 type="button"
                 className="kpi-embed-open"
                 onClick={() => {
-                  const url = buildMainUrl(`/quan-ly?sheet=${kpiSheet}&admin=1&from=kpi`);
+                  const url = kpiSheet === 'link' ? kpiLinkUrl : buildMainUrl(`/quan-ly?sheet=${kpiSheet}&admin=1&from=kpi`);
                   window.open(url, '_blank', 'noopener,noreferrer');
                 }}
                 aria-label="Mở trong tab mới"
@@ -7039,14 +7101,15 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
             <iframe
               ref={kpiIframeRef}
               key={kpiSheet}
-              src={buildMainUrl('/quan-ly?sheet=' + kpiSheet + (standalone ? '&from=kpi' : '&admin=1&from=kpi'))}
-              title={kpiSheet === 'saoviet' ? 'Thi đua' : kpiSheet === 'report' ? 'Chính Sách 2026' : kpiSheet === 'cskk-2026' ? 'Chính Sách Khuyến Khích 2026' : 'CLB Sao Việt'}
+              src={kpiSheet === 'link' ? kpiLinkUrl : buildMainUrl('/quan-ly?sheet=' + kpiSheet + (standalone ? '&from=kpi' : '&admin=1&from=kpi'))}
+              title={kpiSheet === 'link' ? kpiLinkTitle : kpiSheet === 'saoviet' ? 'Thi đua' : kpiSheet === 'report' ? 'Chính Sách 2026' : kpiSheet === 'cskk-2026' ? 'Chính Sách Khuyến Khích 2026' : 'CLB Sao Việt'}
               className="kpi-embed-iframe"
               loading="eager"
               allow="fullscreen"
               onLoad={() => {
                 // KPI_LINKED_MIN_VISIBLE_MS chỉ còn là mốc tương thích build;
                 // không được dùng để ẩn loading trước khi sheet báo sẵn sàng.
+                if (kpiSheet === 'link') setKpiEmbedLoading(false);
               }}
               // /quan-ly tự gửi nmc:kpi-embedded-ready sau khi dữ liệu và nội dung
               // chương trình đã render xong; không ẩn loading chỉ vì iframe đã load HTML.
@@ -7058,6 +7121,17 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
               }}
             />
           </div>
+        </div>
+      )}
+
+      {quickLinkDraft && kpiAdminAuthed && (
+        <div className="kpi-quick-link-modal" role="dialog" aria-modal="true" aria-label="Thêm liên kết nhanh">
+          <form className="kpi-quick-link-card" onSubmit={(event) => { event.preventDefault(); void saveQuickLink(); }}>
+            <h2>Thêm liên kết nhanh</h2>
+            <label>Tiêu đề nút<input autoFocus value={quickLinkDraft.title} onChange={(event) => setQuickLinkDraft({ ...quickLinkDraft, title: event.target.value })} placeholder="Ví dụ: Tra cứu hợp đồng" /></label>
+            <label>Link kết<input value={quickLinkDraft.url} onChange={(event) => setQuickLinkDraft({ ...quickLinkDraft, url: event.target.value })} placeholder="https://..." /></label>
+            <div className="kpi-quick-link-card-actions"><button type="button" className="kpi-quick-link-cancel" onClick={() => setQuickLinkDraft(null)}>Hủy</button><button type="submit" className="kpi-quick-link-save">Lưu liên kết</button></div>
+          </form>
         </div>
       )}
 
@@ -7587,6 +7661,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                     </div>
                   </div>
                 {/* Desktop: biểu đồ và vinh danh hiển thị song song */}
+                {renderQuickLinks('desktop-only')}
                 {renderDailyNews('desktop-only')}
                 <KpiContestNotice />
                 <div className="desktop-honour-layout">
