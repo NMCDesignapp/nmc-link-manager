@@ -366,6 +366,14 @@ async function readContests(request: NextRequest) {
     }
     return true;
   });
+  // Danh sách tóm tắt chỉ dùng để dựng các thẻ chương trình. Không cần đọc
+  // toàn bộ cấu hình/ảnh trạng thái của từng chương trình ở bước này; phần
+  // chi tiết sẽ tải theo id khi người dùng bấm vào thẻ. Trả sớm giúp KPI và
+  // Thi đua không hiện "chưa có chương trình" trong lúc các truy vấn phụ còn
+  // đang chờ hoặc bị chậm do cơ sở dữ liệu miễn phí.
+  if (summary) {
+    return NextResponse.json(scopedContests.map(summaryWithPosterUrl), { headers: noStore });
+  }
   const scopedWithState = await loadContestStates(scopedContests as any[]);
   const scopedWithScope = await loadRecruitedAgentScopes(scopedWithState);
   const scopedWithGroupLeaderScope = await loadGroupLeaderScopes(scopedWithScope);
@@ -373,9 +381,6 @@ async function readContests(request: NextRequest) {
   const scopedWithRecruitment = await loadRecruitmentConfigs(scopedWithRecruitEffectiveDate);
   const scopedWithExtraCount = await loadExtraContractCount(scopedWithRecruitment);
   const scopedWithIssueEnd = await loadIssueEndDates(scopedWithExtraCount);
-  if (summary) {
-    return NextResponse.json(scopedWithIssueEnd.map(summaryWithPosterUrl), { headers: noStore });
-  }
   const normalized = await Promise.all(scopedWithIssueEnd.map((contest: any) => normalizePoster(contest)));
   return NextResponse.json(normalized, { headers: noStore });
 }
