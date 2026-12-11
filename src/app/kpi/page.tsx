@@ -4459,7 +4459,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  const [view, setView] = useState<'main' | 'detail' | 'calendar' | 'target-reg-list' | 'tamthu-detail'>('main');
+  const [view, setView] = useState<'main' | 'detail' | 'calendar' | 'tamthu-detail'>('main');
   const [tamthuNhomFilter, setTamthuNhomFilter] = useState('');
   const [tamthuNameFilter, setTamthuNameFilter] = useState('');
   const [tamthuMonthKey, setTamthuMonthKey] = useState(() => { const now = new Date(); return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`; });
@@ -7439,18 +7439,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                 </div>
               )}
 
-              {/* === ĐĂNG KÝ MỤC TIÊU THÁNG (button) ===
-                  User request: button bấm → popup chọn TN/TTN → form đăng ký. */}
-              <div className="target-reg-section mobile-only">
-                <div className="target-reg-actions">
-                  <button className="target-reg-btn" onClick={openTargetRegistration}>
-                    ★ Đăng Ký Mục Tiêu Tháng {ACTIVE_TARGET_MONTH_LABEL}
-                  </button>
-                  <button className="target-reg-btn target-reg-list-btn" onClick={() => { setView('target-reg-list'); window.scrollTo({ top: 0, behavior: 'auto' }); }}>
-                    DS Đã Đăng Ký
-                  </button>
-                </div>
-              </div>
+              {/* Đã gỡ chức năng đăng ký mục tiêu. */}
 
               {/* Desktop Split Layout: 2 cột — TRÁI (3fr): 5 nút nav + công ty + biểu đồ | PHẢI (1fr): 4 phòng dọc (bằng nhau, fill height) */}
               <div className="desktop-split">
@@ -7603,17 +7592,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                         <div className="honour-divider" aria-hidden="true" />
                       </div>
                     )}
-                    {/* Target registration button */}
-                    <div className="target-reg-section">
-                      <div className="target-reg-actions">
-                        <button className="target-reg-btn" onClick={openTargetRegistration}>
-                          ★ Đăng Ký Mục Tiêu Tháng {ACTIVE_TARGET_MONTH_LABEL}
-                        </button>
-                        <button className="target-reg-btn target-reg-list-btn" onClick={() => { setView('target-reg-list'); window.scrollTo({ top: 0, behavior: 'auto' }); }}>
-                          DS Đã Đăng Ký
-                        </button>
-                      </div>
-                    </div>
+                    {/* Đã gỡ chức năng đăng ký mục tiêu. */}
                   </div>
                 </div>
                 </div>
@@ -7629,27 +7608,6 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                 </button>
                   <button type="button" className="cskk-region-btn" onClick={(event) => { event.stopPropagation(); openKpiSheet('cskk-2026'); }} aria-label="Mở Chính sách khuyến khích 2026">
                     CHÍNH SÁCH KHUYẾN KHÍCH 2026
-                  </button>
-                  <button
-                    type="button"
-                    className="desktop-target-inline"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      openTargetRegistration();
-                    }}
-                  >
-                    ★ Đăng Ký Mục Tiêu Tháng {ACTIVE_TARGET_MONTH_LABEL}
-                  </button>
-                  <button
-                    type="button"
-                    className="desktop-target-inline desktop-target-list-inline"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      setView('target-reg-list');
-                      window.scrollTo({ top: 0, behavior: 'auto' });
-                    }}
-                  >
-                    DS Đã Đăng Ký
                   </button>
                 </div>
                 <KpiContestNotice />

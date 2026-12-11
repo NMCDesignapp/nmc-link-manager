@@ -162,7 +162,6 @@ export default function HomeCommandCenter() {
   const categories = useMemo(() => Array.isArray(categoriesData) ? categoriesData : [], [categoriesData])
   const settingsMap = settings as unknown as Record<string, string>
   const maintenanceEnabled = settingsMap[MAINTENANCE_KEY] === '1'
-  const targetRegistrationOpen = settingsMap['kpi-target-registration-open'] !== '0'
   const noticeEnabled = settingsMap['kpi-notice-enabled'] !== '0'
 
   const [selectedLink, setSelectedLink] = useState<Link | null>(null)
@@ -278,21 +277,6 @@ export default function HomeCommandCenter() {
     try { sessionStorage.removeItem('kpi_admin_authed') } catch {}
   }
 
-  const toggleTargetRegistration = async () => {
-    const next = !targetRegistrationOpen
-    mutate('/api/settings', (current: Record<string, string> | undefined) => ({ ...(current || {}), 'kpi-target-registration-open': next ? '1' : '0' }), false)
-    const response = await fetch('/api/settings', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ 'kpi-target-registration-open': next ? '1' : '0' }),
-    })
-    if (!response.ok) mutate('/api/settings')
-    try {
-      const channel = new BroadcastChannel('nmc-kpi-settings')
-      channel.postMessage({ key: 'kpi-target-registration-open', value: next ? '1' : '0' })
-      channel.close()
-    } catch {}
-  }
 
   const saveNotice = async () => {
     setNoticeSaving(true)
@@ -368,7 +352,6 @@ export default function HomeCommandCenter() {
               ) : (
                 <>
                   <button onClick={() => setIsSettingsOpen(true)} className="grid h-8 w-8 place-items-center rounded-full border border-[#4b6e82] bg-[#214355] text-[#d2e6ee]" aria-label="Cài đặt" title="Cài đặt"><Settings className="h-3.5 w-3.5" /></button>
-                  <button onClick={toggleTargetRegistration} className="grid h-8 w-8 place-items-center rounded-full border border-[#4b6e82] bg-[#214355] text-[#d2e6ee]" aria-label="Khóa hoặc mở đăng ký mục tiêu" title={targetRegistrationOpen ? 'Đăng ký mục tiêu đang mở' : 'Đăng ký mục tiêu đang khóa'}>{targetRegistrationOpen ? <Unlock className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />}</button>
                   <button onClick={() => setNoticeOpen(true)} className="relative grid h-8 w-8 place-items-center rounded-full border border-[#4b6e82] bg-[#214355] text-[#d2e6ee]" aria-label="Thông báo KPI" title="Thông báo KPI"><Bell className="h-3.5 w-3.5" />{noticeEnabled && noticeContent && <span className="absolute right-0.5 top-0.5 h-1.5 w-1.5 rounded-full bg-[#e0a52f]" />}</button>
                 </>
               )}

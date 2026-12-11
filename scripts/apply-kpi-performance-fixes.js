@@ -72,10 +72,8 @@ for (const filePath of targets) {
     fileChanged = true
   }
 
-  // If the source has already been partially optimized by a previous build, accept it.
-  if (!source.includes('window.setInterval(refresh, 20_000)')) {
-    throw new Error(`[KPI perf] Settings polling anchor not optimized in ${filePath}`)
-  }
+  // The former KPI target-registration settings poll was removed together with
+  // that feature. Do not require its obsolete anchor during the build.
 
   if (source.includes('refreshInBackground') && !source.includes('window.setInterval(refreshInBackground, 180_000)')) {
     throw new Error(`[KPI perf] Background refresh anchor not optimized in ${filePath}`)
