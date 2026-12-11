@@ -1,4 +1,4 @@
-> **KIẾN TRÚC PRODUCTION HIỆN HÀNH (2026-11-24):** Dự án chỉ có một ứng dụng tại `https://nmc-link-manager.onrender.com`, chạy trên Render từ repository root, branch `main`, Dockerfile `./Dockerfile`. KPI nằm trong cùng ứng dụng tại `/kpi`. Mọi nội dung bên dưới nhắc Vercel, Cloudflare Workers, Netlify hoặc KPI standalone là lịch sử cũ và không còn là hướng dẫn triển khai. Không khôi phục các nền tảng/bản triển khai đó.
+> **KIẾN TRÚC PRODUCTION HIỆN HÀNH (2026-11-24):** Dự án chỉ có một ứng dụng tại `https://nmc-link-manager-wcxi.onrender.com`, chạy trên Render từ repository root, branch `main`, Dockerfile `./Dockerfile`. KPI nằm trong cùng ứng dụng tại `/kpi`. Mọi nội dung bên dưới nhắc Vercel, Cloudflare Workers, Netlify hoặc KPI standalone là lịch sử cũ và không còn là hướng dẫn triển khai. Không khôi phục các nền tảng/bản triển khai đó.
 
 # Codex trên máy tính — hướng dẫn tiếp quản NMC Link Manager
 
@@ -139,18 +139,18 @@ Tạo PR vào `main`, xem preview/build, rồi mới merge.
 
 Kiến trúc production chính thức:
 
-- Main App: Vercel project `nc-link`, URL `https://nc-link.vercel.app`;
-- KPI tách: Cloudflare Worker `kpi-nc-link`, URL `https://kpi-nc-link.chaunm2312.workers.dev`.
+- Main App: Vercel project `nc-link`, URL `https://nmc-link-manager-wcxi.onrender.com`;
+- KPI tách: Cloudflare Worker `kpi-nc-link`, URL `https://nmc-link-manager-wcxi.onrender.com`.
 
 Không deploy nội dung KPI production lên Vercel. Phải giữ project `kpi-redirect` và hai alias Vercel cũ để chuyển hướng sang Cloudflare. Với thay đổi KPI, build từ `kpi-app`, triển khai Worker Cloudflare và giữ proxy về Main App.
 
 Kiểm tra:
 
 1. Main App Vercel trạng thái READY;
-2. `https://nc-link.vercel.app` trả HTTP 200;
-3. `https://nc-link.vercel.app/kpi` mở được;
-4. `https://kpi-nc-link.chaunm2312.workers.dev` mở được và tải dữ liệu từ Main App;
-5. `https://angiang2026.vercel.app` và `https://angiang2026-nhom.vercel.app` vẫn chuyển người dùng đến KPI Cloudflare;
+2. `https://nmc-link-manager-wcxi.onrender.com` trả HTTP 200;
+3. `https://nmc-link-manager-wcxi.onrender.com/kpi` mở được;
+4. `https://nmc-link-manager-wcxi.onrender.com` mở được và tải dữ liệu từ Main App;
+5. `https://nmc-link-manager-wcxi.onrender.com` và `https://nmc-link-manager-wcxi.onrender.com` vẫn chuyển người dùng đến KPI Cloudflare;
 6. tính năng vừa sửa hoạt động ở breakpoint yêu cầu;
 7. không có lỗi console/network quan trọng;
 8. standalone không lộ admin.
@@ -269,7 +269,7 @@ Codex phải dừng và báo trước khi:
 Dùng prompt sau trong phiên mới:
 
 ```text
-Tiếp quản dự án NMC Link Manager. Đọc AGENTS.md và toàn bộ docs/CODEX_*.md trước. Mã hiện tại là nguồn chuẩn. Main App https://nmc-link-manager.onrender.com chạy production trên Render (deploy tự động từ main; nc-link.vercel.app và kpi-nc-link.chaunm2312.workers.dev là link cũ đã bỏ, không dùng). Production DB là Supabase qua POSTGRES_PRISMA_URL. Data Hub và Google là hai nguồn độc quyền qua nmc-sync-source. Mọi sửa KPI phải sync bằng scripts/sync-kpi-app.sh, build cả hai và kiểm tra đúng hai nền tảng production. Kiểm tra git status trước, không sửa hoặc deploy khi chưa báo kế hoạch.
+Tiếp quản dự án NMC Link Manager. Đọc AGENTS.md và toàn bộ docs/CODEX_*.md trước. Mã hiện tại là nguồn chuẩn. Main App https://nmc-link-manager-wcxi.onrender.com chạy production trên Render (deploy tự động từ main; nmc-link-manager-wcxi.onrender.com và nmc-link-manager-wcxi.onrender.com là link cũ đã bỏ, không dùng). Production DB là Supabase qua POSTGRES_PRISMA_URL. Data Hub và Google là hai nguồn độc quyền qua nmc-sync-source. Mọi sửa KPI phải sync bằng scripts/sync-kpi-app.sh, build cả hai và kiểm tra đúng hai nền tảng production. Kiểm tra git status trước, không sửa hoặc deploy khi chưa báo kế hoạch.
 ```
 
 ## 12. Cập nhật kiến thức sau mỗi nhiệm vụ lớn

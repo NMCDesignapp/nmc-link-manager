@@ -5,7 +5,7 @@
 - Repository: `NMCDesignapp/nmc-link-manager`
 - Nhánh production: `main`
 - Ứng dụng production duy nhất: Render Web Service `nmc-link-manager`
-- URL ứng dụng: `https://nmc-link-manager.onrender.com`
+- URL ứng dụng: `https://nmc-link-manager-wcxi.onrender.com`
 - Render tự deploy từ `main`.
 - Database, API, dashboard KPI, Thi đua, Chính sách, CLB Sao Việt và Quản lý nằm trong cùng ứng dụng Render.
 
@@ -35,7 +35,7 @@
 1. Chỉnh sửa source của ứng dụng Render trong repository này.
 2. Kiểm tra build trước khi push.
 3. Push `main` để Render tự deploy; không tạo service Render thứ hai.
-4. Sau deploy kiểm tra `https://nmc-link-manager.onrender.com/api/health` và các luồng popup liên quan.
+4. Sau deploy kiểm tra `https://nmc-link-manager-wcxi.onrender.com/api/health` và các luồng popup liên quan.
 5. Không suy luận production từ worklog cũ; source code và trạng thái Render hiện tại là nguồn chuẩn.
 
 ## Lịch sử thay đổi gần nhất

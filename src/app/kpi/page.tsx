@@ -15,10 +15,10 @@ import { KpiContestNotice } from '@/components/kpi-contest-notice';
 import { useAppData } from '@/lib/app-data-context';
 
 // === KPI standalone app: link back to main NMC Link Manager app ===
-// Used by standalone kpi-app (angiang2026-nhom.vercel.app) to open /quan-ly sheets
+// Used by standalone kpi-app (nmc-link-manager-wcxi.onrender.com) to open /quan-ly sheets
 // in an iframe overlay (cross-origin to the main Render app).
 // In main app (standalone=false), unused — iframe src uses relative '/quan-ly?sheet=xxx&admin=1'.
-const MAIN_APP_URL = 'https://nmc-link-manager.onrender.com';
+const MAIN_APP_URL = 'https://nmc-link-manager-wcxi.onrender.com';
 const buildMainUrl = (path: string) => MAIN_APP_URL.endsWith('/') ? MAIN_APP_URL + path.replace(/^\//, '') : MAIN_APP_URL + path;
 
 // Kỳ đăng ký mục tiêu đang mở. Giữ đồng bộ với ACTIVE_TARGET_MONTH trong
@@ -6913,7 +6913,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
       {/* ===== APP LOADER GATE =====
           Fullscreen splash gate — chờ tải xong toàn bộ dữ liệu (AppDataProvider)
           mới cho vào UI chính. Nếu load lỗi, hiện nút 'Thử lại'.
-          Áp dụng cho cả main app (/kpi, /kpi-standalone) và kpi-app standalone (angiang2026-nhom.vercel.app). */}
+          Áp dụng cho cả main app (/kpi, /kpi-standalone) và kpi-app standalone (nmc-link-manager-wcxi.onrender.com). */}
       <AppLoader variant="kpi" show={appDataLoading || !kpiDataReady} error={loadError} onRetry={reload} />
 
       {/* ===== KPI EMBEDDED SHEET OVERLAY =====

@@ -17,7 +17,7 @@ Trao đổi với người dùng bằng tiếng Việt, trực tiếp, nêu rõ 
 ## 2. Vai trò của các bản triển khai
 
 - Repository: `NMCDesignapp/nmc-link-manager`.
-- Ứng dụng production duy nhất: `https://nmc-link-manager.onrender.com`.
+- Ứng dụng production duy nhất: `https://nmc-link-manager-wcxi.onrender.com`.
 - Render Web Service: `nmc-link-manager`, branch `main`, root directory repository, Dockerfile `./Dockerfile`.
 - Render tự deploy khi có commit mới trên `main`.
 - Runtime production là Next.js app ở root repository: `src/app`, `src/lib`, `src/components`, `public`, `prisma`.
@@ -170,7 +170,7 @@ main mới nhất
   -> PR
   -> merge main
   -> Render tự deploy
-  -> xác minh https://nmc-link-manager.onrender.com
+  -> xác minh https://nmc-link-manager-wcxi.onrender.com
 ```
 
 Không force-push `main`. Không ghi đè thay đổi chưa rõ nguồn gốc. Không sửa file generated/build artifact nếu source tương ứng tồn tại.

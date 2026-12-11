@@ -21,7 +21,7 @@ const base = (patch: Partial<ApiGuardInput>): ApiGuardInput => ({
 
 // Giả lập NextRequest vừa đủ cho inspectApiRequest.
 function fakeRequest(input: { method: string; pathname: string; cookie?: string; token?: string; origin?: string; host?: string }) {
-  const host = input.host || 'nc-link.onrender.com';
+  const host = input.host || 'nmc-link-manager-wcxi.onrender.com';
   return {
     method: input.method,
     nextUrl: { pathname: input.pathname, host },
@@ -126,7 +126,7 @@ test('inspectApiRequest đọc cookie phiên quản trị thật do createAdminS
 });
 
 test('inspectApiRequest: lịch trang chủ từ trình duyệt cùng origin đi tiếp, thiếu Origin bị chặn', () => {
-  const ok = decideApiGuard(inspectApiRequest(fakeRequest({ method: 'POST', pathname: '/api/calendar', origin: 'https://nc-link.onrender.com' })));
+  const ok = decideApiGuard(inspectApiRequest(fakeRequest({ method: 'POST', pathname: '/api/calendar', origin: 'https://nmc-link-manager-wcxi.onrender.com' })));
   assert.equal(ok.allowed, true);
   const none = decideApiGuard(inspectApiRequest(fakeRequest({ method: 'POST', pathname: '/api/calendar' })));
   assert.equal(none.allowed, false);

@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Production hosting
 
-- Ứng dụng production duy nhất chạy trên Render tại https://nc-link.onrender.com.
+- Ứng dụng production duy nhất chạy trên Render tại https://nmc-link-manager-wcxi.onrender.com.
 - Render Web Service: angiang2026; repository NMCDesignapp/nmc-link-manager; branch main; root directory repository; Dockerfile ./Dockerfile.
 - Toàn bộ trang, API và KPI /kpi nằm trong cùng ứng dụng Next.js ở repository root.
 - Render tự deploy khi có commit mới trên main.

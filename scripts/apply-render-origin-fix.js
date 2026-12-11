@@ -10,7 +10,7 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.resolve(__dirname, '..');
-const CANONICAL = "const MAIN_APP_URL = 'https://nmc-link-manager.onrender.com';";
+const CANONICAL = "const MAIN_APP_URL = 'https://nmc-link-manager-wcxi.onrender.com';";
 const targets = [
   path.join(root, 'src', 'app', 'kpi', 'page.tsx'),
 ];
@@ -25,7 +25,7 @@ for (const file of targets) {
   const after = before
     .split('\n')
     .map(line => {
-      if (line.includes('const MAIN_APP_URL') && (line.includes('process.env') || line.includes('nc-link.vercel.app'))) {
+      if (line.includes('const MAIN_APP_URL') && (line.includes('process.env') || line.includes('nmc-link-manager-wcxi.onrender.com'))) {
         return CANONICAL;
       }
       return line;

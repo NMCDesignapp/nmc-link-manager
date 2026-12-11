@@ -4,7 +4,7 @@
 
 ## Production
 
-- URL duy nhất: https://nmc-link-manager.onrender.com
+- URL duy nhất: https://nmc-link-manager-wcxi.onrender.com
 - Hosting: Render Web Service `nmc-link-manager`
 - Source: repository root, branch `main`
 - Build: Dockerfile `./Dockerfile` (Node.js 22, Next.js standalone)

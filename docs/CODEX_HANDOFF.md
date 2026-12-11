@@ -1,4 +1,4 @@
-> **KIẾN TRÚC PRODUCTION HIỆN HÀNH (2026-11-24):** Dự án chỉ có một ứng dụng tại `https://nmc-link-manager.onrender.com`, chạy trên Render từ repository root, branch `main`, Dockerfile `./Dockerfile`. KPI nằm trong cùng ứng dụng tại `/kpi`. Mọi nội dung bên dưới nhắc Vercel, Cloudflare Workers, Netlify hoặc KPI standalone là lịch sử cũ và không còn là hướng dẫn triển khai. Không khôi phục các nền tảng/bản triển khai đó.
+> **KIẾN TRÚC PRODUCTION HIỆN HÀNH (2026-11-24):** Dự án chỉ có một ứng dụng tại `https://nmc-link-manager-wcxi.onrender.com`, chạy trên Render từ repository root, branch `main`, Dockerfile `./Dockerfile`. KPI nằm trong cùng ứng dụng tại `/kpi`. Mọi nội dung bên dưới nhắc Vercel, Cloudflare Workers, Netlify hoặc KPI standalone là lịch sử cũ và không còn là hướng dẫn triển khai. Không khôi phục các nền tảng/bản triển khai đó.
 
 # Bàn giao toàn bộ ngữ cảnh cho Codex — NMC Link Manager
 
@@ -51,18 +51,18 @@ README gốc phản ánh giai đoạn đầu và còn ghi Neon. Không dùng REA
 - Nền tảng production: Vercel.
 - Vercel project: `nc-link`.
 - Vercel team: `thanhhung070826-6875`.
-- Production: `https://nc-link.vercel.app`.
-- KPI trong Main App: `https://nc-link.vercel.app/kpi`.
+- Production: `https://nmc-link-manager-wcxi.onrender.com`.
+- KPI trong Main App: `https://nmc-link-manager-wcxi.onrender.com/kpi`.
 - Main App chứa chức năng quản trị, nguồn điều khiển cấu hình và các API ghi.
 
 ### KPI tách
 
 - Nền tảng production chính thức: Cloudflare Workers.
 - Worker: `kpi-nc-link`.
-- Production: `https://kpi-nc-link.chaunm2312.workers.dev`.
+- Production: `https://nmc-link-manager-wcxi.onrender.com`.
 - Source/build root: `kpi-app`; build bằng OpenNext for Cloudflare.
-- KPI đọc dữ liệu và proxy API cần thiết về Main App tại `https://nc-link.vercel.app`.
-- Không còn giai đoạn thử nghiệm hoặc bản nội dung KPI production trên Vercel. Tuy nhiên phải giữ Vercel project `kpi-redirect` cùng hai URL `angiang2026.vercel.app` và `angiang2026-nhom.vercel.app` làm lớp chuyển hướng tương thích sang KPI Cloudflare; không xóa project/alias này.
+- KPI đọc dữ liệu và proxy API cần thiết về Main App tại `https://nmc-link-manager-wcxi.onrender.com`.
+- Không còn giai đoạn thử nghiệm hoặc bản nội dung KPI production trên Vercel. Tuy nhiên phải giữ Vercel project `kpi-redirect` cùng hai URL `nmc-link-manager-wcxi.onrender.com` và `nmc-link-manager-wcxi.onrender.com` làm lớp chuyển hướng tương thích sang KPI Cloudflare; không xóa project/alias này.
 - Đây là bản công khai, chỉ đọc.
 - Không được lộ nút quản trị, sidebar, mật khẩu quản trị, API ghi hoặc luồng nội bộ Main App.
 

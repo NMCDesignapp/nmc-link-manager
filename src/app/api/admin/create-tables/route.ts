@@ -422,6 +422,6 @@ export async function POST() {
 export async function GET() {
   return NextResponse.json({
     message: 'POST to create all tables in current DB',
-    usage: 'curl -X POST https://nmc-link-manager.onrender.com/api/admin/create-tables',
+    usage: 'curl -X POST https://nmc-link-manager-wcxi.onrender.com/api/admin/create-tables',
   });
 }

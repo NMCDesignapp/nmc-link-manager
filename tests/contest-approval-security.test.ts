@@ -24,11 +24,11 @@ test('admin cookie is signed, expiry-bound, and rejects tampering',()=>{
 });
 
 test('write-origin check rejects missing, cross-site, or invalid Origin',()=>{
- const req=(origin:string|null,host='nc-link.vercel.app')=>({
+ const req=(origin:string|null,host='nmc-link-manager-wcxi.onrender.com')=>({
    headers:{get:(key:string)=>key.toLowerCase()==='origin'?origin:null},
    nextUrl:{host},
  }) as any;
- assert.equal(hasSameOrigin(req('https://nc-link.vercel.app')),true);
+ assert.equal(hasSameOrigin(req('https://nmc-link-manager-wcxi.onrender.com')),true);
  assert.equal(hasSameOrigin(req('https://unsafe.example.org')),false);
  assert.equal(hasSameOrigin(req('not-a-url')),false);
  assert.equal(hasSameOrigin(req(null)),false);

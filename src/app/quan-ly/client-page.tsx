@@ -1891,7 +1891,7 @@ export default function QuanLyPage() {
         const params = new URLSearchParams(window.location.search);
         // ===== EMBED MODE LOGIC =====
         // 3 trường hợp truy cập /quan-ly:
-        // 1. End-user từ KPI tách (angiang2026-nhom.vercel.app): URL có `from=kpi`
+        // 1. End-user từ KPI tách (nmc-link-manager-wcxi.onrender.com): URL có `from=kpi`
         //    → ẩn sidebar (end-user không được xem admin menu)
         //    → set flag `kpi_from_tach=1` để nút "Trở về" biết close tab
         // 2. Admin từ main app's /kpi (iframe overlay hoặc tab mới): URL có `admin=1`
@@ -1994,9 +1994,9 @@ export default function QuanLyPage() {
   //    structure, kehoach, vinh-danh) → trở về trang chính ứng dụng '/' (admin-only pages).
   //  - Nếu sessionStorage có `kpi_standalone=1` (user đến từ /kpi-standalone) → về /kpi-standalone
   //    thay vì /kpi (KPI0 admin).
-  //  - Nếu sessionStorage có `kpi_from_tach=1` (user đến từ KPI tách angiang2026-nhom.vercel.app,
-  //    mở tab mới) → close tab + fallback redirect về angiang2026-nhom.vercel.app.
-  const KPI_TACH_URL = 'https://angiang2026-nhom.vercel.app/';
+  //  - Nếu sessionStorage có `kpi_from_tach=1` (user đến từ KPI tách nmc-link-manager-wcxi.onrender.com,
+  //    mở tab mới) → close tab + fallback redirect về nmc-link-manager-wcxi.onrender.com.
+  const KPI_TACH_URL = 'https://nmc-link-manager-wcxi.onrender.com/';
   const nonAdminBack = useCallback(() => {
     // Sub-page đang mở → reset sub về null (giữ nguyên sheet)
     if (activeSheet === 'report' && policyOpen) { setPolicyOpen(null); return; }
@@ -5683,6 +5683,7 @@ export default function QuanLyPage() {
   const [saovietPosterUploading, setSaovietPosterUploading] = useState<Record<string, boolean>>({});
   // Saved contests (từ Trang Thi Đua) — hiển thị thành card thứ 4, 5... trong mục Sao Việt
   const [savedContestsList, setSavedContestsList] = useState<any[]>([]);
+  const [savedContestsLoading, setSavedContestsLoading] = useState(true);
   const savedContestPosterRequests = useRef(new Set<string>());
   const [savedContestDeleting, setSavedContestDeleting] = useState<string | null>(null);
   // CLB Sao Việt posters — same pattern as saovietPosters
@@ -5695,6 +5696,7 @@ export default function QuanLyPage() {
     if (activeSheet !== 'saoviet' && activeSheet !== 'clb-saoviet') return;
     let cancelled = false;
     const refreshSavedContests = async () => {
+      setSavedContestsLoading(true);
       try {
         const response = await fetch(`/api/contests?summary=1&view=saoviet&_t=${Date.now()}`, {
           cache: 'no-store',
@@ -5708,6 +5710,8 @@ export default function QuanLyPage() {
         }
       } catch {
         // Keep the current list during a temporary network interruption.
+      } finally {
+        if (!cancelled) setSavedContestsLoading(false);
       }
     };
     const onContestChanged = () => { void refreshSavedContests(); };
@@ -10355,7 +10359,23 @@ export default function QuanLyPage() {
   };
 
   const renderSaoVietList = () => (
-    <div>
+    <div className="relative">
+      {savedContestsLoading && savedContestsList.length === 0 && (
+        <div
+          className="fixed inset-0 z-[1200] grid place-items-center bg-slate-950/55 px-4 backdrop-blur-[2px]"
+          role="status"
+          aria-live="polite"
+          aria-label="Đang tải chương trình thi đua"
+        >
+          <div className="w-full max-w-xs rounded-2xl border border-emerald-300/40 bg-slate-900/95 px-6 py-7 text-center shadow-2xl shadow-emerald-950/40">
+            <div className="mx-auto grid h-16 w-16 place-items-center rounded-full border-4 border-emerald-400/20 border-t-emerald-300 border-r-cyan-300 animate-spin">
+              <Loader2 className="h-7 w-7 text-emerald-200" />
+            </div>
+            <div className="mt-4 text-sm font-extrabold text-white">Đang tải dữ liệu</div>
+            <div className="mt-1 text-xs font-semibold text-emerald-100/70">Đang tải chương trình thi đua, vui lòng chờ…</div>
+          </div>
+        </div>
+      )}
       {/* Top bar: title + Settings button (mở modal chứa all sync/upload + poster management) */}
       <div className="flex items-center justify-between mb-3">
         <h2 className="text-sm sm:text-base font-extrabold text-amber-300 flex items-center gap-2">
@@ -10370,7 +10390,16 @@ export default function QuanLyPage() {
             Click → mở sub-page 'saved-<id>' render kết quả chi tiết inline.
             KHÔNG có nút X — người dùng chỉ xem, không có quyền xóa/sửa (xóa/sửa thực hiện trên Trang Thi Đua). */}
         {savedContestsList.filter(contest => !isClbTransferredContest(contest)).map(contest => renderSavedProgramCard(contest))}
-        {!savedContestsList.some(contest => !isClbTransferredContest(contest)) && (
+        {savedContestsLoading && savedContestsList.length === 0 && (
+          <div className="sm:col-span-3 rounded-lg border border-emerald-400/30 bg-emerald-500/10 px-4 py-10 text-center text-sm text-emerald-100">
+            <div className="flex items-center justify-center gap-2 font-bold">
+              <Loader2 className="h-4 w-4 animate-spin text-emerald-300" />
+              Đang tải chương trình thi đua…
+            </div>
+            <div className="mt-1 text-xs text-emerald-100/60">Vui lòng chờ trong giây lát</div>
+          </div>
+        )}
+        {!savedContestsLoading && !savedContestsList.some(contest => !isClbTransferredContest(contest)) && (
           <div className="sm:col-span-3 rounded-lg border border-dashed border-emerald-500/30 bg-emerald-500/5 px-4 py-8 text-center text-sm text-emerald-100/60">
             Chưa có chương trình thi đua đang theo dõi.
           </div>
@@ -12741,7 +12770,7 @@ export default function QuanLyPage() {
       {!isInIframe && (
       <header className="nmc-section-header border-b border-emerald-700/50 backdrop-blur-md px-2 sm:px-4 py-2 flex flex-nowrap items-center gap-2 sm:gap-3 flex-shrink-0 min-h-12" style={{ backgroundColor: 'rgba(26, 35, 50, 0.85)' }}>
         {/* Mobile hamburger — mở sidebar (chỉ hiện trên mobile, KHÔNG embedded, và CHỈ khi đã là admin).
-            - End-user trên angiang2026-nhom.vercel.app (đến từ /kpi-standalone iframe hoặc truy cập trực tiếp
+            - End-user trên nmc-link-manager-wcxi.onrender.com (đến từ /kpi-standalone iframe hoặc truy cập trực tiếp
               nhưng chưa đăng nhập admin) sẽ không thấy nút này → giữ nguyên UX hiện tại.
             - Chỉ admin (đăng nhập từ KPI page) mới thấy nút để mở sidebar khi đang ở sub-page
               (saoviet/report/vinh-danh...) — trước đây sidebar không có cách mở trên mobile khi
