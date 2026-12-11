@@ -38,19 +38,17 @@ test('bổ sung AD khi nhóm cũ đang để trống nhưng không ghi đè mapp
   }]);
 });
 
-test('dừng an toàn khi APM01 có AD lạ hoặc cùng nhóm ánh xạ mâu thuẫn', () => {
+test('dừng an toàn khi APM01 có AD lạ nhưng ghi nhận nhóm có nhiều AD', () => {
   assert.throws(
     () => planApm01GroupSync([row('G1', 'Nhóm Một', 'UNKNOWN')], [{ maAD: 'AD1' }], []),
     /Mã AD chưa tồn tại/,
   );
-  assert.throws(
-    () => planApm01GroupSync(
+  const plan = planApm01GroupSync(
       [row('G1', 'Nhóm Một', 'AD1'), row('G1', 'Nhóm Một', 'AD2')],
       [{ maAD: 'AD1' }, { maAD: 'AD2' }],
       [],
-    ),
-    /ánh xạ Ban\/Nhóm mâu thuẫn/,
-  );
+    );
+  assert.equal(plan.sourceConflicts.length, 1);
 });
 
 test('bỏ qua dòng không có Mã AD thay vì suy đoán', () => {

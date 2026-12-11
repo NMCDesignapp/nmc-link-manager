@@ -22,6 +22,7 @@ export function planApm01GroupSync(
   existingGroups: ExistingGroup[],
 ) {
   const candidates = new Map<string, PlannedGroup>();
+  const sourceConflicts: Array<PlannedGroup & { conflictingMaAD: string }> = [];
 
   for (const row of sourceRows) {
     const maAD = text(row['Mã AD']);
@@ -35,7 +36,8 @@ export function planApm01GroupSync(
 
     const current = candidates.get(maBanNhom);
     if (current && (current.maAD !== maAD || current.tenBanNhom !== tenBanNhom)) {
-      throw new Error(`APM01 có ánh xạ Ban/Nhóm mâu thuẫn: ${maBanNhom}`);
+      if (current.maAD !== maAD) sourceConflicts.push({ ...current, conflictingMaAD: maAD });
+      continue;
     }
     candidates.set(maBanNhom, { maBanNhom, tenBanNhom, maAD });
   }
@@ -71,5 +73,5 @@ export function planApm01GroupSync(
     }
   }
 
-  return { create, update, conflicts, candidates: [...candidates.values()] };
+  return { create, update, conflicts, sourceConflicts, candidates: [...candidates.values()] };
 }

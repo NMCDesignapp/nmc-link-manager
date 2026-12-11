@@ -89,7 +89,7 @@ export async function POST(request: NextRequest) {
         return {
           groupsAdded: plan.create.length,
           groupsUpdated: plan.update.length,
-          groupsConflicting: plan.conflicts.length,
+          groupsConflicting: plan.conflicts.length + plan.sourceConflicts.length,
         };
       });
       // APM01/Data Hub là nguồn chuẩn cho thông tin nhân sự, KHÔNG phải nguồn
