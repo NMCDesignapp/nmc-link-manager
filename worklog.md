@@ -1408,3 +1408,32 @@ Stage Summary:
 - Hai domain được yêu cầu đã redirect sang `https://nmc-link-manager.onrender.com`; path và query string được bảo toàn.
 - Cách làm: mở Vercel project đúng team/project → lấy deployment hiện hành → gọi Vercel API `assign_alias` cho từng alias, truyền `requestBody: { alias: "<domain-cũ>", redirect: "nmc-link-manager.onrender.com" }` → gọi `get_alias` xác nhận thuộc tính redirect → kiểm tra URL thật có path/query bằng trình duyệt.
 - Đây là redirect ở cấp alias/domain trên Vercel, không phải sửa `vercel.json`, không cần redeploy app và không cần Bulk Redirects.
+
+
+---
+
+Task ID: chuyen-domain-vercel-render-datahub-2026-12-11
+Agent: ChatGPT
+Task: Chuyển hai domain An Giang sang Render mới, cập nhật hướng dẫn Data Hub và ghi lại quy trình vận hành
+
+Work Log:
+- Render production service đã được xác nhận qua Render connector:
+  + Service: `nmc-link-manager`
+  + Service ID: `srv-dcdlbinlot8c738sqfj0`
+  + Public URL: `https://nmc-link-manager-wcxi.onrender.com`
+  + Trạng thái service: không bị suspend; repo `NMCDesignapp/nmc-link-manager`, branch `main`.
+- Kiểm tra danh sách tên biến môi trường của service: có `NMC_DATA_HUB_IMPORT_TOKEN`; chỉ xác nhận tên biến tồn tại, không đọc/ghi/tiết lộ giá trị token.
+- Vercel project: team slug `domain8-87a6`, project `angiang2026`, project ID `prj_P9hFCbctoh1Jkbc1tt5Vtpc1AVXA`, deployment giữ nguyên `dpl_ECGsh9SSciuL7WV4rcrohndMmgei`.
+- Cập nhật alias bằng Vercel API `assign_alias`, giữ nguyên deployment và chỉ thay trường redirect:
+  + `angiang2026.vercel.app` → `nmc-link-manager-wcxi.onrender.com`
+  + `angiang2026-nhom.vercel.app` → `nmc-link-manager-wcxi.onrender.com`
+- Gọi `get_alias` kiểm tra lại cả hai alias: trường `redirect` của cả hai đều trả về `nmc-link-manager-wcxi.onrender.com`.
+- Không thay đổi `angiang2026-kpi.vercel.app` và `angiang2026-mu.vercel.app`.
+- Data Hub: file cấu hình thật nằm trên máy Windows, không được commit. Hướng dẫn đúng là sao lưu cấu hình hiện tại, chỉ đổi `appUrl` thành URL Render mới; giữ nguyên token, đường dẫn Excel, sheet, state và toàn bộ nguồn.
+- Cần chạy `npm run once`, đối chiếu kết quả từng nguồn, rồi mới chạy `npm run activate`; kiểm tra heartbeat/last-sync trên app. Chưa tuyên bố Data Hub local đã chuyển cho đến khi máy Windows thực hiện và xác nhận sync thành công.
+- Đã xác nhận trên Render có biến `NMC_DATA_HUB_IMPORT_TOKEN`; giá trị secret không được đọc hoặc đưa vào worklog.
+
+Stage Summary:
+- Hai alias Vercel đã được chuyển và xác minh ở cấp alias.
+- Mẫu cấu hình Data Hub và tài liệu hướng dẫn đã được cập nhật về host Render mới.
+- Việc đổi file cấu hình Data Hub thật và chạy đồng bộ trên máy Windows vẫn là bước vận hành cuối cùng, chưa được xác minh hoàn tất.
