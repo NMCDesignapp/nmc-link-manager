@@ -3917,6 +3917,9 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
 .kpi-app .daily-news-empty { padding: 10px; color: #94aec8; font-size: 10px; text-align: center; }
 .kpi-app .kpi-quick-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; margin: 0; }
 .kpi-app .kpi-quick-link-item { position: relative; min-width: 0; }
+.kpi-app .kpi-quick-link-admin-tools { position: absolute; top: -13px; left: 50%; z-index: 4; display: flex; gap: 3px; transform: translateX(-50%); }
+.kpi-app .kpi-quick-link-tool { width: 24px; height: 20px; padding: 0; border: 1px solid #6ba9b5; border-radius: 5px; background: #12384a; color: #d8ffff; font-size: 12px; line-height: 18px; cursor: pointer; box-shadow: 0 3px 7px #0008; }
+.kpi-app .kpi-quick-link-tool.is-on { background: #b27b18; border-color: #ffe08a; }
 .kpi-app .kpi-quick-link-btn,
 .kpi-app .kpi-quick-link-add { min-width: 0; min-height: 48px; padding: 8px 10px; border: 1px solid rgba(70,190,230,.45); border-radius: 10px; background: linear-gradient(135deg, #15577a, #0a3858); color: #f0fbff; font: inherit; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; box-shadow: 0 6px 14px #00000030, inset 0 1px 0 #ffffff1a; }
 .kpi-app .kpi-quick-link-item .kpi-quick-link-btn { width: 100%; }
@@ -5455,7 +5458,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   const noticeEnabled = onlineSettings['kpi-notice-enabled'] !== '0'; // default true
   const targetRegistrationOpen = onlineSettings['kpi-target-registration-open'] !== '0';
 
-  type KpiQuickLink = { title: string; url: string; color: string };
+  type KpiQuickLink = { title: string; url: string; color: string; locked: boolean; hidden: boolean };
   const QUICK_LINK_COLORS = [
     { value: '#15577a', label: 'Xanh dương' },
     { value: '#08705f', label: 'Xanh ngọc' },
@@ -5466,18 +5469,19 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   ];
   const QUICK_LINK_KEYS = Array.from({ length: 6 }, (_, index) => `kpi-quick-link-${index + 1}`);
   const [quickLinkDraft, setQuickLinkDraft] = useState<{ index: number; title: string; url: string; color: string } | null>(null);
+  const [quickLinkNotice, setQuickLinkNotice] = useState<string | null>(null);
   const quickLinks = useMemo<KpiQuickLink[]>(() => QUICK_LINK_KEYS.map(key => {
     try {
       const value = JSON.parse(onlineSettings[key] || '{}');
-      return { title: String(value.title || '').trim(), url: String(value.url || '').trim(), color: String(value.color || QUICK_LINK_COLORS[0].value) };
-    } catch { return { title: '', url: '', color: QUICK_LINK_COLORS[0].value }; }
+      return { title: String(value.title || '').trim(), url: String(value.url || '').trim(), color: String(value.color || QUICK_LINK_COLORS[0].value), locked: value.locked === true, hidden: value.hidden === true };
+    } catch { return { title: '', url: '', color: QUICK_LINK_COLORS[0].value, locked: false, hidden: false }; }
   }), [onlineSettings]);
   const saveQuickLink = useCallback(async () => {
     if (!kpiAdminAuthed || !quickLinkDraft) return;
     const { index, title, url, color } = quickLinkDraft;
     const normalizedUrl = url.trim();
     if (title.trim() && !/^https?:\/\//i.test(normalizedUrl)) { alert('Link kết phải bắt đầu bằng http:// hoặc https://'); return; }
-    const value = JSON.stringify({ title: title.trim(), url: normalizedUrl, color });
+    const value = JSON.stringify({ title: title.trim(), url: normalizedUrl, color, locked: false, hidden: false });
     const key = QUICK_LINK_KEYS[index];
     try {
       const response = await fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ [key]: value }) });
@@ -5489,13 +5493,13 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   }, [kpiAdminAuthed, quickLinkDraft]);
 
   const renderQuickLinks = (visibilityClass: string) => {
-    const visible = quickLinks.filter(link => link.title && link.url);
+    const visible = quickLinks.filter(link => link.title && link.url && !link.hidden);
     if (!kpiAdminAuthed && visible.length === 0) return null;
     const layoutClass = !kpiAdminAuthed ? ` count-${Math.min(visible.length, 3)}` : '';
     const removeQuickLink = async (index: number) => {
       if (!kpiAdminAuthed || !confirm('Xóa liên kết này?')) return;
       const key = QUICK_LINK_KEYS[index];
-      const value = JSON.stringify({ title: '', url: '', color: QUICK_LINK_COLORS[0].value });
+      const value = JSON.stringify({ title: '', url: '', color: QUICK_LINK_COLORS[0].value, locked: false, hidden: false });
       try {
         const response = await fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ [key]: value }) });
         const body = await response.json().catch(() => null);
@@ -5503,17 +5507,33 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
         setOnlineSettings(previous => ({ ...previous, [key]: value }));
       } catch { alert('Không thể xóa liên kết. Vui lòng thử lại.'); }
     };
+    const updateQuickLinkState = async (index: number, patch: Partial<Pick<KpiQuickLink, 'locked' | 'hidden'>>) => {
+      if (!kpiAdminAuthed) return;
+      const current = quickLinks[index];
+      const value = JSON.stringify({ ...current, ...patch });
+      const key = QUICK_LINK_KEYS[index];
+      try {
+        const response = await fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ [key]: value }) });
+        const body = await response.json().catch(() => null);
+        if (!response.ok || !body?.success) throw new Error('update failed');
+        setOnlineSettings(previous => ({ ...previous, [key]: value }));
+      } catch { alert('Không thể cập nhật trạng thái liên kết. Vui lòng thử lại.'); }
+    };
+    const openQuickLink = (link: KpiQuickLink) => {
+      if (link.locked) { setQuickLinkNotice('Liên kết này đã được khóa bởi Admin.'); return; }
+      setKpiLinkTitle(link.title); setKpiLinkUrl(link.url); setKpiEmbedLoading(true); setKpiSheet('link');
+    };
     return (
       <section className={`kpi-quick-links${layoutClass} ${visibilityClass}`} aria-label="Liên kết nhanh">
         {kpiAdminAuthed && QUICK_LINK_KEYS.map((_, index) => {
           const link = quickLinks[index];
           return link.title && link.url ? (
-            <div key={index} className="kpi-quick-link-item"><button type="button" className="kpi-quick-link-btn" style={{ background: `linear-gradient(135deg, ${link.color}, #071f38)` }} onClick={() => { setKpiLinkTitle(link.title); setKpiLinkUrl(link.url); setKpiEmbedLoading(true); setKpiSheet('link'); }} title={link.title}>{link.title}</button><button type="button" className="kpi-quick-link-remove" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.preventDefault(); event.stopPropagation(); void removeQuickLink(index); }} aria-label={`Xóa ${link.title}`} title="Xóa liên kết">×</button></div>
+            <div key={index} className="kpi-quick-link-item"><div className="kpi-quick-link-admin-tools"><button type="button" className={`kpi-quick-link-tool ${link.locked ? 'is-on' : ''}`} onClick={() => void updateQuickLinkState(index, { locked: !link.locked })} title={link.locked ? 'Mở khóa liên kết' : 'Khóa liên kết'}>{link.locked ? '🔒' : '🔓'}</button><button type="button" className={`kpi-quick-link-tool ${link.hidden ? 'is-on' : ''}`} onClick={() => void updateQuickLinkState(index, { hidden: !link.hidden })} title={link.hidden ? 'Hiện liên kết' : 'Ẩn liên kết'}>{link.hidden ? '🙈' : '👁'}</button><button type="button" className="kpi-quick-link-remove" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.preventDefault(); event.stopPropagation(); void removeQuickLink(index); }} aria-label={`Xóa ${link.title}`} title="Xóa liên kết">×</button></div><button type="button" className="kpi-quick-link-btn" style={{ background: `linear-gradient(135deg, ${link.color}, #071f38)` }} onClick={() => openQuickLink(link)} title={link.title}>{link.title}</button></div>
           ) : (
             <button key={index} type="button" className="kpi-quick-link-add" onClick={() => setQuickLinkDraft({ index, title: '', url: '', color: QUICK_LINK_COLORS[0].value })} aria-label={`Thêm liên kết ${index + 1}`}>＋</button>
           );
         })}
-        {!kpiAdminAuthed && visible.map((link, index) => <button key={index} type="button" className="kpi-quick-link-btn" style={{ background: `linear-gradient(135deg, ${link.color}, #071f38)` }} onClick={() => { setKpiLinkTitle(link.title); setKpiLinkUrl(link.url); setKpiEmbedLoading(true); setKpiSheet('link'); }} title={link.title}>{link.title}</button>)}
+        {!kpiAdminAuthed && visible.map((link, index) => <button key={index} type="button" className="kpi-quick-link-btn" style={{ background: `linear-gradient(135deg, ${link.color}, #071f38)` }} onClick={() => openQuickLink(link)} title={link.title}>{link.title}</button>)}
       </section>
     );
   };
@@ -7159,6 +7179,11 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
             <label>Màu của nút<select value={quickLinkDraft.color} onChange={(event) => setQuickLinkDraft({ ...quickLinkDraft, color: event.target.value })}>{QUICK_LINK_COLORS.map(color => <option key={color.value} value={color.value}>{color.label}</option>)}</select></label>
             <div className="kpi-quick-link-card-actions"><button type="button" className="kpi-quick-link-cancel" onClick={() => setQuickLinkDraft(null)}>Hủy</button><button type="submit" className="kpi-quick-link-save">Lưu liên kết</button></div>
           </form>
+        </div>
+      )}
+      {quickLinkNotice && (
+        <div className="kpi-quick-link-modal" role="alertdialog" aria-modal="true">
+          <div className="kpi-quick-link-card"><h2>Liên kết đang bị khóa</h2><p style={{ color: '#d5e9ef', fontSize: 13, lineHeight: 1.5 }}>Đã khóa bởi Admin.</p><div className="kpi-quick-link-card-actions"><button type="button" className="kpi-quick-link-save" onClick={() => setQuickLinkNotice(null)}>Đã hiểu</button></div></div>
         </div>
       )}
 
