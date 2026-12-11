@@ -4485,17 +4485,10 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   // việc tắt loading thực tế do tín hiệu embedded-ready quyết định.
   const kpiEmbedStartedAtRef = useRef(0);
 
-  // KPI tách hoạt động như một app độc lập: mỗi màn hình nhúng có một history entry riêng.
   const openKpiSheet = useCallback((sheet: 'saoviet' | 'report' | 'clb-saoviet' | 'cskk-2026') => {
-    setKpiEmbeddedCanGoBack(false);
-    setKpiEmbedLoading(true);
-    kpiEmbedStartedAtRef.current = Date.now();
-    setKpiSheet(sheet);
-    if (typeof window !== 'undefined') {
-      window.history.pushState({ ...(window.history.state || {}), nmcKpiSheet: sheet }, '', window.location.href);
-      window.scrollTo({ top: 0, behavior: 'auto' });
-    }
-  }, []);
+    // Chỉ hiển thị chương trình; quyền quản lý vẫn được kiểm tra riêng ở /quan-ly.
+    router.push(`/quan-ly?sheet=${encodeURIComponent(sheet)}&from=kpi`);
+  }, [router]);
 
   const closeKpiSheet = useCallback(() => {
     if (kpiEmbeddedCanGoBack) {
