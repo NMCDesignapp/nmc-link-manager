@@ -4471,9 +4471,9 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   const tamthuDetailFetchedAtRef = useRef(0);
   const tamthuDetailRequestRef = useRef<Promise<TamthuDetailRow[]> | null>(null);
   // ===== KPI EMBEDDED SHEET =====
-  // Các chương trình dùng chung dữ liệu NC Link và mở trực tiếp trên cùng app.
-  // Không dùng iframe/lớp trung gian cũ: trang chương trình tự tải dữ liệu và
-  // nút Trở về quay lại đúng KPI hiện tại.
+  // Khi user bấm 1 trong 3 nút (Thi đua / Chính sách / CLB Sao Việt) — nội dung
+  // sẽ được mở NGAY TRONG KPI app bằng iframe overlay đến /quan-ly?sheet=xxx&from=kpi.
+  // /quan-ly đã có logic ẩn sidebar + nút Cài đặt khi from=kpi → user chỉ xem đúng sheet đó.
   // State default 'home' để tránh hydration mismatch (SSR cũng render 'home').
   const [kpiSheet, setKpiSheet] = useState<'home' | 'saoviet' | 'report' | 'clb-saoviet' | 'cskk-2026'>('home');
   // Cache-buster timestamp — mỗi lần mở sheet sẽ sinh timestamp mới để iframe
@@ -4486,9 +4486,9 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   const kpiEmbedStartedAtRef = useRef(0);
 
   const openKpiSheet = useCallback((sheet: 'saoviet' | 'report' | 'clb-saoviet' | 'cskk-2026') => {
-    const admin = standalone ? '' : '&admin=1';
-    window.location.assign(buildMainUrl(`/quan-ly?sheet=${encodeURIComponent(sheet)}${admin}&from=kpi`));
-  }, [standalone]);
+    // Chỉ hiển thị chương trình; quyền quản lý vẫn được kiểm tra riêng ở /quan-ly.
+    router.push(`/quan-ly?sheet=${encodeURIComponent(sheet)}&from=kpi`);
+  }, [router]);
 
   const closeKpiSheet = useCallback(() => {
     if (kpiEmbeddedCanGoBack) {
@@ -6914,7 +6914,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
           - /quan-ly đã có logic ẩn sidebar + Cài đặt khi from=kpi → user chỉ xem đúng sheet đó.
           - Nếu đang ở standalone domain (không phải /kpi path), fallback mở tab mới.
           - Có nút Back để quay về dashboard KPI. */}
-      {false && kpiSheet !== 'home' && (
+      {kpiSheet !== 'home' && (
         <div className="kpi-embed-overlay" role="dialog" aria-modal="true">
           <div className="kpi-embed-header">
             <button
