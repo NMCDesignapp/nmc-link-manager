@@ -7293,6 +7293,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                 </button>
               </div>
               <div className="mobile-only">
+                {renderQuickLinks('mobile-only')}
                 <KpiContestNotice />
               </div>
 
