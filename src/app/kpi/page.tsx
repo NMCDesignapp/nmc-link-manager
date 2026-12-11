@@ -3923,6 +3923,65 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
   .kpi-app .daily-news-ticker { height: 120px; }
 }
 
+/* Desktop KPI: luồng chính theo đúng thứ tự hiển thị trên màn hình.
+   Tin nhanh cân chiều cao với biểu đồ; thông báo thi đua nằm cạnh Vinh danh. */
+@media (min-width: 900px) {
+  .kpi-app .split-center {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    grid-template-rows: auto auto auto minmax(220px, 1fr) minmax(180px, 1fr);
+    align-items: stretch !important;
+  }
+  .kpi-app .split-center > .region-divider {
+    grid-column: 1 / -1 !important;
+    grid-row: 3 !important;
+    display: flex !important;
+    margin: 0 !important;
+  }
+  .kpi-app .split-center > .afyp-chart-wrap {
+    grid-column: 1 !important;
+    grid-row: 4 !important;
+    height: 100% !important;
+    min-height: 0 !important;
+  }
+  .kpi-app .split-center > .daily-news {
+    grid-column: 2 !important;
+    grid-row: 4 !important;
+    margin: 0 !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column;
+  }
+  .kpi-app .split-center > .daily-news .daily-news-grid {
+    flex: 1 1 auto;
+    align-content: start;
+    overflow: auto;
+  }
+  .kpi-app .split-center > .kpi-contest-notice {
+    grid-column: 1 !important;
+    grid-row: 5 !important;
+    margin: 0 !important;
+    height: 100% !important;
+    min-height: 0 !important;
+  }
+  .kpi-app .split-center > .desktop-honour-layout {
+    grid-column: 2 !important;
+    grid-row: 5 !important;
+    height: 100% !important;
+    min-height: 0 !important;
+  }
+  .kpi-app .split-center > .desktop-honour-layout > div:first-child,
+  .kpi-app .split-center > .desktop-honour-layout .banca-imgs-section {
+    height: 100% !important;
+    min-height: 0 !important;
+  }
+  .kpi-app .split-center > .desktop-honour-layout .banca-imgs-wall {
+    overflow: auto;
+  }
+  .kpi-app .kpi-contest-notice-card,
+  .kpi-app .kpi-contest-notice-state { height: 100%; min-height: 0 !important; }
+}
+
 `;
 
 /* ================= TYPES ================= */
@@ -6881,7 +6940,6 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   };
 
   const renderDailyNews = (visibilityClass: string) => {
-    if (!dailyNews.hasSales && dailyNews.markedPlans.length === 0) return null;
     const medal = ['①', '②', '③'];
     return (
       <section className={`daily-news ${visibilityClass}`} aria-label="Tin nhanh trong ngày">
@@ -6907,6 +6965,9 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
               </div>)}
             </div></div>
           </div>}
+          {!dailyNews.hasSales && dailyNews.markedPlans.length === 0 && (
+            <div className="daily-news-empty">Chưa có tin nhanh trong ngày.</div>
+          )}
         </div>
       </section>
     );
@@ -7495,6 +7556,20 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                     </div>
                   </div>
 
+                  {/* Desktop: hai nút phụ nằm ngay dưới nhóm nút chính, trước biểu đồ */}
+                  <div
+                    className={`region-divider is-collapse-btn${khuVucCollapsed ? ' collapsed' : ''}`}
+                    style={{ gridColumn: '1 / -1', marginTop: 0, marginBottom: 0 }}
+                  >
+                    <button type="button" className="region-divider-title" onClick={requestKhuVucToggle} aria-expanded={!khuVucCollapsed} aria-controls="kpi-region-desktop">
+                      <span className="region-chevron" aria-hidden="true" />
+                      TIẾN ĐỘ KHU VỰC
+                    </button>
+                    <button type="button" className="cskk-region-btn" onClick={(event) => { event.stopPropagation(); openKpiSheet('cskk-2026'); }} aria-label="Mở Chính sách khuyến khích 2026">
+                      CHÍNH SÁCH KHUYẾN KHÍCH 2026
+                    </button>
+                  </div>
+
                   {/* Biểu đồ AFYP — nằm dưới company strip ở cột trái */}
                   <div className="afyp-chart-wrap">
                     <div className="afyp-chart-title"><BarChart3 size={14} style={{ color: '#38bdf8' }} /> Biến động AFYP theo tháng</div>
@@ -7513,6 +7588,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                   </div>
                 {/* Desktop: biểu đồ và vinh danh hiển thị song song */}
                 {renderDailyNews('desktop-only')}
+                <KpiContestNotice />
                 <div className="desktop-honour-layout">
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                     {/* Banca images section (admin only) — desktop */}
@@ -7596,21 +7672,6 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                   </div>
                 </div>
                 </div>
-                {/* Desktop Region Divider (clickable to collapse) — only hides cards in split-right,
-                    banca images + target reg button stay visible below. */}
-                <div
-                  className={`region-divider is-collapse-btn${khuVucCollapsed ? ' collapsed' : ''}`}
-                  style={{ gridColumn: '1 / -1', marginTop: 24, marginBottom: 4 }}
-                >
-                  <button type="button" className="region-divider-title" onClick={requestKhuVucToggle} aria-expanded={!khuVucCollapsed} aria-controls="kpi-region-desktop">
-                  <span className="region-chevron" aria-hidden="true" />
-                  TIẾN ĐỘ KHU VỰC
-                </button>
-                  <button type="button" className="cskk-region-btn" onClick={(event) => { event.stopPropagation(); openKpiSheet('cskk-2026'); }} aria-label="Mở Chính sách khuyến khích 2026">
-                    CHÍNH SÁCH KHUYẾN KHÍCH 2026
-                  </button>
-                </div>
-                <KpiContestNotice />
                 {/* Desktop: only split-right (cards) is collapsible.
                     Banca images + target reg button stay visible below. */}
                 <div className={`khuvuc-region${khuVucCollapsed ? ' collapsed' : ''}`} style={{ gridColumn: '2 / 3' }} id="kpi-region-desktop">
