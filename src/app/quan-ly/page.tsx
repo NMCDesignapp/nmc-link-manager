@@ -23,9 +23,10 @@ export default async function QuanLyPage({
   const adminCookie = (await cookies()).get(ADMIN_COOKIE_NAME)?.value;
   const isAdmin = verifyAdminSession(adminCookie);
 
-  // Các sheet được mở từ KPI vẫn là chế độ xem; truy cập trực tiếp khu vực
-  // quản lý cũ phải đi qua phiên quản trị do /api/admin/session cấp.
-  const isKpiViewer = from === 'kpi' && VIEWER_SHEETS.has(sheet);
+  // Các sheet chương trình là chế độ xem công khai. Cho phép cả URL có
+  // `from=kpi` lẫn URL được điều hướng nội bộ chỉ còn `sheet=...`; quyền
+  // quản lý và các sheet dữ liệu khác vẫn bắt buộc phải có phiên admin.
+  const isKpiViewer = VIEWER_SHEETS.has(sheet);
   if (!isAdmin && !isKpiViewer) redirect('/kpi');
 
   return <QuanLyClientPage />;
