@@ -179,13 +179,36 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
         // chờ endpoint chậm nhất. KPI và Quản lý chỉ cần /api/quan-ly/all để
         // hiển thị dữ liệu lõi; cấu trúc/CLB/contest sẽ được ghép vào sau.
         const settingsPromise = fetchJson('/api/settings') as Promise<Record<string, string> | null>
+        const contestsPromise = fetchJson('/api/contests?summary=1&scope=active')
+        const viewerSheet = typeof window !== 'undefined'
+          ? new URLSearchParams(window.location.search).get('sheet')
+          : null
+        const isProgramViewer = typeof window !== 'undefined'
+          && window.location.pathname === '/quan-ly'
+          && ['report', 'saoviet', 'clb-saoviet', 'cskk-2026'].includes(viewerSheet || '')
         void settingsPromise
           .then(settings => syncPrimaryGoogleSources(settings))
           .catch(() => {
             // Đồng bộ Google là tác vụ nền; lỗi không được chặn dữ liệu DB hiện có.
           })
 
-        const quanLyAll = await fetchJson('/api/quan-ly/all')
+        const quanLyAllPromise = fetchJson('/api/quan-ly/all')
+
+        // Khi người dùng mở trực tiếp một trang chương trình, không bắt họ
+        // chờ gói dữ liệu tổng (hợp đồng/doanh số/cấu trúc) mới nhìn thấy
+        // danh sách chương trình. Hiện danh sách nhẹ trước, phần tính toán
+        // chi tiết tiếp tục tải nền bằng cùng các promise bên dưới.
+        if (isProgramViewer) {
+          const quickContests = await contestsPromise
+          if (Array.isArray(quickContests)) {
+            setData({ ...initialData, contests: quickContests })
+            setDataVersion(v => v + 1)
+            setLastSync(new Date())
+            setIsLoading(false)
+          }
+        }
+
+        const quanLyAll = await quanLyAllPromise
 
         // Lần mở app đầu tiên: bỏ loader ngay khi bốn bảng dữ liệu lớn đã có.
         // Không ghi cache ở bước trung gian để tránh lưu snapshot thiếu dữ liệu phụ.
@@ -219,7 +242,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
           fetchJson('/api/structure/tvv'),
           fetchJson('/api/clb-members'),
           fetchJson('/api/pending-members'),
-          fetchJson('/api/contests?summary=1&scope=active'),
+          contestsPromise,
         ])
         const settings = await settingsPromise
         const [

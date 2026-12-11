@@ -2012,7 +2012,13 @@ export default function QuanLyPage() {
           if (sessionStorage.getItem('kpi_from_main') === '1') {
             sessionStorage.removeItem('kpi_from_main');
             sessionStorage.removeItem('kpi_embed');
-            router.push('/kpi');
+            const currentUrl = window.location.href;
+            window.history.back();
+            // Nếu trang được mở trực tiếp và không có lịch sử KPI, vẫn có
+            // đường lui an toàn nhưng không làm mất trải nghiệm người dùng.
+            window.setTimeout(() => {
+              if (window.location.href === currentUrl) router.replace('/kpi');
+            }, 250);
             return;
           }
           // User đến từ KPI tách cũ (nếu còn phiên cũ)
