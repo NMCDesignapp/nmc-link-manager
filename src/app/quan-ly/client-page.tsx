@@ -171,6 +171,15 @@ interface KPIDataSource {
   fields: { key: string; label: string; type: 'number' | 'string' }[];
 }
 
+interface DataHubOverview {
+  source: string;
+  online: boolean;
+  seenAt: string;
+  syncedAt: string;
+  results: Array<Record<string, unknown> & { label: string }>;
+  rules: string[];
+}
+
 const KPI_COLORS: Record<string, string> = {
   emerald: 'bg-emerald-500/20',
   amber: 'bg-amber-500/20',
@@ -181,7 +190,7 @@ const KPI_COLORS: Record<string, string> = {
 };
 
 // ==================== CONSTANTS ====================
-type SheetKey = 'overview' | 'leaders' | 'recruiters' | 'tuyen-ngang' | 'revenue' | 'report' | 'cskk-2026' | 'structure' | 'kehoach' | 'saoviet' | 'clb-saoviet' | 'vinh-danh';
+type SheetKey = 'overview' | 'leaders' | 'recruiters' | 'tuyen-ngang' | 'revenue' | 'report' | 'cskk-2026' | 'structure' | 'kehoach' | 'saoviet' | 'clb-saoviet' | 'vinh-danh' | 'data-hub';
 type RevenueSubKey = 'carryover' | 'all' | '01' | '02' | '03' | '04' | '05' | '06' | '07' | '08' | '09' | '10' | '11' | '12';
 // Sub-sheets within "Cấu trúc" section: leaders (DS TB/TN), recruiters (DS TTN), tuyen-ngang (DS TTN Tuyển Ngang)
 type StructureSubKey = 'leaders' | 'recruiters' | 'tuyen-ngang' | 'tvv' | 'clb-members';
@@ -340,6 +349,7 @@ const REVENUE_VIEWS = [...MONTHS, { key: 'carryover' as RevenueSubKey, label: 'H
 
 const SHEETS: { key: SheetKey; label: string; icon: React.ElementType; synced: boolean; hasSub?: boolean }[] = [
   { key: 'overview', label: 'Tổng quan', icon: LayoutDashboard, synced: false },
+  { key: 'data-hub', label: 'Tình trạng Data Hub', icon: Database, synced: false },
   { key: 'revenue', label: 'Doanh thu', icon: DollarSign, synced: false, hasSub: true },
   { key: 'kehoach', label: 'Kế hoạch', icon: Target, synced: false },
   { key: 'report', label: 'Chính sách đại lý', icon: BookOpen, synced: false, hasSub: true },
@@ -385,6 +395,7 @@ const SHEET_MOBILE_COLORS: Partial<Record<SheetKey, string>> = {
   saoviet: '#7C3AED',
   'clb-saoviet': '#1E3A8A', // navy-900 — distinguish from saoviet (violet)
   'vinh-danh': '#B45309',    // amber-700 — màu vàng đồng cho Tôn vinh
+  'data-hub': '#0EA5E9',
 };
 
 // Templates
@@ -1739,7 +1750,7 @@ export default function QuanLyPage() {
       if (isKpiEmbedRequest && (!sheetParam || !allowedKpiSheets.includes(sheetParam as SheetKey))) {
         return 'report';
       }
-      const validSheets: SheetKey[] = ['overview', 'leaders', 'recruiters', 'tuyen-ngang', 'revenue', 'report', 'cskk-2026', 'structure', 'kehoach', 'saoviet', 'clb-saoviet', 'vinh-danh'];
+      const validSheets: SheetKey[] = ['overview', 'leaders', 'recruiters', 'tuyen-ngang', 'revenue', 'report', 'cskk-2026', 'structure', 'kehoach', 'saoviet', 'clb-saoviet', 'vinh-danh', 'data-hub'];
       if (sheetParam && validSheets.includes(sheetParam as SheetKey)) {
         // Giữ ?sheet= trong chế độ KPI nhúng để refresh vẫn trở lại đúng khu vực.
         if (!isKpiEmbedRequest) {
@@ -1799,6 +1810,7 @@ export default function QuanLyPage() {
   const [saovietExpanded, setSaovietExpanded] = useState(false); // desktop sidebar expand/collapse
   // CLB Sao Việt — same navigation pattern as Sao Việt (overview + 3 detail sub-pages)
   const [clbsvOpen, setClbsvOpen] = useState<string | null>(null); // null = show list, key = sub-page
+  const clbsvsvOpen = clbsvOpen;
   const [clbsvExpanded, setClbsvExpanded] = useState(false); // desktop sidebar expand/collapse
   const [clbsvNhomFilter, setClbsvNhomFilter] = useState<string[]>([]);
   const [clbsvNameFilter, setClbsvNameFilter] = useState<string>('');
@@ -1894,7 +1906,8 @@ export default function QuanLyPage() {
             : 'report';
           try {
             sessionStorage.setItem('kpi_embed', '1');
-            sessionStorage.setItem('kpi_from_tach', '1');
+            sessionStorage.setItem('kpi_from_main', '1');
+            sessionStorage.removeItem('kpi_from_tach');
             sessionStorage.setItem('kpi_embed_sheet', embeddedSheet);
             sessionStorage.removeItem('kpi_standalone');
           } catch {}
@@ -1912,6 +1925,7 @@ export default function QuanLyPage() {
           // Admin mode (từ main app's /kpi) → force hiện sidebar
           try {
             sessionStorage.removeItem('kpi_embed');
+            sessionStorage.removeItem('kpi_from_main');
             sessionStorage.removeItem('kpi_from_tach');
             sessionStorage.removeItem('kpi_standalone');
           } catch {}
@@ -1934,7 +1948,7 @@ export default function QuanLyPage() {
           } catch {}
         }
         const sheetParam = params.get('sheet');
-        const validSheets: SheetKey[] = ['overview', 'leaders', 'recruiters', 'tuyen-ngang', 'revenue', 'report', 'cskk-2026', 'structure', 'kehoach', 'saoviet', 'clb-saoviet', 'vinh-danh'];
+        const validSheets: SheetKey[] = ['overview', 'leaders', 'recruiters', 'tuyen-ngang', 'revenue', 'report', 'cskk-2026', 'structure', 'kehoach', 'saoviet', 'clb-saoviet', 'vinh-danh', 'data-hub'];
         if (params.get('from') !== 'kpi' && sheetParam && validSheets.includes(sheetParam as SheetKey) && sheetParam !== activeSheet) {
           // Clear ?sheet= from URL so internal nav doesn't keep re-applying it
           const url = new URL(window.location.href);
@@ -1994,7 +2008,14 @@ export default function QuanLyPage() {
     if (activeSheet === 'report' || activeSheet === 'saoviet' || activeSheet === 'clb-saoviet') {
       try {
         if (typeof window !== 'undefined') {
-          // Ưu tiên 1: User đến từ KPI tách (angiang2026-nhom.vercel.app, mở tab mới)
+          // User đến từ KPI hiện tại → quay lại KPI chính, không vào khu vực quản lý.
+          if (sessionStorage.getItem('kpi_from_main') === '1') {
+            sessionStorage.removeItem('kpi_from_main');
+            sessionStorage.removeItem('kpi_embed');
+            router.push('/kpi');
+            return;
+          }
+          // User đến từ KPI tách cũ (nếu còn phiên cũ)
           // → close tab để user tự quay về KPI tách. window.close() chỉ hoạt động nếu tab
           // được mở bằng window.open() hoặc target=_blank + không có rel=noopener.
           // Fallback: redirect về URL KPI tách.
@@ -2170,7 +2191,27 @@ export default function QuanLyPage() {
   const [dataHubOnline, setDataHubOnline] = useState(false);
   const [syncLastAt, setSyncLastAt] = useState('');
   const [syncSourceSwitching, setSyncSourceSwitching] = useState(false);
+  const [dataHubOverview, setDataHubOverview] = useState<DataHubOverview | null>(null);
+  const [dataHubOverviewLoading, setDataHubOverviewLoading] = useState(false);
   const googleSyncEnabled = syncSource === 'google';
+
+  const loadDataHubOverview = useCallback(async () => {
+    if (!isAdmin) return;
+    setDataHubOverviewLoading(true);
+    try {
+      const response = await fetch('/api/admin/data-hub/overview', { cache: 'no-store', credentials: 'same-origin' });
+      if (response.ok) setDataHubOverview(await response.json());
+    } finally {
+      setDataHubOverviewLoading(false);
+    }
+  }, [isAdmin]);
+
+  useEffect(() => {
+    if (activeSheet !== 'data-hub' || !isAdmin) return;
+    void loadDataHubOverview();
+    const timer = window.setInterval(() => void loadDataHubOverview(), 15_000);
+    return () => window.clearInterval(timer);
+  }, [activeSheet, isAdmin, loadDataHubOverview]);
 
   useEffect(() => {
     const savedSource = onlineSettings['nmc-sync-source'];
@@ -3037,6 +3078,7 @@ export default function QuanLyPage() {
       report: async () => { await Promise.all([fetchAllData(), fetchPhong(), fetchAD(), fetchBanNhom(), fetchTuyenNgang(), fetchRecruiters()]); },
       'cskk-2026': async () => { await Promise.all([fetchAllData(), fetchTvvStruct(), fetchBanNhom(), fetchLeaders()]); },
       structure: async () => { await Promise.all([fetchLeaders(), fetchStaff(), fetchPhong(), fetchAD(), fetchBanNhom(), fetchTvvStruct(), fetchRecruiters(), fetchTuyenNgang()]); },
+      'data-hub': async () => { await loadDataHubOverview(); },
       // Các trang này tính trực tiếp từ cấu trúc + doanh số, nên luôn lấy mới
       // khi người dùng mở để không giữ danh sách đối tượng cũ.
       saoviet: async () => { await Promise.all([fetchAllData(), fetchTvvStruct(), fetchPhong(), fetchAD(), fetchBanNhom(), fetchLeaders(), fetchRecruiters()]); },
@@ -12580,6 +12622,38 @@ export default function QuanLyPage() {
     );
   };
 
+  const renderDataHub = () => {
+    const rows = dataHubOverview?.results || [];
+    const failed = rows.filter(row => row.ok === false);
+    const numberValue = (row: Record<string, unknown>, keys: string[]) => {
+      const key = keys.find(name => typeof row[name] === 'number' || typeof row[name] === 'string');
+      return key ? String(row[key]) : '—';
+    };
+    return (
+      <div className="max-w-6xl mx-auto space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <div><h2 className="text-xl font-black text-white">Tình trạng Data Hub</h2><p className="text-xs text-emerald-200/70 mt-1">Theo dõi dữ liệu từ máy tính lên NC Link và phần được dùng để tính toán.</p></div>
+          <Button variant="ghost" onClick={() => void loadDataHubOverview()} className="text-sky-300" title="Kiểm tra lại"><RefreshCw className={`w-4 h-4 ${dataHubOverviewLoading ? 'animate-spin' : ''}`} /></Button>
+        </div>
+        <div className={`rounded-xl border p-4 ${dataHubOverview?.online ? 'border-emerald-400/40 bg-emerald-500/10' : 'border-amber-400/40 bg-amber-500/10'}`}>
+          <div className="flex items-center gap-2 text-sm font-bold text-white"><span className={`h-3 w-3 rounded-full ${dataHubOverview?.online ? 'bg-emerald-400' : 'bg-amber-400'}`} />{dataHubOverview?.online ? 'Data Hub đang kết nối' : 'Chưa xác nhận Data Hub đang kết nối'}</div>
+          <div className="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] text-white/70"><span>Nguồn: <b className="text-white">{dataHubOverview?.source || '—'}</b></span><span>Máy tính gửi lần cuối: <b className="text-white">{dataHubOverview?.seenAt ? new Date(dataHubOverview.seenAt).toLocaleString('vi-VN') : '—'}</b></span><span>Đồng bộ hoàn tất lần cuối: <b className="text-white">{dataHubOverview?.syncedAt ? new Date(dataHubOverview.syncedAt).toLocaleString('vi-VN') : '—'}</b></span></div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {rows.length === 0 ? <div className="rounded-xl border border-white/10 p-5 text-sm text-white/60">Chưa có lượt đồng bộ nào được ghi nhận.</div> : rows.map((row, index) => (
+            <div key={`${String(row.label)}-${index}`} className={`rounded-xl border p-3 ${row.ok === false ? 'border-red-400/40 bg-red-500/10' : 'border-white/10 bg-white/[0.04]'}`}>
+              <div className="flex items-center justify-between gap-2"><div className="font-bold text-white">{row.label}</div><span className={`text-[10px] font-bold ${row.ok === false ? 'text-red-300' : 'text-emerald-300'}`}>{row.ok === false ? 'Có lỗi' : 'Đã nhận'}</span></div>
+              <div className="grid grid-cols-3 gap-2 mt-3 text-center"><div><div className="text-lg font-black text-sky-300">{numberValue(row, ['inputCount', 'input', 'read', 'rows'])}</div><div className="text-[10px] text-white/50">Đọc từ nguồn</div></div><div><div className="text-lg font-black text-emerald-300">{numberValue(row, ['count', 'outputCount', 'uploaded', 'synced'])}</div><div className="text-[10px] text-white/50">Đã ghi nhận</div></div><div><div className="text-lg font-black text-amber-300">{numberValue(row, ['filtered', 'filteredCount', 'skipped', 'excluded'])}</div><div className="text-[10px] text-white/50">Đã loại</div></div></div>
+              {typeof row.error === 'string' && row.error && <div className="mt-2 text-[11px] text-red-200">Lý do: {row.error}</div>}
+            </div>
+          ))}
+        </div>
+        <div className="rounded-xl border border-sky-400/20 bg-sky-500/5 p-4"><h3 className="text-sm font-bold text-sky-200 mb-2">Quy tắc dữ liệu đang áp dụng</h3><ul className="space-y-1 text-xs text-white/70">{(dataHubOverview?.rules || []).map(rule => <li key={rule}>• {rule}</li>)}</ul></div>
+        {failed.length > 0 && <div className="rounded-xl border border-red-400/40 bg-red-500/10 p-3 text-xs text-red-200">Có {failed.length} nguồn chưa hoàn tất. Cần kiểm tra các dòng báo “Có lỗi” trước khi kết luận dữ liệu đã đủ.</div>}
+      </div>
+    );
+  };
+
   const renderSheet = () => {
     if (isLoading) return isInIframe ? null : <div className="nmc-kpi-embedded-internal-loader flex items-center justify-center py-20"><Loader2 className="w-8 h-8 text-emerald-400 animate-spin" /><span className="ml-3 text-emerald-300 text-sm">Đang tải...</span></div>;
     // Mounted guard: khi chưa mounted (SSR hoặc hydration đầu tiên) → render skeleton
@@ -12587,6 +12661,7 @@ export default function QuanLyPage() {
     if (!mounted) return <div className="nmc-kpi-embedded-internal-loader flex items-center justify-center py-20"><Loader2 className="w-8 h-8 text-emerald-400 animate-spin" /><span className="ml-3 text-emerald-300 text-sm">Đang tải...</span></div>;
     switch (activeSheet) {
       case 'overview': return renderOverview();
+      case 'data-hub': return renderDataHub();
       case 'leaders': return renderLeaders();
       case 'recruiters': return renderRecruiters();
       case 'tuyen-ngang': return renderTuyenNgang();
@@ -12699,7 +12774,7 @@ export default function QuanLyPage() {
         ) : (
           <BackButton onClick={handleAppBack} size={20} title="Trở về thao tác trước" />
         )}
-        <h1 className="text-sm sm:text-lg font-extrabold text-emerald-400 drop-shadow-[0_0_10px_rgba(0,255,136,0.5)] drop-shadow-[0_0_30px_rgba(0,255,136,0.2)] flex-1 text-center md:text-left truncate">{activeSheet === 'report' && policyOpen ? (POLICY_ITEMS.find(i => i.key === policyOpen)?.label || 'Chính Sách Đại Lý') : activeSheet === 'saoviet' && saovietOpen ? (saovietOpen.startsWith('saved-') ? (savedContestsList.find(c => c.id === saovietOpen.slice(6))?.title || 'Chương trình thi đua') : (SAOVIET_ITEMS.find(i => i.key === saovietOpen)?.label || 'Thi đua')) : activeSheet === 'saoviet' ? 'THI ĐUA' : activeSheet === 'clb-saoviet' && clbsvOpen ? (clbsvOpen.startsWith('saved-') ? (savedContestsList.find(c => c.id === clbsvOpen.slice(6))?.title || 'Chương trình CLB Sao Việt') : clbsvOpen === 'bung-no-sao-viet' ? 'ĐỘT PHÁ SỐ LƯỢNG – BÙNG NỔ SAO VIỆT' : SAOVIET_ITEMS.find(i => i.clbKey === clbsvOpen)?.label || CLBSV_ITEMS.find(i => i.key === clbsvOpen)?.label || 'CLB Sao Việt') : activeSheet === 'clb-saoviet' ? 'CLB SAO VIỆT' : activeSheet === 'vinh-danh' ? (VINH_DANH_SUBS.find(s => s.key === vinhdanhSub)?.label || 'TÔN VINH') : activeSheet === 'cskk-2026' ? 'CHÍNH SÁCH KHUYẾN KHÍCH 2026' : activeSheet === 'revenue' ? 'Doanh Thu' : activeSheet === 'structure' ? (STRUCTURE_SUBS.find(s => s.key === structureSub)?.label || 'Cấu trúc') : activeSheet === 'report' ? 'CHÍNH SÁCH ĐẠI LÝ' : 'Quản Lý Dữ Liệu'}</h1>
+        <h1 className="text-sm sm:text-lg font-extrabold text-emerald-400 drop-shadow-[0_0_10px_rgba(0,255,136,0.5)] drop-shadow-[0_0_30px_rgba(0,255,136,0.2)] flex-1 text-center md:text-left truncate">{activeSheet === 'report' && policyOpen ? (POLICY_ITEMS.find(i => i.key === policyOpen)?.label || 'Chính Sách Đại Lý') : activeSheet === 'saoviet' && saovietOpen ? (saovietOpen.startsWith('saved-') ? (savedContestsList.find(c => c.id === saovietOpen.slice(6))?.title || 'Chương trình thi đua') : (SAOVIET_ITEMS.find(i => i.key === saovietOpen)?.label || 'Thi đua')) : activeSheet === 'saoviet' ? 'THI ĐUA' : activeSheet === 'clb-saoviet' && clbsvOpen ? (clbsvOpen.startsWith('saved-') ? (savedContestsList.find(c => c.id === clbsvOpen.slice(6))?.title || 'Chương trình CLB Sao Việt') : clbsvOpen === 'bung-no-sao-viet' ? 'ĐỘT PHÁ SỐ LƯỢNG – BÙNG NỔ SAO VIỆT' : SAOVIET_ITEMS.find(i => i.clbKey === clbsvOpen)?.label || CLBSV_ITEMS.find(i => i.key === clbsvsvOpen)?.label || 'CLB Sao Việt') : activeSheet === 'clb-saoviet' ? 'CLB SAO VIỆT' : activeSheet === 'vinh-danh' ? (VINH_DANH_SUBS.find(s => s.key === vinhdanhSub)?.label || 'TÔN VINH') : activeSheet === 'data-hub' ? 'TÌNH TRẠNG DATA HUB' : activeSheet === 'cskk-2026' ? 'CHÍNH SÁCH KHUYẾN KHÍCH 2026' : activeSheet === 'revenue' ? 'Doanh Thu' : activeSheet === 'structure' ? (STRUCTURE_SUBS.find(s => s.key === structureSub)?.label || 'Cấu trúc') : activeSheet === 'report' ? 'CHÍNH SÁCH ĐẠI LÝ' : 'Quản Lý Dữ Liệu'}</h1>
         <div className="flex items-center gap-1.5 sm:gap-2">
           {/* Nút Cài đặt đã được chuyển vào menu mobile (PHẦN 1) và sidebar — bỏ ở header để tránh trùng */}
           {/* Nút Tải lại — HIỆN cho cả end-user (đến từ /kpi-standalone) và admin */}

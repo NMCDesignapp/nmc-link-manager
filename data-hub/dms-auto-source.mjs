@@ -269,10 +269,9 @@ function peopleContext(apm,adMap){
     const ado=ident(agent.ADO),group=pick(agent,'Nhóm','Ban');
     const canonical=clean(adMap.get(group));
     if(!ado||!canonical)continue;
-    if(adoToAd.has(ado)&&adoToAd.get(ado)!==canonical){
-      throw Error('APM01/Cautruc có AD mâu thuẫn cho ADO '+clean(agent.ADO));
-    }
-    adoToAd.set(ado,canonical);
+    // Cautruc is the canonical group-to-AD source. The same ADO may appear
+    // under multiple groups, so do not reject the whole import here.
+    if(!adoToAd.has(ado))adoToAd.set(ado,canonical);
   }
   return {people,adoToAd};
 }
@@ -368,7 +367,7 @@ function buildKpi04(source,apm,{adMap=new Map(),legacyAdMap=new Map(),legacyAdTh
   return mode==='carryover'?{input:{month:currentMonth,csv},audit}:
     {input:{csv,months},audit};
 }
-function buildStructure(source,{officeRecruiters=false}={}){
+function buildStructure(source,{officeRecruiters=false,adMap=new Map()}={}){
   required(source,['Mã TVV','Tên TVV','Chức vụ TVV','Trạng thái TVV','Ngày bắt đầu làm việc',
     'Ngày hiệu lực chức vụ','Mã TVV tuyển dụng'],'APM01');
   const seen=new Set(),tvv=[],leaders=[],recruiters=[],groupAssignments=new Map();
@@ -389,10 +388,7 @@ function buildStructure(source,{officeRecruiters=false}={}){
     const maAD=canonicalHeader(r['Kênh'])==='kenh dai ly'?adoCode(r.ADO):'';
     if(maAD){
       const current=groupAssignments.get(group);
-      if(current&&(current.maAD!==maAD||current.name!==groupName)){
-        throw Error('APM01 có ánh xạ Ban/Nhóm mâu thuẫn: '+group);
-      }
-      groupAssignments.set(group,{maAD,name:groupName});
+      if(!current)groupAssignments.set(group,{maAD,name:groupName});
     }
     const name=clean(r['Tên TVV']),position=clean(r['Chức vụ TVV']);
     const joined=clean(r['Ngày bắt đầu làm việc']);
@@ -413,7 +409,7 @@ function buildStructure(source,{officeRecruiters=false}={}){
   if(missingGroup)throw Error('APM01 có '+missingGroup+' mã nhóm thiếu; dừng đối chiếu');
   return {tvv,leaders,recruiters};
 }
-function buildTamthu(bc,apm,{adMap=new Map(),missingAdAllowed=new Set()}={}){
+function buildTamthu(bc,apm,{adMap=new Map(),missingAdAllowed=new Set(),allowMissingAd=false}={}){
   required(bc,['TÊN BAN','MÃ BAN','MÃ NHÓM','TÊN NHÓM','MÃ ĐẠI LÝ','TÊN ĐẠI LÝ',
     'SỐ HỢP ĐỒNG','TÌNH TRẠNG HỒ SƠ','NGÀY THU','NGÀY PHÁT HÀNH','IP','AFYP'],'BC02');
   const {people,adoToAd}=peopleContext(apm,adMap);
@@ -425,9 +421,9 @@ function buildTamthu(bc,apm,{adMap=new Map(),missingAdAllowed=new Set()}={}){
     const agent=people.get(code);
     if(code&&!agent)noPerson++;
     const group=pick(r,'TÊN NHÓM','TÊN BAN');
-    const ad=agent?(pick(agent,'AD')||clean(adMap.get(group))||
+    const ad=agent?(clean(adMap.get(group))||pick(agent,'AD')||
       clean(adoToAd.get(ident(agent.ADO)))):'';
-    if(agent&&!ad&&!missingAdAllowed.has(group)){
+    if(agent&&!ad&&!allowMissingAd&&!missingAdAllowed.has(group)){
       noAD++;
       missingGroups.set(group,(missingGroups.get(group)||0)+1);
     }
@@ -474,9 +470,11 @@ export async function readDmsSource(source){
   const apm=apmRows(await workbook(apmFile));
   const reference=referenceAdMap(await workbook(source.structureReferenceFile||
     path.join(path.dirname(apmFile),'Cautruc.xlsx')));
-  for(const [g,ad] of reference)if(!apm.ad.has(g))apm.ad.set(g,ad);
+  const canonicalAd=new Map(reference);
+  for(const [g,ad] of apm.ad)if(!canonicalAd.has(g))canonicalAd.set(g,ad);
+  apm.ad=canonicalAd;
   // Ghi chú/ngày sinh chưa được APM01 xác nhận: tuyệt đối không suy diễn.
-  const structure=buildStructure(apm.rows,{officeRecruiters:source.includeOfficeRecruiters===true});
+  const structure=buildStructure(apm.rows,{officeRecruiters:source.includeOfficeRecruiters===true,adMap:apm.ad});
   let input,audit={tvv:structure.tvv.length,leaders:structure.leaders.length,
     recruiters:structure.recruiters.length};
   if(isApm){
@@ -488,7 +486,8 @@ export async function readDmsSource(source){
     // BC02 đã được người dùng cấu hình phạm vi tải. Giữ nguyên mọi ngày thu,
     // chỉ áp dụng TRỪ HỦY theo trạng thái như mẫu Tamthu, không lọc theo tháng.
     const converted=buildTamthu(bc,apm.rows,{
-      adMap:apm.ad,missingAdAllowed:new Set(source.allowedMissingADGroups||['DSO team - An Giang'])});
+      adMap:apm.ad,missingAdAllowed:new Set(source.allowedMissingADGroups||['DSO team - An Giang']),
+      allowMissingAd:source.dmsTransform==='bc02-sheet2'});
     audit=converted.audit;
     if(source.dmsTransform==='bc02-sheet2')input=converted.sheet2;
     else{
@@ -516,7 +515,9 @@ export async function readKpi04Source(source){
   const apm=apmRows(await workbook(apmFile));
   const reference=referenceAdMap(await workbook(source.structureReferenceFile||
     path.join(path.dirname(apmFile),'Cautruc.xlsx')));
-  for(const [group,ad] of reference)if(!apm.ad.has(group))apm.ad.set(group,ad);
+  const canonicalAd=new Map(reference);
+  for(const [group,ad] of apm.ad)if(!canonicalAd.has(group))canonicalAd.set(group,ad);
+  apm.ad=canonicalAd;
   let legacyAdMap=new Map(),legacyAdThroughMonth=0;
   if(source.legacyAdReferenceFile){
     legacyAdThroughMonth=Number(source.legacyAdThroughMonth);

@@ -177,7 +177,7 @@ if($Mode -in @('start','restart')){
 }
 Write-Host ('So tien trinh: '+@(Processes).Count)
 try {
- $r=Invoke-RestMethod 'https://nmc-link-manager.onrender.com/api/sync-source' -TimeoutSec 20
+ $r=Invoke-RestMethod 'https://nmc-link-manager-wcxi.onrender.com/api/sync-source' -TimeoutSec 20
  Write-Host ('Nguon: '+$r.source+'; Online: '+$r.dataHubOnline+'; Lan dong bo: '+$r.lastSyncAt)
  if($r.lastResult){$r.lastResult | ConvertFrom-Json | Select-Object id,ok,changed,count,error | Format-Table}
 } catch {Write-Host ('Chua lay duoc trang thai: '+$_.Exception.Message)}
@@ -208,7 +208,7 @@ try {
     if(Test-Path $file){Remove-Item $file -Force}
   }
   Write-Host '6/6 KHOI DONG TU DONG NEU SERVER CHON DATA HUB' -ForegroundColor Cyan
-  $server=Invoke-RestMethod 'https://nmc-link-manager.onrender.com/api/sync-source' -TimeoutSec 20
+  $server=Invoke-RestMethod 'https://nmc-link-manager-wcxi.onrender.com/api/sync-source' -TimeoutSec 20
   if($server.source -eq 'data-hub'){
     powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'NMC-DATA-HUB-CONTROL.ps1') -Mode start
   } else {
