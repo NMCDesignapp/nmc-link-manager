@@ -3905,6 +3905,16 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
 .kpi-app .daily-news-head { display: flex; align-items: center; gap: 8px; padding: 12px 16px; color: #ffe08a; font-size: 15px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; border-bottom: 1px solid #d8a93b55; }
 .kpi-app .daily-news-grid { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 10px; padding: 12px; }
 .kpi-app .daily-news-card { min-width: 0; padding: 13px; border: 1px solid #ffffff22; border-radius: 8px; background: #173352; }
+.kpi-app .daily-news-card--groups { border-color: #fff1a8; background: linear-gradient(135deg, #fffdf0 0%, #f6e9a5 23%, #fffef7 48%, #d8b84d 76%, #fff8cf 100%); color: #3f3210; box-shadow: inset 0 1px 0 #fff, 0 5px 16px #d5a72d40; }
+.kpi-app .daily-news-card--groups .daily-news-card-title { color: #6b4d06; text-shadow: 0 1px 0 #fff; }
+.kpi-app .daily-news-card--groups .daily-news-rank { color: #30270f; border-bottom-color: #8d702d55; }
+.kpi-app .daily-news-card--groups .daily-news-medal { color: #8a6500; }
+.kpi-app .daily-news-card--groups .daily-news-value { color: #3d6d25; text-shadow: 0 1px 0 #fff; }
+.kpi-app .daily-news-card--tvv { border-color: #eef3fa; background: linear-gradient(135deg, #f9fbff 0%, #cfd7e2 25%, #ffffff 48%, #aeb9c7 75%, #eef2f7 100%); color: #243246; box-shadow: inset 0 1px 0 #fff, 0 5px 16px #aab7c940; }
+.kpi-app .daily-news-card--tvv .daily-news-card-title { color: #31445d; text-shadow: 0 1px 0 #fff; }
+.kpi-app .daily-news-card--tvv .daily-news-rank { color: #26364b; border-bottom-color: #70809666; }
+.kpi-app .daily-news-card--tvv .daily-news-medal { color: #8b6918; }
+.kpi-app .daily-news-card--tvv .daily-news-value { color: #176b4d; text-shadow: 0 1px 0 #fff; }
 .kpi-app .daily-news-card-title { margin-bottom: 9px; color: #a9d9ff; font-size: 12px; font-weight: 900; line-height: 1.25; text-transform: uppercase; }
 .kpi-app .daily-news-rank { display: grid; grid-template-columns: 28px minmax(0,1fr) auto; align-items: center; gap: 7px; padding: 7px 0; border-bottom: 1px solid #ffffff2b; color: #eef7ff; font-size: 12px; }
 .kpi-app .daily-news-rank:last-child { border-bottom: 0; }
@@ -3923,7 +3933,7 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
 .kpi-app .kpi-quick-link-btn,
 .kpi-app .kpi-quick-link-add { min-width: 0; min-height: 48px; padding: 8px 10px; border: 1px solid rgba(70,190,230,.45); border-radius: 10px; background: linear-gradient(135deg, #15577a, #0a3858); color: #f0fbff; font: inherit; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; box-shadow: 0 6px 14px #00000030, inset 0 1px 0 #ffffff1a; }
 .kpi-app .kpi-quick-link-item .kpi-quick-link-btn { width: 100%; }
-.kpi-app .kpi-quick-link-remove { position: absolute; top: -7px; right: -7px; z-index: 2; width: 22px; height: 22px; border: 1px solid #ffd0d0; border-radius: 50%; background: #b91c1c; color: #fff; font: inherit; font-size: 17px; font-weight: 900; line-height: 18px; cursor: pointer; box-shadow: 0 3px 8px #0008; }
+.kpi-app .kpi-quick-link-remove { position: static; z-index: 2; width: 24px; height: 20px; padding: 0; border: 1px solid #ffd0d0; border-radius: 5px; background: #b91c1c; color: #fff; font: inherit; font-size: 17px; font-weight: 900; line-height: 18px; cursor: pointer; box-shadow: 0 3px 8px #0008; }
 .kpi-app .kpi-quick-link-remove:hover { background: #ef4444; transform: scale(1.08); }
 .kpi-app .kpi-quick-link-btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
 .kpi-app .kpi-quick-link-add { border-style: dashed; border-color: #62d7d0; background: rgba(13,104,112,.35); color: #9fffea; font-size: 27px; line-height: 1; }
@@ -7052,13 +7062,13 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
       <section className={`daily-news ${visibilityClass}`} aria-label="Tin nhanh trong ngày">
         <div className="daily-news-head"><BarChart3 size={15} /> Tin nhanh trong ngày</div>
         <div className="daily-news-grid">
-          {dailyNews.hasSales && <div className="daily-news-card">
+          {dailyNews.hasSales && <div className="daily-news-card daily-news-card--groups">
             <div className="daily-news-card-title">Top 3 nhóm doanh số cao nhất</div>
             {dailyNews.topGroups.map((item, index) => <div className="daily-news-rank" key={item.name}>
               <span className="daily-news-medal">{medal[index]}</span><span title={item.name}>{item.name}</span><span className="daily-news-value">{fmt(item.afyp)} đ</span>
             </div>)}
           </div>}
-          {dailyNews.hasSales && <div className="daily-news-card">
+          {dailyNews.hasSales && <div className="daily-news-card daily-news-card--tvv">
             <div className="daily-news-card-title">Doanh số phát sinh trong ngày</div>
             {dailyNews.tvvRows.map((item, index) => <div className="daily-news-rank" key={`${item.name}-${index}`}>
               <span className="daily-news-medal">★</span><span title={item.group ? `${item.name} · ${item.group}` : item.name}>{item.name}</span><span className="daily-news-value">{fmt(item.afyp)} đ</span>
