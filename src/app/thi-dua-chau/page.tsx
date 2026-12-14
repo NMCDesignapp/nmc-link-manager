@@ -5372,6 +5372,36 @@ function ThiDuaPageInner() {
             .contest-result-table td:first-child {
               width: 28px !important;
             }
+            /* Link truyền thông mở ở /c/[id] dùng embed mode. Không ép bảng
+               vào chiều rộng điện thoại: giữ cột có độ rộng thật và cho người
+               dùng vuốt ngang, tránh chữ của mã/tên/số liệu chồng lên nhau. */
+            .contest-result-embed #result-table-container,
+            .contest-result-embed #result-table-container [data-slot="table-container"] {
+              width: 100% !important;
+              max-width: 100% !important;
+              overflow-x: auto !important;
+              overflow-y: visible !important;
+              -webkit-overflow-scrolling: touch;
+            }
+            .contest-result-embed #result-table-container table {
+              width: max-content !important;
+              min-width: 1050px !important;
+              table-layout: auto !important;
+              border-collapse: separate;
+              border-spacing: 0;
+            }
+            .contest-result-embed #result-table-container th,
+            .contest-result-embed #result-table-container td {
+              min-width: 72px;
+              padding: 6px 8px !important;
+              white-space: nowrap !important;
+              line-height: 1.25 !important;
+            }
+            .contest-result-embed #result-table-container th:first-child,
+            .contest-result-embed #result-table-container td:first-child {
+              min-width: 42px;
+              width: 42px;
+            }
             @media (max-width: 639px) {
               .contest-result-dialog {
                 width: calc(100vw - 12px) !important;
@@ -5434,6 +5464,16 @@ function ThiDuaPageInner() {
               .contest-result-table svg {
                 width: 9px !important;
                 height: 9px !important;
+              }
+              .contest-result-embed #result-table-container table {
+                min-width: 1050px !important;
+              }
+              .contest-result-embed #result-table-container th,
+              .contest-result-embed #result-table-container td {
+                min-width: 78px;
+                padding: 6px 8px !important;
+                font-size: 12px !important;
+                line-height: 1.25 !important;
               }
             }
           `}} />
