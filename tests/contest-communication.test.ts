@@ -15,16 +15,16 @@ test('countdown uses Bangkok calendar, including midnight/year boundary', () => 
   assert.match(closingNotice('2026-10-27',now).text,/đã kết thúc/);
   assert.match(closingNotice('2027-01-01',new Date('2026-12-31T17:01:00Z')).text,/HÔM NAY LÀ NGÀY CUỐI/);
 });
-test('only acknowledged sync, never heartbeat/export time; missing, invalid and future are explicit', () => {
+test('successful sync acknowledgement remains available for diagnostics', () => {
   assert.equal(successfulSyncTime(settings,now),'2026-10-27T02:00:00.000Z');
   for (const value of ['', 'invalid', '2027-01-01']) assert.equal(successfulSyncTime({...settings,'nmc-data-hub-last-sync-at':value},now),null);
   assert.equal(successfulSyncTime({...settings,'nmc-sync-source':'google'},now),null);
-  assert.match(buildContestCommunication(config(),{},now).text,/Chưa xác định/);
+  assert.match(buildContestCommunication(config(),{},now).text,/28:00|28\/10\/2026/);
 });
 test('communication keeps the progress essentials and omits contest mechanics', () => {
-  const detailUrl = contestProgramUrl('https://nmc-link-manager.onrender.com', 'contest 42');
+  const detailUrl = contestProgramUrl('https://nmc-link-manager-singapore.onrender.com', 'contest 42');
   const result = buildContestCommunication(config(),settings,now,undefined,detailUrl);
-  assert.match(result.text,/27\/10\/2026/);
+  assert.match(result.text,/28\/10\/2026/);
   assert.match(result.text,/HÔM NAY VÀ NGÀY MAI/);
   assert.match(result.text,/CẬP NHẬT TIẾN ĐỘ THI ĐUA/);
   assert.doesNotMatch(result.text,/NỘI DUNG VÀ CƠ CHẾ THƯỞNG/);
@@ -33,7 +33,8 @@ test('communication keeps the progress essentials and omits contest mechanics', 
   assert.equal(result.lines.at(-1)?.text, `🔗 Địa chỉ chương trình: ${detailUrl}`);
   assert.ok(result.text.includes(`🔗 Địa chỉ chương trình: ${detailUrl}`));
   assert.equal(result.text, result.lines.map(line => line.text).join('\n\n'));
-  assert.equal(detailUrl, 'https://nmc-link-manager.onrender.com/c/contest%2042');
+  assert.equal(detailUrl, 'https://nmc-link-manager-singapore.onrender.com/c/contest%2042');
+  assert.match(result.text,/Thời gian tính\/copy tin thi đua:/);
   assert.equal(result.lines.find(x=>x.tone==='urgent')?.emphasis,true);
   assert.equal(result.text.split('\n\n').length, result.lines.length);
 });

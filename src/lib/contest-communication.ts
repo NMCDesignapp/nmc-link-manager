@@ -4,7 +4,7 @@ export type CommunicationLine = { text: string; emphasis?: boolean; tone?: 'urge
 export type ContestCommunication = { lines: CommunicationLine[]; text: string };
 // Verified live KPI origin. The angiang.vercel.app domain currently serves a
 // different An Giang travel site, so it must not be used for KPI deep links.
-export const MAIN_APP_ORIGIN = 'https://nmc-link-manager.onrender.com';
+export const MAIN_APP_ORIGIN = 'https://nmc-link-manager-singapore.onrender.com';
 
 const day = (value: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' }).format(value);
 const date = (value: string) => {
@@ -50,8 +50,8 @@ export function buildContestCommunication(c: ContestConfig, settings: Record<str
     { text: `📅 Thời gian thi đua: ${date(periodStart)} – ${date(periodEnd)}.` },
     closingNotice(periodEnd, now),
   ];
-  const sync = successfulSyncTime(settings, now);
-  lines.push({ text: sync ? `📊 Dữ liệu thi đua được cập nhật đến: ${new Date(sync).toLocaleString('vi-VN', { timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })}.` : '📊 Chưa xác định được thời điểm đồng bộ thành công từ máy lên app.', emphasis: true });
+  const calculatedAt = now.toLocaleString('vi-VN', { timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
+  lines.push({ text: `📊 Thời gian tính/copy tin thi đua: ${calculatedAt}.`, emphasis: true });
   // Include the URL in the visible text too: downloaded/copy-only formats do
   // not preserve the HTML anchor target.
   lines.push({ text: `🔗 Địa chỉ chương trình: ${programUrl}`, url: programUrl });
