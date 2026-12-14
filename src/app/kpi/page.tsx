@@ -3926,6 +3926,7 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
 .kpi-app .daily-news-ticker-date { color: #ffd76b; font-weight: 900; white-space: nowrap; }
 .kpi-app .daily-news-empty { padding: 10px; color: #94aec8; font-size: 10px; text-align: center; }
 .kpi-app .kpi-quick-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; margin: 0; }
+.kpi-app .region-divider > .kpi-quick-links { flex: 1 1 auto; width: auto; min-width: 0; margin-left: 0; align-self: stretch; }
 .kpi-app .kpi-quick-link-item { position: relative; min-width: 0; }
 .kpi-app .kpi-quick-link-admin-tools { position: absolute; top: -13px; left: 50%; z-index: 4; display: flex; gap: 3px; transform: translateX(-50%); }
 .kpi-app .kpi-quick-link-tool { width: 24px; height: 20px; padding: 0; border: 1px solid #6ba9b5; border-radius: 5px; background: #12384a; color: #d8ffff; font-size: 12px; line-height: 18px; cursor: pointer; box-shadow: 0 3px 7px #0008; }
@@ -3991,7 +3992,9 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
     flex: 1 1 auto;
     align-content: start;
     overflow: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+.kpi-app .split-center > .daily-news .daily-news-card:nth-child(3) { grid-column: 1 / -1; }
   .kpi-app .split-center > .kpi-contest-notice {
     grid-column: 1 !important;
     grid-row: 5 !important;
@@ -7705,6 +7708,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                     <button type="button" className="cskk-region-btn" onClick={(event) => { event.stopPropagation(); openKpiSheet('cskk-2026'); }} aria-label="Mở Chính sách khuyến khích 2026">
                       CHÍNH SÁCH KHUYẾN KHÍCH 2026
                     </button>
+                    {renderQuickLinks('desktop-only')}
                   </div>
 
                   {/* Biểu đồ AFYP — nằm dưới company strip ở cột trái */}
@@ -7724,7 +7728,6 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                     </div>
                   </div>
                 {/* Desktop: biểu đồ và vinh danh hiển thị song song */}
-                {renderQuickLinks('desktop-only')}
                 {renderDailyNews('desktop-only')}
                 <KpiContestNotice />
                 <div className="desktop-honour-layout">
