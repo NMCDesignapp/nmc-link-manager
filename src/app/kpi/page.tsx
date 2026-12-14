@@ -1544,7 +1544,7 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
 .kpi-app .cal-fbtn { padding: 4px 2px; border-radius: 6px; border: 1.2px solid #008080; background: #083636; color: #b9ffff; cursor: pointer; font-family: inherit; font-weight: 700; font-size: 8px; text-align: center; transition: all .2s; min-height: 24px; }
 .kpi-app .cal-fbtn:hover { background: #0d4d4d; color: #f3ffff; }
 .kpi-app .cal-fbtn.on { background: #008080; color: #003b3b; border-color: #008080; box-shadow: 0 0 10px #0080804d; font-weight: 900; }
-.kpi-app .cal-scope-filter { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin: 8px auto 0; max-width: 820px; }
+.kpi-app .cal-scope-filter { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; margin: 8px auto 0; max-width: 980px; }
 .kpi-app .cal-scope-btn { min-height: 30px; padding: 5px 6px; border-radius: 7px; border: 1px solid #31566f; background: #0c2638; color: #b8cfdf; font-size: 9px; font-weight: 800; line-height: 1.15; text-align: center; transition: all .18s ease; }
 .kpi-app .cal-scope-btn:hover { background: #12384f; border-color: #4b7897; color: #effaff; }
 .kpi-app .cal-scope-btn.on { background: linear-gradient(135deg, #0b6d69, #0b8078); border-color: #5ed6c9; color: #f2fffd; box-shadow: 0 4px 14px #0080803d, inset 0 1px 0 #ffffff20; }
@@ -2076,7 +2076,7 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
   .kpi-app .ad-progress { margin-top: 3px; height: 3px; }
   .kpi-app .cal-filter { grid-template-columns: repeat(6, 1fr); gap: 2px; }
   .kpi-app .cal-fbtn { padding: 3px 1px; border-radius: 5px; min-height: 20px; font-size: 7px; }
-  .kpi-app .cal-scope-filter { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; margin-top: 6px; }
+  .kpi-app .cal-scope-filter { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; margin-top: 6px; }
   .kpi-app .cal-scope-btn { min-height: 32px; padding: 4px 2px; font-size: 7px; border-radius: 5px; }
   .kpi-app .cal-row { grid-template-columns: 38px minmax(0,1fr) 52px; }
   .kpi-app .cal-head { grid-template-columns: 38px minmax(0,1fr) 52px; padding: 5px 0; font-size: 8px; }
@@ -5851,13 +5851,14 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   }, [view, calMonth, calYear, refreshCalendarEvents]);
 
   /* Calendar edit handlers */
-  const CAL_PLAN_SCOPES = ['Công ty', 'Phòng PTKD 1', 'Phòng PTKD 2', 'Phòng PTKD 3', 'Phòng HTKD'];
+  const CAL_PLAN_SCOPES = ['Công ty', 'Phòng PTKD 1', 'Phòng PTKD 2', 'Phòng PTKD 3', 'Phòng HTKD', 'Phòng DVKH'];
   const CAL_ROOM_SCOPES = CAL_PLAN_SCOPES.filter(scope => scope !== 'Công ty');
   const CAL_RESPONSIBLE_OPTIONS: Record<string, string[]> = {
     'Phòng PTKD 1': ['AD Trí', 'AD Uy'],
     'Phòng PTKD 2': ['AD Có', 'AD Long'],
     'Phòng PTKD 3': ['AD Trang', 'AD Danh'],
     'Phòng HTKD': ['A Châu', 'A Kỳ', 'A Hoan', 'C Hoa', 'C Huệ', 'Cả Phòng'],
+    'Phòng DVKH': ['Chị Dương', 'Chị Loan', 'Phương Thy', 'Phương Trang', 'Thanh Dữ', 'Anh Đăng'],
   };
   const CAL_ALL_DETAIL_OWNERS = Object.values(CAL_RESPONSIBLE_OPTIONS).flat();
   const CAL_DETAIL_TO_ROOM = Object.entries(CAL_RESPONSIBLE_OPTIONS).reduce<Record<string, string>>((acc, [room, people]) => {
@@ -5870,6 +5871,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
     'Phòng PTKD 2': 'f7ab5e7d49f38c06dba85147a7c74c79700ba4f7e4b4564a457f6f5eaf953ed6',
     'Phòng PTKD 3': '99b1159f77be8a32029a0463617aa71935b9e02feb43ecefd9c4959431f067ad',
     'Phòng HTKD': '5236af15d71903ad5bbdc332c7360d565c57605e2a95fe7a0e82b23ebe287111',
+    'Phòng DVKH': 'bcf4603969b694d909c5a7226ce5c40ac7842820331144ce18ce4df66243d7b8',
   };
   const CAL_OWNER_COLORS: Record<string, string> = {
     'Công ty': '#7c3aed',
@@ -5877,6 +5879,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
     'Phòng PTKD 2': '#15803d',
     'Phòng PTKD 3': '#166534',
     'Phòng HTKD': '#0ea5e9',
+    'Phòng DVKH': '#ea580c',
     // Compact display aliases used only by the Company aggregate view.
     'PTKD 1': '#16a34a',
     'PTKD 2': '#15803d',
@@ -5914,6 +5917,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
     'Phòng PTKD 2': ['Phòng PTKD 2', 'Phòng 2'],
     'Phòng PTKD 3': ['Phòng PTKD 3', 'Phòng 3'],
     'Phòng HTKD': ['Phòng HTKD', 'HTKD'],
+    'Phòng DVKH': ['Phòng DVKH', 'DVKH'],
   };
 
   const eventHasRoomOwner = (ev: CalendarEvent, room: string): boolean => {
