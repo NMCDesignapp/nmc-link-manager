@@ -161,6 +161,68 @@ body.nmc-kpi-linked-page .nmc-compact-loader-overlay {
     filter: brightness(.95);
   }
 
+  /* nmc-desktop-detail-polish-v2: desktop mở trực tiếp và desktop trong KPI
+   * dùng cùng một khung. Bộ lọc phải nằm gọn ở đầu panel, còn tiêu đề bảng
+   * phải giữ nguyên khi người dùng kéo nội dung theo chiều dọc/ngang. */
+  .nmc-desktop-detail-layout .nmc-desktop-detail-controls {
+    height: 220px !important;
+  }
+  .nmc-desktop-detail-layout .nmc-desktop-detail-poster {
+    height: 100% !important;
+  }
+  .nmc-desktop-detail-layout .nmc-desktop-detail-filters {
+    height: 100% !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+    padding: 14px !important;
+  }
+  .nmc-desktop-detail-layout .nmc-desktop-detail-filters:has(.policy-month-trigger) > div:last-child {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    align-items: end !important;
+    gap: 10px !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+  }
+  .nmc-desktop-detail-layout .nmc-desktop-detail-filters:has(.policy-month-trigger) > div:last-child::before {
+    grid-column: 1 / -1 !important;
+    display: block !important;
+    color: #374151 !important;
+    font-size: 12px !important;
+    font-weight: 900 !important;
+    letter-spacing: .06em !important;
+  }
+  .nmc-desktop-detail-layout .nmc-desktop-detail-filters:has(.policy-month-trigger) .policy-month-trigger,
+  .nmc-desktop-detail-layout .nmc-desktop-detail-filters:has(.policy-month-trigger) > div:last-child > .relative > button {
+    width: 100% !important;
+    min-height: 48px !important;
+    font-size: 14px !important;
+    padding: 10px 13px !important;
+  }
+  .nmc-desktop-detail-layout .nmc-desktop-detail-filters:not(:has(.policy-month-trigger)) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    align-content: center !important;
+    align-items: end !important;
+  }
+  .nmc-desktop-detail-layout .nmc-desktop-detail-filters:not(:has(.policy-month-trigger)) > div {
+    min-width: 0 !important;
+  }
+  .nmc-desktop-detail-layout .policy-detail-table-wrapper,
+  .nmc-desktop-detail-layout .saoviet-detail-table-wrapper,
+  .nmc-desktop-detail-layout .clbsv-detail-table-wrapper {
+    overflow-x: auto !important;
+    overflow-y: visible !important;
+    max-height: none !important;
+  }
+  .nmc-desktop-detail-layout .policy-detail-table-wrapper thead th,
+  .nmc-desktop-detail-layout .saoviet-detail-table-wrapper thead th,
+  .nmc-desktop-detail-layout .clbsv-detail-table-wrapper thead th {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 25 !important;
+  }
+
   /* Desktop: poster + filters cố định bên trái 1/3, bảng chi tiết cuộn riêng bên phải 2/3. */
   html[data-kpi-embed='1'] [data-nmc-kpi-detail-desktop] {
     display: grid !important;
