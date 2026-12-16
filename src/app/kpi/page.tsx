@@ -8324,7 +8324,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
             </button>
           </div>
           <div className="sub-line-wrap"><div className="sub-line" /></div>
-          {/* Kế hoạch khung: cho phép lập kế hoạch năm 2027 ngay từ bây giờ */}
+          {/* Bộ chọn năm Kế hoạch khung: 2026 giữ nguyên như hiện tại, 2027 để xem/lập kế hoạch năm tới */}
           <div className="cal-filter" aria-label="Chọn năm kế hoạch khung">
             {CAL_YEARS.map(y => (
               <button

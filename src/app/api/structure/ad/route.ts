@@ -1,12 +1,10 @@
 import { db } from '@/lib/db';
-import { parseManagementYear } from '@/lib/management-year';
 import { NextRequest, NextResponse } from 'next/server';
 
 // GET /api/structure/ad
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
-    const year = parseManagementYear(request.nextUrl.searchParams.get('year'));
-    const list = await db.aD.findMany({ where: { year }, orderBy: { tenAD: 'asc' } });
+    const list = await db.aD.findMany({ orderBy: { tenAD: 'asc' } });
     return NextResponse.json(list);
   } catch (error) {
     console.error('Error fetching AD:', error);
@@ -18,7 +16,6 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const year = parseManagementYear(request.nextUrl.searchParams.get('year'));
 
     // Helper to extract field from multiple possible column names
     // (supports both English camelCase and Vietnamese headers from Excel)
@@ -32,7 +29,6 @@ export async function POST(request: NextRequest) {
       const records = body
         .filter((r: any) => getVal(r, 'maAD', 'Mã AD') && getVal(r, 'tenAD', 'Tên AD'))
         .map((r: any) => ({
-          year,
           maAD: getVal(r, 'maAD', 'Mã AD'),
           tenAD: getVal(r, 'tenAD', 'Tên AD'),
           maPhong: getVal(r, 'maPhong', 'Mã Phòng') || '',
@@ -51,9 +47,9 @@ export async function POST(request: NextRequest) {
     if (!maAD || !tenAD) return NextResponse.json({ error: 'Vui lòng nhập mã AD và tên AD' }, { status: 400 });
 
     const item = await db.aD.upsert({
-      where: { maAD_year: { maAD, year } },
+      where: { maAD },
       update: { tenAD, maPhong: maPhong || '', note: note || '' },
-      create: { year, maAD, tenAD, maPhong: maPhong || '', note: note || '' },
+      create: { maAD, tenAD, maPhong: maPhong || '', note: note || '' },
     });
     return NextResponse.json(item, { status: 201 });
   } catch (error: any) {
