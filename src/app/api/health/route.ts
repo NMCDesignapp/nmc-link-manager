@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
+import { ensureManagementYearSchema } from '@/lib/ensure-management-year-schema'
 
 // Health endpoint intentionally exposes connection status only, never database credentials.
 export async function GET() {
@@ -20,6 +21,7 @@ export async function GET() {
 
   try {
     const start = Date.now()
+    await ensureManagementYearSchema()
     const settingsCount = await db.setting.count()
     checks.db = {
       status: 'connected',
