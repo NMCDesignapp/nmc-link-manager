@@ -8,6 +8,8 @@ datasource db {
   provider  = "postgresql"
   // Render supplies these Supabase PostgreSQL connection values as environment variables.
   url       = env("POSTGRES_PRISMA_URL")
+  // Render production currently provides POSTGRES_PRISMA_URL only. Runtime
+  // migrations use that URL when the optional non-pooling URL is absent.
   directUrl = env("POSTGRES_URL_NON_POOLING")
 }
 
