@@ -629,20 +629,23 @@ html[data-kpi-embed="1"] nav[class*="border-emerald-500/30"] {
 /* Single admin navigation shared by KPI, NC Link, Quản lý and Thi đua. */
 .admin-bottom-nav {
   position: fixed;
-  z-index: 200;
-  left: 50%;
-  bottom: max(12px, env(safe-area-inset-bottom));
-  transform: translateX(-50%);
+  z-index: 2000;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  transform: none;
   display: flex;
   align-items: stretch;
-  gap: 4px;
-  width: min(620px, calc(100vw - 24px));
-  padding: 7px;
-  border: 1px solid rgba(108,199,138,.32);
-  border-radius: 18px;
-  background: rgba(6, 20, 34, .94);
-  box-shadow: 0 12px 34px rgba(0,0,0,.45), 0 0 24px rgba(63,190,139,.12);
-  backdrop-filter: blur(16px);
+  gap: 8px;
+  width: 100%;
+  padding: 8px max(12px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-right));
+  border-top: 1px solid #f6fbff;
+  border-radius: 0;
+  background: linear-gradient(180deg, #dce7ee 0%, #9aaab5 45%, #667781 100%);
+  box-shadow: 0 -5px 18px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.9), inset 0 -2px 0 rgba(30,48,58,.5);
+}
+body:has(.admin-bottom-nav) {
+  padding-bottom: calc(66px + env(safe-area-inset-bottom));
 }
 .admin-bottom-nav a {
   flex: 1 1 0;
@@ -651,15 +654,21 @@ html[data-kpi-embed="1"] nav[class*="border-emerald-500/30"] {
   align-items: center;
   justify-content: center;
   gap: 3px;
-  min-height: 42px;
-  border-radius: 12px;
-  color: #b8cfdf;
+  min-height: 44px;
+  border: 1px solid #f6fbff;
+  border-radius: 8px;
+  color: #253944;
   font-size: 9px;
   font-weight: 800;
   text-decoration: none;
+  background: linear-gradient(145deg, #f9fdff 0%, #c8d5dc 48%, #91a3ad 100%);
+  box-shadow: 0 3px 0 #536772, 0 5px 10px rgba(24,42,50,.35), inset 0 1px 0 #fff;
+  text-shadow: 0 1px 0 rgba(255,255,255,.8);
+  transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
 }
-.admin-bottom-nav a:hover { color: #8ee0a8; background: rgba(108,199,138,.14); }
-.admin-bottom-nav svg { color: #6cc78a; }
+.admin-bottom-nav a:hover { color: #092f46; filter: brightness(1.08); transform: translateY(-1px); }
+.admin-bottom-nav a:active { transform: translateY(2px); box-shadow: 0 1px 0 #536772, inset 0 1px 2px rgba(0,0,0,.18); }
+.admin-bottom-nav svg { color: #14718b; filter: drop-shadow(0 1px 0 #fff); }
 /* Small KPI-style month popup for policy filters. */
 .policy-month-popup { position: relative; flex: 1 1 0; min-width: 0; z-index: 900; }
 .policy-month-trigger { width: 100%; min-height: 28px; padding: 4px 7px; border: 1px solid #065F46; background: #fff; color: #374151; font-size: 10px; font-weight: 800; text-align: left; }
