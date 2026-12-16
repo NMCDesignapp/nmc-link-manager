@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { getManagementYear } from '@/lib/management-year';
 
 // POST /api/revenue/sync-from-contracts
 // Tự động tính doanh thu từ bảng Contract và lưu vào MonthlyRevenue
@@ -8,7 +9,9 @@ import { db } from '@/lib/db';
 // Group by: month + maNhom + agentCode → tổng IP, AFYP, SL HĐ, lượt HĐ
 export async function POST() {
   try {
+    const managementYear = getManagementYear();
     const allContracts = await db.contract.findMany({
+      where: { year: managementYear },
       select: {
         effectiveDate: true,
         issueDate: true,
@@ -36,6 +39,7 @@ export async function POST() {
     // Group by month + maNhom + agentCode
     // Tháng doanh số = tháng của issueDate (ngày phát hành)
     const grouped = new Map<string, {
+      year: number;
       month: string;
       maNhom: string;
       nhom: string;
@@ -76,6 +80,7 @@ export async function POST() {
         }
       } else {
         grouped.set(key, {
+          year: managementYear,
           month: monthStr,
           maNhom,
           nhom: c.nhom || '',
@@ -95,13 +100,14 @@ export async function POST() {
     // Xóa dữ liệu doanh thu cũ của các tháng đã tính (replace months)
     if (monthsInData.length > 0) {
       await db.monthlyRevenue.deleteMany({
-        where: { month: { in: monthsInData } }
+        where: { year: managementYear, month: { in: monthsInData } }
       });
     }
 
     // Insert dữ liệu mới
     const result = await db.monthlyRevenue.createMany({
       data: revenueRows.map(r => ({
+        year: managementYear,
         month: r.month,
         maNhom: r.maNhom,
         nhom: r.nhom,

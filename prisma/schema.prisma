@@ -1,5 +1,7 @@
 generator client {
   provider = "prisma-client-js"
+
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
 }
 
 datasource db {
@@ -56,8 +58,9 @@ model CalendarEvent {
 
 model Contract {
   id                  String    @id @default(uuid())
+  year                Int       @default(2026)
   stt                 Int       @default(0)
-  contractNumber      String?   @unique
+  contractNumber      String?
   agentCode           String
   agentName           String
   position            String    @default("")
@@ -96,6 +99,9 @@ model Contract {
   startDate           DateTime?
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @updatedAt
+
+  @@unique([contractNumber, year])
+  @@index([year])
 }
 
 // Bảng chỉ-đọc cho màn "Chi tiết tạm thu". Dữ liệu lấy riêng từ Sheet2,
@@ -123,26 +129,34 @@ model TamthuDetail {
 
 model Staff {
   id        String    @id @default(uuid())
+  year      Int       @default(2026)
   nhom      String    @default("")  // Tên nhóm
   maNhom    String    @default("")  // Mã nhóm
-  agentCode String    @unique       // Mã số
+  agentCode String                   // Mã số
   agentName String                   // Họ tên
   position  String    @default("")  // Chức vụ
   startDate DateTime?               // Ngày bắt đầu
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
+
+  @@unique([agentCode, year])
+  @@index([year])
 }
 
 model Recruiter {
   id           String    @id @default(uuid())
+  year         Int       @default(2026)
   nhom         String    @default("")  // Nhóm
-  agentCode    String    @unique       // Mã số NTD
+  agentCode    String                   // Mã số NTD
   agentName    String                   // Họ tên
   position     String    @default("")  // Chức vụ
   startDate    DateTime?               // Ngày bắt đầu
   ngayHieuLuc  DateTime?               // Ngày hiệu lực chức vụ (gần nhất — mỗi lần thăng/hạ thì ghi đè)
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
+
+  @@unique([agentCode, year])
+  @@index([year])
 }
 
 model Contest {
@@ -194,7 +208,8 @@ model Contest {
 
 model LeaderInfo {
   id            String    @id @default(uuid())
-  agentCode     String    @unique
+  year          Int       @default(2026)
+  agentCode     String
   agentName     String
   position      String    @default("")
   ban           String    @default("")
@@ -207,10 +222,14 @@ model LeaderInfo {
   startDate     DateTime?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
+
+  @@unique([agentCode, year])
+  @@index([year])
 }
 
 model MonthlyRevenue {
   id            String   @id @default(uuid())
+  year          Int      @default(2026)
   month         String
   maNhom        String   @default("")
   nhom          String   @default("")
@@ -223,40 +242,55 @@ model MonthlyRevenue {
   note          String   @default("")
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
+
+  @@index([year])
 }
 
 model Phong {
   id          String   @id @default(uuid())
-  maPhong     String   @unique
+  year        Int      @default(2026)
+  maPhong     String
   tenPhong    String
   note        String   @default("")
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+
+  @@unique([maPhong, year])
+  @@index([year])
 }
 
 model AD {
   id          String   @id @default(uuid())
-  maAD        String   @unique
+  year        Int      @default(2026)
+  maAD        String
   tenAD       String
   maPhong     String   @default("")
   note        String   @default("")
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+
+  @@unique([maAD, year])
+  @@index([year])
 }
 
 model BanNhom {
   id          String   @id @default(uuid())
-  maBanNhom   String   @unique
+  year        Int      @default(2026)
+  maBanNhom   String
   tenBanNhom  String
   maAD        String   @default("")
   note        String   @default("")
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+
+  @@unique([maBanNhom, year])
+  @@index([year])
 }
 
 model TVVStruct {
   id              String   @id @default(uuid())
-  agentCode       String   @unique
+  year            Int      @default(2026)
+  agentCode       String
   agentName       String
   maBanNhom       String   @default("")
   chucVu          String   @default("")
@@ -265,6 +299,9 @@ model TVVStruct {
   note            String   @default("")
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
+
+  @@unique([agentCode, year])
+  @@index([year])
 }
 
 // DS TTN Tuyển Ngang — Trưởng Tổ Nhóm tuyển dụng ngang cấp
@@ -272,8 +309,9 @@ model TVVStruct {
 //          MÃ NGƯỜI TUYỂN DỤNG, TÊN NGƯỜI TUYỂN DỤNG
 model TuyenNgang {
   id                String    @id @default(uuid())
+  year              Int       @default(2026)
   nhom              String    @default("")   // NHÓM (tên nhóm)
-  agentCode         String    @unique         // MÃ TVV
+  agentCode         String                    // MÃ TVV
   agentName         String                     // HỌ TÊN
   ngayBatDau        DateTime?                 // Ngày bắt đầu làm việc
   ngayHieuLuc       DateTime?                 // Ngày hiệu lực chức vụ
@@ -281,6 +319,9 @@ model TuyenNgang {
   tenNguoiTuyenDung String    @default("")   // TÊN NGƯỜI TUYỂN DỤNG
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
+
+  @@unique([agentCode, year])
+  @@index([year])
 }
 
 // Số liệu Sao Việt — upload/sync thủ công per chương trình

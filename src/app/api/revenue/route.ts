@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { parseManagementYear } from '@/lib/management-year';
 
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
     const month = searchParams.get('month');
-    const where: any = {};
+    const year = parseManagementYear(searchParams.get('year'));
+    const where: any = { year };
     if (month) where.month = month;
     const revenue = await db.monthlyRevenue.findMany({
       where,
@@ -21,6 +23,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
+    const year = parseManagementYear(req.nextUrl.searchParams.get('year'));
 
     // Support bulk create with members array (per-month replace mode)
     // Chỉ xóa dữ liệu của tháng đang import, giữ nguyên các tháng khác
@@ -41,6 +44,7 @@ export async function POST(req: NextRequest) {
       const data = members
         .filter((m) => m.month || m.agentCode || m.agentName)
         .map((m) => ({
+          year,
           month: String(m.month || ''),
           maNhom: String(m.maNhom || ''),
           nhom: String(m.nhom || ''),
@@ -62,7 +66,7 @@ export async function POST(req: NextRequest) {
       if (monthsInData.length > 0) {
         // Chỉ xóa dữ liệu của các tháng đang import (thay thế tháng đó, giữ tháng khác)
         await db.monthlyRevenue.deleteMany({
-          where: { month: { in: monthsInData } }
+          where: { year, month: { in: monthsInData } }
         });
       }
 
@@ -77,6 +81,7 @@ export async function POST(req: NextRequest) {
     // Support bulk create (plain array - append mode)
     if (Array.isArray(body)) {
       const results = await db.monthlyRevenue.createMany({ data: body.map((r: any) => ({
+        year,
         month: String(r.month || ''),
         maNhom: String(r.maNhom || ''),
         nhom: String(r.nhom || ''),
@@ -94,6 +99,7 @@ export async function POST(req: NextRequest) {
     // Single create mode
     const revenue = await db.monthlyRevenue.create({
       data: {
+        year,
         month: String(body.month || ''),
         maNhom: String(body.maNhom || ''),
         nhom: String(body.nhom || ''),

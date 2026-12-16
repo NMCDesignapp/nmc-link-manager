@@ -1,10 +1,12 @@
 import { db } from '@/lib/db';
+import { parseManagementYear } from '@/lib/management-year';
 import { NextRequest, NextResponse } from 'next/server';
 
 // GET /api/structure/bannhom
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
-    const list = await db.banNhom.findMany({ orderBy: { tenBanNhom: 'asc' } });
+    const year = parseManagementYear(request.nextUrl.searchParams.get('year'));
+    const list = await db.banNhom.findMany({ where: { year }, orderBy: { tenBanNhom: 'asc' } });
     return NextResponse.json(list);
   } catch (error) {
     console.error('Error fetching BanNhom:', error);
@@ -16,6 +18,7 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
+    const year = parseManagementYear(request.nextUrl.searchParams.get('year'));
 
     // Helper to extract field from multiple possible column names
     // (supports both English camelCase and Vietnamese headers from Excel)
@@ -29,6 +32,7 @@ export async function POST(request: NextRequest) {
       const records = body
         .filter((r: any) => getVal(r, 'maBanNhom', 'Mã Ban/Nhóm', 'Mã Ban Nhóm', 'Mã Ban-Nhóm') && getVal(r, 'tenBanNhom', 'Tên Ban/Nhóm', 'Tên Ban Nhóm', 'Tên Ban-Nhóm'))
         .map((r: any) => ({
+          year,
           maBanNhom: getVal(r, 'maBanNhom', 'Mã Ban/Nhóm', 'Mã Ban Nhóm', 'Mã Ban-Nhóm'),
           tenBanNhom: getVal(r, 'tenBanNhom', 'Tên Ban/Nhóm', 'Tên Ban Nhóm', 'Tên Ban-Nhóm'),
           maAD: getVal(r, 'maAD', 'Mã AD') || '',
@@ -47,9 +51,9 @@ export async function POST(request: NextRequest) {
     if (!maBanNhom || !tenBanNhom) return NextResponse.json({ error: 'Vui lòng nhập mã và tên Ban/Nhóm' }, { status: 400 });
 
     const item = await db.banNhom.upsert({
-      where: { maBanNhom },
+      where: { maBanNhom_year: { maBanNhom, year } },
       update: { tenBanNhom, maAD: maAD || '', note: note || '' },
-      create: { maBanNhom, tenBanNhom, maAD: maAD || '', note: note || '' },
+      create: { year, maBanNhom, tenBanNhom, maAD: maAD || '', note: note || '' },
     });
     return NextResponse.json(item, { status: 201 });
   } catch (error: any) {

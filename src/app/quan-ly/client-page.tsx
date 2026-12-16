@@ -2331,6 +2331,7 @@ export default function QuanLyPage() {
   const [pendingMembers, setPendingMembers] = useState<PendingMemberItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [sheetLoadCompleted, setSheetLoadCompleted] = useState(false);
+  const [managementYear, setManagementYear] = useState(() => new Date().getFullYear() >= 2027 ? 2027 : 2026);
 
   // Structure state
   const [phongList, setPhongList] = useState<PhongItem[]>([]);
@@ -2616,8 +2617,8 @@ export default function QuanLyPage() {
     try { const r = await fetch('/api/leaders'); if (r.ok) setLeaders(await r.json()); } catch {}
   }, []);
   const fetchRevenue = useCallback(async () => {
-    try { const r = await fetch('/api/revenue'); if (r.ok) setRevenue(await r.json()); } catch {}
-  }, []);
+    try { const r = await fetch(`/api/revenue?year=${managementYear}`); if (r.ok) setRevenue(await r.json()); } catch {}
+  }, [managementYear]);
   const fetchContracts = useCallback(async () => {
     try { const r = await fetch('/api/contracts'); if (r.ok) setContracts(await r.json()); } catch {}
   }, []);
@@ -2633,17 +2634,17 @@ export default function QuanLyPage() {
 
   // Fetch structure data
   const fetchPhong = useCallback(async () => {
-    try { const res = await fetch('/api/structure/phong'); if (res.ok) { const data = await res.json(); setPhongList(data); } } catch {}
-  }, []);
+    try { const res = await fetch(`/api/structure/phong?year=${managementYear}`); if (res.ok) { const data = await res.json(); setPhongList(data); } } catch {}
+  }, [managementYear]);
   const fetchAD = useCallback(async () => {
-    try { const res = await fetch('/api/structure/ad'); if (res.ok) { const data = await res.json(); setAdList(data); } } catch {}
-  }, []);
+    try { const res = await fetch(`/api/structure/ad?year=${managementYear}`); if (res.ok) { const data = await res.json(); setAdList(data); } } catch {}
+  }, [managementYear]);
   const fetchBanNhom = useCallback(async () => {
-    try { const res = await fetch('/api/structure/bannhom'); if (res.ok) { const data = await res.json(); setBanNhomList(data); } } catch {}
-  }, []);
+    try { const res = await fetch(`/api/structure/bannhom?year=${managementYear}`); if (res.ok) { const data = await res.json(); setBanNhomList(data); } } catch {}
+  }, [managementYear]);
   const fetchTvvStruct = useCallback(async () => {
-    try { const res = await fetch('/api/structure/tvv'); if (res.ok) { const data = await res.json(); setTvvStructList(data); } } catch {}
-  }, []);
+    try { const res = await fetch(`/api/structure/tvv?year=${managementYear}`); if (res.ok) { const data = await res.json(); setTvvStructList(data); } } catch {}
+  }, [managementYear]);
 
   // ========== CLB Members + Pending Members: DB-backed (đồng bộ đa thiết bị) ==========
   // Migration: nếu có data cũ trong localStorage → push lên DB 1 lần rồi xóa localStorage
@@ -2967,7 +2968,7 @@ export default function QuanLyPage() {
   // Fetch all data in one request (for initial page load)
   const fetchAllData = useCallback(async () => {
     try {
-      const r = await fetch('/api/quan-ly/all');
+      const r = await fetch(`/api/quan-ly/all?year=${managementYear}`);
       if (r.ok) {
         const data = await r.json();
         setLeaders(data.leaders || []);
@@ -2978,7 +2979,7 @@ export default function QuanLyPage() {
         if (data.tvvStruct) setTvvStructList(data.tvvStruct);
       }
     } catch {}
-  }, []);
+  }, [managementYear]);
 
   // Keep ref in sync so auto-sync can call it
   fetchAllDataRef.current = fetchAllData;
@@ -3580,7 +3581,7 @@ export default function QuanLyPage() {
         }).filter(r => r.month || r.agentCode || r.agentName);
         if (rows.length === 0) { toast({ title: 'Không có dữ liệu hợp lệ', description: 'Kiểm tra lại cột Tháng, Mã TVV, Tên TVV', variant: 'destructive' }); }
         else {
-          const r = await fetch('/api/revenue', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ members: rows }) });
+          const r = await fetch(`/api/revenue?year=${managementYear}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ members: rows }) });
           if (r.ok) { const result = await r.json(); successCount = result.count || rows.length; }
           else {
             failCount = rows.length;
@@ -12428,9 +12429,11 @@ export default function QuanLyPage() {
   const renderVinhDanh = () => {
     const cur = VINH_DANH_SUBS.find(s => s.key === vinhdanhSub) || VINH_DANH_SUBS[0];
     const Icon = cur.icon;
-    const availableYears = Array.from(new Set(contracts
-      .map(contract => getDoanhSoMonth(contract).getFullYear())
-      .filter(year => Number.isFinite(year))))
+    const availableYears = Array.from(new Set([
+      2026,
+      2027,
+      ...contracts.map(contract => getDoanhSoMonth(contract).getFullYear()).filter(year => Number.isFinite(year)),
+    ]))
       .sort((a, b) => b - a);
     if (!availableYears.includes(vinhDanhYear)) availableYears.push(vinhDanhYear);
     const months = Array.from({ length: 12 }, (_, index) => String(index + 1).padStart(2, '0'));
@@ -12720,6 +12723,13 @@ export default function QuanLyPage() {
         )}
         <h1 className="text-sm sm:text-lg font-extrabold text-emerald-400 drop-shadow-[0_0_10px_rgba(0,255,136,0.5)] drop-shadow-[0_0_30px_rgba(0,255,136,0.2)] flex-1 text-center md:text-left truncate">{activeSheet === 'report' && policyOpen ? (POLICY_ITEMS.find(i => i.key === policyOpen)?.label || 'Chính Sách Đại Lý') : activeSheet === 'saoviet' && saovietOpen ? (saovietOpen.startsWith('saved-') ? (savedContestsList.find(c => c.id === saovietOpen.slice(6))?.title || 'Chương trình thi đua') : (SAOVIET_ITEMS.find(i => i.key === saovietOpen)?.label || 'Thi đua')) : activeSheet === 'saoviet' ? 'THI ĐUA' : activeSheet === 'clb-saoviet' && clbsvOpen ? (clbsvOpen.startsWith('saved-') ? (savedContestsList.find(c => c.id === clbsvOpen.slice(6))?.title || 'Chương trình CLB Sao Việt') : clbsvOpen === 'bung-no-sao-viet' ? 'ĐỘT PHÁ SỐ LƯỢNG – BÙNG NỔ SAO VIỆT' : SAOVIET_ITEMS.find(i => i.clbKey === clbsvOpen)?.label || CLBSV_ITEMS.find(i => i.key === clbsvOpen)?.label || 'CLB Sao Việt') : activeSheet === 'clb-saoviet' ? 'CLB SAO VIỆT' : activeSheet === 'vinh-danh' ? (VINH_DANH_SUBS.find(s => s.key === vinhdanhSub)?.label || 'TÔN VINH') : activeSheet === 'cskk-2026' ? 'CHÍNH SÁCH KHUYẾN KHÍCH 2026' : activeSheet === 'revenue' ? 'Doanh Thu' : activeSheet === 'structure' ? (STRUCTURE_SUBS.find(s => s.key === structureSub)?.label || 'Cấu trúc') : activeSheet === 'report' ? 'CHÍNH SÁCH ĐẠI LÝ' : 'Quản Lý Dữ Liệu'}</h1>
         <div className="flex items-center gap-1.5 sm:gap-2">
+          <label className="hidden sm:flex items-center gap-1 text-[10px] font-bold text-emerald-200/80" title="Năm dữ liệu Quản lý">
+            Năm
+            <select value={managementYear} onChange={(event) => setManagementYear(Number(event.target.value))} className="h-7 bg-slate-900 border border-emerald-500/40 px-1.5 text-xs text-emerald-100 outline-none">
+              <option value={2026}>2026</option>
+              {new Date().getFullYear() >= 2027 && <option value={2027}>2027</option>}
+            </select>
+          </label>
           {/* Nút Cài đặt đã được chuyển vào menu mobile (PHẦN 1) và sidebar — bỏ ở header để tránh trùng */}
           {/* Nút Tải lại — HIỆN cho cả end-user (đến từ /kpi-standalone) và admin */}
           <Button variant="ghost" onClick={() => loadSheet(activeSheet, true)} className="text-emerald-400/70 hover:text-emerald-300 hover:bg-emerald-500/10 h-8 w-8 p-0" title="Tải lại dữ liệu"><RefreshCw className="w-3.5 h-3.5" /></Button>

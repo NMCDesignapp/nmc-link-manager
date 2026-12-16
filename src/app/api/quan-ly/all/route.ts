@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { db, withRetry } from '@/lib/db'
 import { readCarryoverSnapshots } from '@/lib/carryover-store'
+import { parseManagementYear } from '@/lib/management-year'
 
 const contractSelect = {
   id: true, stt: true, contractNumber: true, agentCode: true, agentName: true,
@@ -21,10 +22,11 @@ function isMissingContractStatusColumn(error: unknown) {
     && String(prismaError.meta?.column || '').includes('contractStatus')
 }
 
-async function fetchContracts() {
+async function fetchContracts(year: number) {
   try {
     return await db.contract.findMany({
       select: { ...contractSelect, contractStatus: true },
+      where: { year },
       orderBy: { effectiveDate: 'asc' },
     })
   } catch (error) {
@@ -33,6 +35,7 @@ async function fetchContracts() {
     console.warn('[quan-ly/all] Contract.contractStatus is not migrated; using empty values')
     const contracts = await db.contract.findMany({
       select: contractSelect,
+      where: { year },
       orderBy: { effectiveDate: 'asc' },
     })
     return contracts.map(contract => ({ ...contract, contractStatus: '' }))
@@ -40,14 +43,16 @@ async function fetchContracts() {
 }
 
 // GET /api/quan-ly/all - Fetch all data in one request for faster page load
-export async function GET() {
+export async function GET(request: Request) {
   try {
+    const year = parseManagementYear(new URL(request.url).searchParams.get('year'))
     const [leaders, revenue, contracts, staff, recruiters, tvvStruct, carryoverSnapshots] = await withRetry(() =>
       Promise.all([
-        db.leaderInfo.findMany({ orderBy: { agentName: 'asc' } }),
-        db.monthlyRevenue.findMany({ orderBy: [{ month: 'desc' }, { nhom: 'asc' }] }),
-        fetchContracts(),
+        db.leaderInfo.findMany({ where: { year }, orderBy: { agentName: 'asc' } }),
+        db.monthlyRevenue.findMany({ where: { year }, orderBy: [{ month: 'desc' }, { nhom: 'asc' }] }),
+        fetchContracts(year),
         db.staff.findMany({
+          where: { year },
           select: {
             id: true, nhom: true, maNhom: true, agentCode: true, agentName: true,
             position: true, startDate: true,
@@ -55,6 +60,7 @@ export async function GET() {
           orderBy: [{ nhom: 'asc' }, { agentName: 'asc' }],
         }),
         db.recruiter.findMany({
+          where: { year },
           select: {
             id: true, nhom: true, agentCode: true, agentName: true,
             position: true, startDate: true,
@@ -62,6 +68,7 @@ export async function GET() {
           orderBy: [{ nhom: 'asc' }, { agentName: 'asc' }],
         }),
         db.tVVStruct.findMany({
+          where: { year },
           select: {
             id: true, agentCode: true, agentName: true, maBanNhom: true,
             chucVu: true, ngayBatDau: true, maTVVTuyendung: true, note: true,
@@ -72,7 +79,7 @@ export async function GET() {
       ])
     )
 
-    return NextResponse.json({ leaders, revenue, contracts, staff, recruiters, tvvStruct, carryoverContracts: carryoverSnapshots.flatMap(s => s.contracts), carryoverSnapshots: carryoverSnapshots.map(({ month, updatedAt, contracts }) => ({ month, updatedAt, count: contracts.length })) }, {
+    return NextResponse.json({ year, leaders, revenue, contracts, staff, recruiters, tvvStruct, carryoverContracts: carryoverSnapshots.flatMap(s => s.contracts), carryoverSnapshots: carryoverSnapshots.map(({ month, updatedAt, contracts }) => ({ month, updatedAt, count: contracts.length })) }, {
       headers: { 'Cache-Control': 'no-store' },
     })
   } catch (error) {

@@ -1,6 +1,7 @@
 import { db } from '@/lib/db';
 import { NextRequest, NextResponse } from 'next/server';
 import { getTVVStructureNotes, removeTVVStructureNote, saveTVVStructureNotes, setTVVStructureNote } from '@/lib/tvv-structure-notes';
+import { parseManagementYear } from '@/lib/management-year';
 
 const tvvSelect = { id: true, agentCode: true, agentName: true, maBanNhom: true, chucVu: true, ngayBatDau: true, maTVVTuyendung: true, note: true, createdAt: true, updatedAt: true } as const;
 
@@ -47,10 +48,11 @@ function datesEqual(a: Date | null, b: Date | null): boolean {
 }
 
 // GET /api/structure/tvv
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
+    const year = parseManagementYear(request.nextUrl.searchParams.get('year'));
     const [list, notes] = await Promise.all([
-      db.tVVStruct.findMany({ orderBy: { agentName: 'asc' }, select: tvvSelect }),
+      db.tVVStruct.findMany({ where: { year }, orderBy: { agentName: 'asc' }, select: tvvSelect }),
       getTVVStructureNotes(),
     ]);
     return NextResponse.json(list.map(item => ({ ...item, ghiChu: notes[item.agentCode] || '' })));
@@ -67,6 +69,7 @@ export async function POST(request: NextRequest) {
   try {
     const replaceAll = request.nextUrl.searchParams.get('replaceAll') === 'true';
     const upsertMode = request.nextUrl.searchParams.get('upsert') === 'true';
+    const year = parseManagementYear(request.nextUrl.searchParams.get('year'));
     const body = await request.json();
 
     // Helper to extract field from multiple possible column names
@@ -100,6 +103,7 @@ export async function POST(request: NextRequest) {
     // Batch mode (array) — with duplicate agentCode check
     if (Array.isArray(body)) {
       const records = body.filter((r: any) => getValFlex(r, 'agentCode', 'Mã TVV', 'ma tvv', 'ma so', 'ma dl') && getValFlex(r, 'agentName', 'Tên TVV', 'ho ten', 'ten', 'ten tvv')).map((r: any) => ({
+        year,
         agentCode: getValFlex(r, 'agentCode', 'Mã TVV', 'ma tvv', 'ma so', 'ma dl'),
         agentName: getValFlex(r, 'agentName', 'Tên TVV', 'ho ten', 'ten', 'ten tvv'),
         maBanNhom: getValFlex(r, 'maBanNhom', 'Mã Ban/Nhóm', 'Mã nhóm', 'ma ban nhom', 'ma nhom', 'ma ban/nhom') || '',
@@ -124,7 +128,7 @@ export async function POST(request: NextRequest) {
       // ═══════════════════════════════════════════
       if (upsertMode) {
         // Lấy toàn bộ TVV hiện tại trong DB
-        const existingList = await db.tVVStruct.findMany({ select: tvvSelect });
+        const existingList = await db.tVVStruct.findMany({ where: { year }, select: tvvSelect });
         const existingMap = new Map(existingList.map(t => [t.agentCode, t]));
 
         let created = 0;
@@ -210,11 +214,11 @@ export async function POST(request: NextRequest) {
       // REPLACE ALL MODE: Xoá hết rồi nhập lại (legacy)
       // ═══════════════════════════════════════════
       if (replaceAll) {
-        await db.tVVStruct.deleteMany({});
+        await db.tVVStruct.deleteMany({ where: { year } });
       } else {
         // Check for duplicate agentCode against existing DB records
         const existingTVV = await db.tVVStruct.findMany({
-          where: { agentCode: { in: batchCodes } },
+          where: { year, agentCode: { in: batchCodes } },
           select: { agentCode: true },
         });
         if (existingTVV.length > 0) {
@@ -247,9 +251,9 @@ export async function POST(request: NextRequest) {
     if (!agentCode || !agentName) return NextResponse.json({ error: 'Vui lòng nhập mã TVV và tên TVV' }, { status: 400 });
 
     const item = await db.tVVStruct.upsert({
-      where: { agentCode },
+      where: { agentCode_year: { agentCode, year } },
       update: { agentName, maBanNhom: maBanNhom || '', chucVu: chucVu || '', ngayBatDau: safeDate(ngayBatDau), maTVVTuyendung: maTVVTuyendung || '', note: note || '' },
-      create: { agentCode, agentName, maBanNhom: maBanNhom || '', chucVu: chucVu || '', ngayBatDau: safeDate(ngayBatDau), maTVVTuyendung: maTVVTuyendung || '', note: note || '' },
+      create: { year, agentCode, agentName, maBanNhom: maBanNhom || '', chucVu: chucVu || '', ngayBatDau: safeDate(ngayBatDau), maTVVTuyendung: maTVVTuyendung || '', note: note || '' },
     });
     await setTVVStructureNote(agentCode, ghiChu || '');
     return NextResponse.json({ ...item, ghiChu: ghiChu || '' }, { status: 201 });
