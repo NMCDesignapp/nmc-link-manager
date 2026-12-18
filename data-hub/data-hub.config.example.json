@@ -1,5 +1,5 @@
 {
-  "appUrl": "https://nmc-link-manager.onrender.com",
+  "appUrl": "https://angiang2026.vercel.app",
   "tokenEnv": "NMC_DATA_HUB_TOKEN",
   "watchIntervalSeconds": 15,
   "activationSource": "all",

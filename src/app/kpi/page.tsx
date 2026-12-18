@@ -15,10 +15,9 @@ import { KpiContestNotice } from '@/components/kpi-contest-notice';
 import { useAppData } from '@/lib/app-data-context';
 
 // === KPI standalone app: link back to main NMC Link Manager app ===
-// Used by standalone kpi-app (angiang2026-nhom.vercel.app) to open /quan-ly sheets
-// in an iframe overlay (cross-origin to the main Render app).
+// Used by the secondary domain to open /quan-ly sheets in an iframe overlay.
 // In main app (standalone=false), unused — iframe src uses relative '/quan-ly?sheet=xxx&admin=1'.
-const MAIN_APP_URL = 'https://nmc-link-manager-singapore.onrender.com';
+const MAIN_APP_URL = 'https://angiang2026.vercel.app';
 const buildMainUrl = (path: string) => MAIN_APP_URL.endsWith('/') ? MAIN_APP_URL + path.replace(/^\//, '') : MAIN_APP_URL + path;
 
 // Kỳ đăng ký mục tiêu đang mở. Giữ đồng bộ với ACTIVE_TARGET_MONTH trong
