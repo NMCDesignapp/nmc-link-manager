@@ -1836,6 +1836,13 @@ export default function QuanLyPage() {
   // Tôn vinh luôn tính theo một giai đoạn trong cùng năm, để tỷ lệ KH tháng
   // và các bảng xếp hạng dùng đúng cùng một tập doanh số.
   const [vinhDanhYear, setVinhDanhYear] = useState(() => new Date().getFullYear());
+  // Năm dữ liệu quản lý: mặc định giữ nguyên snapshot hiện tại 2026;
+  // 2027 chỉ là không gian chuẩn bị cho kế hoạch/cơ cấu mới.
+  const [dataYear, setDataYear] = useState<2026 | 2027>(2026);
+  useEffect(() => {
+    const value = Number(new URLSearchParams(window.location.search).get('year'));
+    if (value === 2027) setDataYear(2027);
+  }, []);
   const [vinhDanhFromMonth, setVinhDanhFromMonth] = useState('01');
   const [vinhDanhToMonth, setVinhDanhToMonth] = useState('06');
   // Buộc các điều kiện dựa theo thời gian (TVVm, tháng/quý hiện hành...) được
@@ -2967,7 +2974,7 @@ export default function QuanLyPage() {
   // Fetch all data in one request (for initial page load)
   const fetchAllData = useCallback(async () => {
     try {
-      const r = await fetch('/api/quan-ly/all');
+      const r = await fetch(`/api/quan-ly/all?year=${dataYear}`);
       if (r.ok) {
         const data = await r.json();
         setLeaders(data.leaders || []);
@@ -2978,7 +2985,7 @@ export default function QuanLyPage() {
         if (data.tvvStruct) setTvvStructList(data.tvvStruct);
       }
     } catch {}
-  }, []);
+  }, [dataYear]);
 
   // Keep ref in sync so auto-sync can call it
   fetchAllDataRef.current = fetchAllData;
@@ -12720,6 +12727,27 @@ export default function QuanLyPage() {
         )}
         <h1 className="text-sm sm:text-lg font-extrabold text-emerald-400 drop-shadow-[0_0_10px_rgba(0,255,136,0.5)] drop-shadow-[0_0_30px_rgba(0,255,136,0.2)] flex-1 text-center md:text-left truncate">{activeSheet === 'report' && policyOpen ? (POLICY_ITEMS.find(i => i.key === policyOpen)?.label || 'Chính Sách Đại Lý') : activeSheet === 'saoviet' && saovietOpen ? (saovietOpen.startsWith('saved-') ? (savedContestsList.find(c => c.id === saovietOpen.slice(6))?.title || 'Chương trình thi đua') : (SAOVIET_ITEMS.find(i => i.key === saovietOpen)?.label || 'Thi đua')) : activeSheet === 'saoviet' ? 'THI ĐUA' : activeSheet === 'clb-saoviet' && clbsvOpen ? (clbsvOpen.startsWith('saved-') ? (savedContestsList.find(c => c.id === clbsvOpen.slice(6))?.title || 'Chương trình CLB Sao Việt') : clbsvOpen === 'bung-no-sao-viet' ? 'ĐỘT PHÁ SỐ LƯỢNG – BÙNG NỔ SAO VIỆT' : SAOVIET_ITEMS.find(i => i.clbKey === clbsvOpen)?.label || CLBSV_ITEMS.find(i => i.key === clbsvOpen)?.label || 'CLB Sao Việt') : activeSheet === 'clb-saoviet' ? 'CLB SAO VIỆT' : activeSheet === 'vinh-danh' ? (VINH_DANH_SUBS.find(s => s.key === vinhdanhSub)?.label || 'TÔN VINH') : activeSheet === 'cskk-2026' ? 'CHÍNH SÁCH KHUYẾN KHÍCH 2026' : activeSheet === 'revenue' ? 'Doanh Thu' : activeSheet === 'structure' ? (STRUCTURE_SUBS.find(s => s.key === structureSub)?.label || 'Cấu trúc') : activeSheet === 'report' ? 'CHÍNH SÁCH ĐẠI LÝ' : 'Quản Lý Dữ Liệu'}</h1>
         <div className="flex items-center gap-1.5 sm:gap-2">
+          {isAdmin && !isEmbedded && (
+            <label className="flex items-center gap-1 text-[10px] font-bold text-emerald-200" title="Năm dữ liệu đang xem">
+              <span className="hidden sm:inline">Năm</span>
+              <select
+                value={dataYear}
+                onChange={(event) => {
+                  const nextYear = Number(event.target.value) === 2027 ? 2027 : 2026;
+                  setDataYear(nextYear as 2026 | 2027);
+                  const url = new URL(window.location.href);
+                  url.searchParams.set('year', String(nextYear));
+                  window.history.replaceState({}, '', url.toString());
+                  window.location.reload();
+                }}
+                className="h-7 rounded border border-emerald-400/50 bg-slate-900/80 px-1.5 text-[10px] font-extrabold text-emerald-100"
+                aria-label="Năm dữ liệu"
+              >
+                <option value="2026">2026 — Hiện tại</option>
+                <option value="2027">2027 — Chuẩn bị</option>
+              </select>
+            </label>
+          )}
           {/* Nút Cài đặt đã được chuyển vào menu mobile (PHẦN 1) và sidebar — bỏ ở header để tránh trùng */}
           {/* Nút Tải lại — HIỆN cho cả end-user (đến từ /kpi-standalone) và admin */}
           <Button variant="ghost" onClick={() => loadSheet(activeSheet, true)} className="text-emerald-400/70 hover:text-emerald-300 hover:bg-emerald-500/10 h-8 w-8 p-0" title="Tải lại dữ liệu"><RefreshCw className="w-3.5 h-3.5" /></Button>

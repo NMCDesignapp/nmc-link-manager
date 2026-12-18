@@ -46,6 +46,7 @@ model Setting {
 
 model CalendarEvent {
   id          Int      @id @default(autoincrement())
+  year        Int      @default(2026)
   title       String
   date        String   // format: YYYY-MM-DD
   color       String   @default("#00ff88")
@@ -56,6 +57,7 @@ model CalendarEvent {
 
 model Contract {
   id                  String    @id @default(uuid())
+  year                Int       @default(2026)
   stt                 Int       @default(0)
   contractNumber      String?   @unique
   agentCode           String
@@ -123,6 +125,7 @@ model TamthuDetail {
 
 model Staff {
   id        String    @id @default(uuid())
+  year      Int       @default(2026)
   nhom      String    @default("")  // Tên nhóm
   maNhom    String    @default("")  // Mã nhóm
   agentCode String    @unique       // Mã số
@@ -135,6 +138,7 @@ model Staff {
 
 model Recruiter {
   id           String    @id @default(uuid())
+  year         Int       @default(2026)
   nhom         String    @default("")  // Nhóm
   agentCode    String    @unique       // Mã số NTD
   agentName    String                   // Họ tên
@@ -194,6 +198,7 @@ model Contest {
 
 model LeaderInfo {
   id            String    @id @default(uuid())
+  year          Int       @default(2026)
   agentCode     String    @unique
   agentName     String
   position      String    @default("")
@@ -211,6 +216,7 @@ model LeaderInfo {
 
 model MonthlyRevenue {
   id            String   @id @default(uuid())
+  year          Int      @default(2026)
   month         String
   maNhom        String   @default("")
   nhom          String   @default("")
@@ -227,6 +233,7 @@ model MonthlyRevenue {
 
 model Phong {
   id          String   @id @default(uuid())
+  year        Int       @default(2026)
   maPhong     String   @unique
   tenPhong    String
   note        String   @default("")
@@ -236,6 +243,7 @@ model Phong {
 
 model AD {
   id          String   @id @default(uuid())
+  year        Int       @default(2026)
   maAD        String   @unique
   tenAD       String
   maPhong     String   @default("")
@@ -246,6 +254,7 @@ model AD {
 
 model BanNhom {
   id          String   @id @default(uuid())
+  year        Int       @default(2026)
   maBanNhom   String   @unique
   tenBanNhom  String
   maAD        String   @default("")
@@ -256,6 +265,7 @@ model BanNhom {
 
 model TVVStruct {
   id              String   @id @default(uuid())
+  year            Int      @default(2026)
   agentCode       String   @unique
   agentName       String
   maBanNhom       String   @default("")
@@ -272,6 +282,7 @@ model TVVStruct {
 //          MÃ NGƯỜI TUYỂN DỤNG, TÊN NGƯỜI TUYỂN DỤNG
 model TuyenNgang {
   id                String    @id @default(uuid())
+  year              Int       @default(2026)
   nhom              String    @default("")   // NHÓM (tên nhóm)
   agentCode         String    @unique         // MÃ TVV
   agentName         String                     // HỌ TÊN
