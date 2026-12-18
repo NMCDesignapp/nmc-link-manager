@@ -2,9 +2,10 @@ import { db } from '@/lib/db';
 import { NextRequest, NextResponse } from 'next/server';
 
 // GET /api/structure/bannhom
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
-    const list = await db.banNhom.findMany({ orderBy: { tenBanNhom: 'asc' } });
+    const year = Number(request.nextUrl.searchParams.get('year')) === 2027 ? 2027 : 2026;
+    const list = await db.banNhom.findMany({ where: { year }, orderBy: { tenBanNhom: 'asc' } });
     return NextResponse.json(list);
   } catch (error) {
     console.error('Error fetching BanNhom:', error);
@@ -16,6 +17,7 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
+    const year = Number(request.nextUrl.searchParams.get('year') || (body && !Array.isArray(body) ? body.year : 0)) === 2027 ? 2027 : 2026;
 
     // Helper to extract field from multiple possible column names
     // (supports both English camelCase and Vietnamese headers from Excel)
@@ -30,6 +32,7 @@ export async function POST(request: NextRequest) {
         .filter((r: any) => getVal(r, 'maBanNhom', 'Mã Ban/Nhóm', 'Mã Ban Nhóm', 'Mã Ban-Nhóm') && getVal(r, 'tenBanNhom', 'Tên Ban/Nhóm', 'Tên Ban Nhóm', 'Tên Ban-Nhóm'))
         .map((r: any) => ({
           maBanNhom: getVal(r, 'maBanNhom', 'Mã Ban/Nhóm', 'Mã Ban Nhóm', 'Mã Ban-Nhóm'),
+          year,
           tenBanNhom: getVal(r, 'tenBanNhom', 'Tên Ban/Nhóm', 'Tên Ban Nhóm', 'Tên Ban-Nhóm'),
           maAD: getVal(r, 'maAD', 'Mã AD') || '',
           note: getVal(r, 'note', 'Ghi chú') || '',
@@ -49,7 +52,7 @@ export async function POST(request: NextRequest) {
     const item = await db.banNhom.upsert({
       where: { maBanNhom },
       update: { tenBanNhom, maAD: maAD || '', note: note || '' },
-      create: { maBanNhom, tenBanNhom, maAD: maAD || '', note: note || '' },
+      create: { maBanNhom, tenBanNhom, maAD: maAD || '', note: note || '', year },
     });
     return NextResponse.json(item, { status: 201 });
   } catch (error: any) {

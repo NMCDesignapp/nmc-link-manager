@@ -2,9 +2,11 @@ import { db } from '@/lib/db';
 import { NextRequest, NextResponse } from 'next/server';
 
 // GET /api/structure/phong
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
-    const list = await db.phong.findMany({ orderBy: { createdAt: 'asc' } });
+    const rawYear = Number(request.nextUrl.searchParams.get('year'));
+    const year = rawYear === 2027 ? 2027 : 2026;
+    const list = await db.phong.findMany({ where: { year }, orderBy: { createdAt: 'asc' } });
     return NextResponse.json(list);
   } catch (error) {
     console.error('Error fetching phong:', error);
@@ -16,6 +18,8 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
+    const rawYear = Number(request.nextUrl.searchParams.get('year') || (body && !Array.isArray(body) ? body.year : 0));
+    const year = rawYear === 2027 ? 2027 : 2026;
 
     // Helper to extract field from multiple possible column names
     // (supports both English camelCase and Vietnamese headers from Excel)
@@ -30,6 +34,7 @@ export async function POST(request: NextRequest) {
         .filter((r: any) => getVal(r, 'maPhong', 'Mã Phòng') && getVal(r, 'tenPhong', 'Tên Phòng'))
         .map((r: any) => ({
           maPhong: getVal(r, 'maPhong', 'Mã Phòng'),
+          year,
           tenPhong: getVal(r, 'tenPhong', 'Tên Phòng'),
           note: getVal(r, 'note', 'Ghi chú') || '',
         }));
@@ -47,7 +52,7 @@ export async function POST(request: NextRequest) {
     const item = await db.phong.upsert({
       where: { maPhong },
       update: { tenPhong, note: note || '' },
-      create: { maPhong, tenPhong, note: note || '' },
+      create: { maPhong, tenPhong, note: note || '', year },
     });
     return NextResponse.json(item, { status: 201 });
   } catch (error: any) {
@@ -62,7 +67,9 @@ export async function DELETE(request: NextRequest) {
   try {
     const id = request.nextUrl.searchParams.get('id');
     if (!id) return NextResponse.json({ error: 'Thiếu id' }, { status: 400 });
-    await db.phong.delete({ where: { id } });
+    const rawYear = Number(request.nextUrl.searchParams.get('year'));
+    const year = rawYear === 2027 ? 2027 : 2026;
+    await db.phong.deleteMany({ where: { id, year } });
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error('Error deleting phong:', error);

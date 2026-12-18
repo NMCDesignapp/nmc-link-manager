@@ -2,9 +2,10 @@ import { db } from '@/lib/db';
 import { NextRequest, NextResponse } from 'next/server';
 
 // GET /api/structure/ad
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
-    const list = await db.aD.findMany({ orderBy: { tenAD: 'asc' } });
+    const year = Number(request.nextUrl.searchParams.get('year')) === 2027 ? 2027 : 2026;
+    const list = await db.aD.findMany({ where: { year }, orderBy: { tenAD: 'asc' } });
     return NextResponse.json(list);
   } catch (error) {
     console.error('Error fetching AD:', error);
@@ -16,6 +17,7 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
+    const year = Number(request.nextUrl.searchParams.get('year') || (body && !Array.isArray(body) ? body.year : 0)) === 2027 ? 2027 : 2026;
 
     // Helper to extract field from multiple possible column names
     // (supports both English camelCase and Vietnamese headers from Excel)
@@ -30,6 +32,7 @@ export async function POST(request: NextRequest) {
         .filter((r: any) => getVal(r, 'maAD', 'Mã AD') && getVal(r, 'tenAD', 'Tên AD'))
         .map((r: any) => ({
           maAD: getVal(r, 'maAD', 'Mã AD'),
+          year,
           tenAD: getVal(r, 'tenAD', 'Tên AD'),
           maPhong: getVal(r, 'maPhong', 'Mã Phòng') || '',
           note: getVal(r, 'note', 'Ghi chú') || '',
@@ -49,7 +52,7 @@ export async function POST(request: NextRequest) {
     const item = await db.aD.upsert({
       where: { maAD },
       update: { tenAD, maPhong: maPhong || '', note: note || '' },
-      create: { maAD, tenAD, maPhong: maPhong || '', note: note || '' },
+      create: { maAD, tenAD, maPhong: maPhong || '', note: note || '', year },
     });
     return NextResponse.json(item, { status: 201 });
   } catch (error: any) {
