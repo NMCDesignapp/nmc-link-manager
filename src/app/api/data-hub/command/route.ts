@@ -9,10 +9,32 @@ export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => ({}));
   const source = typeof body?.source === 'string' && body.source.trim() ? body.source.trim() : 'all';
   const updates: Array<{ key: string; value: string }> = [];
-  if (typeof body?.appUrl === 'string' && /^https:\/\//.test(body.appUrl.trim())) updates.push({ key: 'nmc-data-hub-target-app-url', value: body.appUrl.trim() });
-  if (Array.isArray(body?.sourceSettings)) updates.push({ key: 'nmc-data-hub-source-settings', value: JSON.stringify(body.sourceSettings) });
+  if (typeof body?.appUrl === 'string') {
+    try {
+      const target = new URL(body.appUrl.trim());
+      if (target.protocol !== 'https:' || target.username || target.password || target.search || target.hash) {
+        return NextResponse.json({ error: 'Địa chỉ nhận phải là HTTPS, không kèm tài khoản, tham số hoặc dấu #.' }, { status: 400 });
+      }
+      updates.push({ key: 'nmc-data-hub-target-app-url', value: target.origin });
+    } catch { return NextResponse.json({ error: 'Địa chỉ app nhận dữ liệu không hợp lệ.' }, { status: 400 }); }
+  }
+  if (Array.isArray(body?.sourceSettings)) {
+    if (body.sourceSettings.length > 100) return NextResponse.json({ error: 'Quá nhiều cấu hình nguồn.' }, { status: 400 });
+    const settings = body.sourceSettings.map((item: any) => ({
+      id: String(item?.id || '').slice(0, 120),
+      filters: Array.isArray(item?.filters) ? item.filters.slice(0, 20).map((filter: any) => ({
+        column: String(filter?.column || '').trim().slice(0, 120),
+        operator: String(filter?.operator || 'equals'),
+        value: String(filter?.value ?? '').slice(0, 300),
+      })) : [],
+    }));
+    if (settings.some((item: any) => !item.id || item.filters.some((filter: any) => !filter.column || !['equals','not-empty','contains','greater-than','less-than'].includes(filter.operator)))) {
+      return NextResponse.json({ error: 'Mỗi điều kiện cần tên cột và phép so sánh hợp lệ.' }, { status: 400 });
+    }
+    updates.push({ key: 'nmc-data-hub-source-settings', value: JSON.stringify(settings) });
+  }
   const now = new Date().toISOString();
-  updates.push(
+  if (source !== '__settings__') updates.push(
     { key: 'nmc-data-hub-force-requested-at', value: now },
     { key: 'nmc-data-hub-force-source', value: source },
   );

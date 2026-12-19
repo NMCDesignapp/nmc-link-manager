@@ -628,21 +628,22 @@ html[data-kpi-embed="1"] nav[class*="border-emerald-500/30"] {
 
 /* Single admin navigation shared by KPI, NC Link, Quản lý and Thi đua. */
 .admin-bottom-nav {
-  position: sticky;
-  z-index: 100;
-  margin-top: auto;
-  flex: 0 0 auto;
+  position: fixed;
+  z-index: 3000;
+  left: 0;
+  right: 0;
+  bottom: 0;
   display: flex;
   align-items: stretch;
   gap: 8px;
   width: 100%;
-  min-height: 52px;
-  padding: 5px max(10px, env(safe-area-inset-left)) calc(5px + env(safe-area-inset-bottom));
+  height: 48px;
+  padding: 4px max(10px, env(safe-area-inset-left)) calc(4px + env(safe-area-inset-bottom));
   border-top: 2px solid #f7fbff;
   background: linear-gradient(180deg, #e9f0f5 0%, #aebcc6 46%, #71818d 100%);
   box-shadow: 0 -5px 0 rgba(42, 57, 68, .42), 0 -14px 28px rgba(0, 0, 0, .28);
 }
-body:has(.admin-bottom-nav) { padding-bottom: 0 !important; }
+body:has(.admin-bottom-nav) { padding-bottom: calc(52px + env(safe-area-inset-bottom)) !important; }
 .admin-bottom-nav a {
   flex: 1 1 0;
   display: flex;
@@ -650,7 +651,7 @@ body:has(.admin-bottom-nav) { padding-bottom: 0 !important; }
   align-items: center;
   justify-content: center;
   gap: 3px;
-  min-height: 40px;
+  min-height: 36px;
   border: 1px solid #f8fcff;
   border-bottom-color: #52636f;
   border-radius: 7px;
