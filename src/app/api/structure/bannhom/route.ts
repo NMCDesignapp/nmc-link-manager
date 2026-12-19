@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
     if (!maBanNhom || !tenBanNhom) return NextResponse.json({ error: 'Vui lòng nhập mã và tên Ban/Nhóm' }, { status: 400 });
 
     const item = await db.banNhom.upsert({
-      where: { maBanNhom },
+      where: { year_maBanNhom: { year, maBanNhom } },
       update: { tenBanNhom, maAD: maAD || '', note: note || '' },
       create: { maBanNhom, tenBanNhom, maAD: maAD || '', note: note || '', year },
     });

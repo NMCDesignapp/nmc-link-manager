@@ -83,6 +83,24 @@ export async function PATCH() {
   try {
     const results: string[] = [];
 
+    // Year partition: preserve every existing row as 2026 and allow an
+    // independent 2027 structure/data set without changing the 2026 rows.
+    const yearTables = ['CalendarEvent', 'Contract', 'Staff', 'Recruiter', 'LeaderInfo', 'MonthlyRevenue', 'Phong', 'AD', 'BanNhom', 'TVVStruct', 'TuyenNgang'];
+    for (const table of yearTables) {
+      await db.$executeRawUnsafe(`ALTER TABLE "${table}" ADD COLUMN IF NOT EXISTS "year" INTEGER NOT NULL DEFAULT 2026`);
+    }
+    const oldKeys = ['Contract_contractNumber_key', 'Staff_agentCode_key', 'Recruiter_agentCode_key', 'LeaderInfo_agentCode_key', 'Phong_maPhong_key', 'AD_maAD_key', 'BanNhom_maBanNhom_key', 'TVVStruct_agentCode_key', 'TuyenNgang_agentCode_key'];
+    for (const key of oldKeys) await db.$executeRawUnsafe(`ALTER TABLE IF EXISTS "${key.split('_')[0]}" DROP CONSTRAINT IF EXISTS "${key}"`);
+    const uniqueIndexes = [
+      ['Contract', 'year', 'contractNumber'], ['Staff', 'year', 'agentCode'], ['Recruiter', 'year', 'agentCode'],
+      ['LeaderInfo', 'year', 'agentCode'], ['Phong', 'year', 'maPhong'], ['AD', 'year', 'maAD'],
+      ['BanNhom', 'year', 'maBanNhom'], ['TVVStruct', 'year', 'agentCode'], ['TuyenNgang', 'year', 'agentCode'],
+    ];
+    for (const [table, year, code] of uniqueIndexes) {
+      await db.$executeRawUnsafe(`CREATE UNIQUE INDEX IF NOT EXISTS "${table}_${year}_${code}_key" ON "${table}"("${year}", "${code}")`);
+    }
+    results.push('Year partition ready: existing data remains 2026; 2027 has independent keys');
+
     // Add secondaryTotalAFYPMin and secondaryTotalIPMin to Contest if missing
     try {
       await db.$executeRawUnsafe(`ALTER TABLE "Contest" ADD COLUMN IF NOT EXISTS "secondaryTotalAFYPMin" DOUBLE PRECISION NOT NULL DEFAULT 0`);

@@ -59,7 +59,7 @@ model Contract {
   id                  String    @id @default(uuid())
   year                Int       @default(2026)
   stt                 Int       @default(0)
-  contractNumber      String?   @unique
+  contractNumber      String?
   agentCode           String
   agentName           String
   position            String    @default("")
@@ -98,6 +98,7 @@ model Contract {
   startDate           DateTime?
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @updatedAt
+  @@unique([year, contractNumber])
 }
 
 // Bảng chỉ-đọc cho màn "Chi tiết tạm thu". Dữ liệu lấy riêng từ Sheet2,
@@ -128,12 +129,13 @@ model Staff {
   year      Int       @default(2026)
   nhom      String    @default("")  // Tên nhóm
   maNhom    String    @default("")  // Mã nhóm
-  agentCode String    @unique       // Mã số
+  agentCode String                   // Mã số
   agentName String                   // Họ tên
   position  String    @default("")  // Chức vụ
   startDate DateTime?               // Ngày bắt đầu
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
+  @@unique([year, agentCode])
 }
 
 model Recruiter {
@@ -147,6 +149,7 @@ model Recruiter {
   ngayHieuLuc  DateTime?               // Ngày hiệu lực chức vụ (gần nhất — mỗi lần thăng/hạ thì ghi đè)
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
+  @@unique([year, agentCode])
 }
 
 model Contest {
@@ -199,7 +202,7 @@ model Contest {
 model LeaderInfo {
   id            String    @id @default(uuid())
   year          Int       @default(2026)
-  agentCode     String    @unique
+  agentCode     String
   agentName     String
   position      String    @default("")
   ban           String    @default("")
@@ -229,44 +232,48 @@ model MonthlyRevenue {
   note          String   @default("")
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
+  @@unique([year, agentCode])
 }
 
 model Phong {
   id          String   @id @default(uuid())
   year        Int       @default(2026)
-  maPhong     String   @unique
+  maPhong     String
   tenPhong    String
   note        String   @default("")
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+  @@unique([year, maPhong])
 }
 
 model AD {
   id          String   @id @default(uuid())
   year        Int       @default(2026)
-  maAD        String   @unique
+  maAD        String
   tenAD       String
   maPhong     String   @default("")
   note        String   @default("")
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+  @@unique([year, maAD])
 }
 
 model BanNhom {
   id          String   @id @default(uuid())
   year        Int       @default(2026)
-  maBanNhom   String   @unique
+  maBanNhom   String
   tenBanNhom  String
   maAD        String   @default("")
   note        String   @default("")
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+  @@unique([year, maBanNhom])
 }
 
 model TVVStruct {
   id              String   @id @default(uuid())
   year            Int      @default(2026)
-  agentCode       String   @unique
+  agentCode       String
   agentName       String
   maBanNhom       String   @default("")
   chucVu          String   @default("")
@@ -275,6 +282,7 @@ model TVVStruct {
   note            String   @default("")
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
+  @@unique([year, agentCode])
 }
 
 // DS TTN Tuyển Ngang — Trưởng Tổ Nhóm tuyển dụng ngang cấp
@@ -284,7 +292,7 @@ model TuyenNgang {
   id                String    @id @default(uuid())
   year              Int       @default(2026)
   nhom              String    @default("")   // NHÓM (tên nhóm)
-  agentCode         String    @unique         // MÃ TVV
+  agentCode         String                   // MÃ TVV
   agentName         String                     // HỌ TÊN
   ngayBatDau        DateTime?                 // Ngày bắt đầu làm việc
   ngayHieuLuc       DateTime?                 // Ngày hiệu lực chức vụ
@@ -292,6 +300,7 @@ model TuyenNgang {
   tenNguoiTuyenDung String    @default("")   // TÊN NGƯỜI TUYỂN DỤNG
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
+  @@unique([year, agentCode])
 }
 
 // Số liệu Sao Việt — upload/sync thủ công per chương trình

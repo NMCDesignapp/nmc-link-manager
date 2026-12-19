@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
     if (!maPhong || !tenPhong) return NextResponse.json({ error: 'Vui lòng nhập mã phòng và tên phòng' }, { status: 400 });
 
     const item = await db.phong.upsert({
-      where: { maPhong },
+      where: { year_maPhong: { year, maPhong } },
       update: { tenPhong, note: note || '' },
       create: { maPhong, tenPhong, note: note || '', year },
     });

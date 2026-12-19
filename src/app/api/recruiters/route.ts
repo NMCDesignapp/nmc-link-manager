@@ -135,9 +135,9 @@ export async function POST(request: NextRequest) {
       let updated = 0;
       for (const r of recruiters) {
         try {
-          const existing = await db.recruiter.findUnique({ where: { agentCode: r.agentCode } });
+          const existing = await db.recruiter.findFirst({ where: { agentCode: r.agentCode } });
           if (existing) {
-            await db.recruiter.update({ where: { agentCode: r.agentCode }, data: r });
+            await db.recruiter.update({ where: { id: existing.id }, data: r });
             updated++;
           } else {
             await db.recruiter.create({ data: r });
@@ -178,9 +178,9 @@ export async function POST(request: NextRequest) {
       let updated = 0;
       for (const item of data) {
         try {
-          const existing = await db.recruiter.findUnique({ where: { agentCode: item.agentCode } });
+          const existing = await db.recruiter.findFirst({ where: { agentCode: item.agentCode } });
           if (existing) {
-            await db.recruiter.update({ where: { agentCode: item.agentCode }, data: item });
+            await db.recruiter.update({ where: { id: existing.id }, data: item });
             updated++;
           } else {
             await db.recruiter.create({ data: item });

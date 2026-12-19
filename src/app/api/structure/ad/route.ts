@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
     if (!maAD || !tenAD) return NextResponse.json({ error: 'Vui lòng nhập mã AD và tên AD' }, { status: 400 });
 
     const item = await db.aD.upsert({
-      where: { maAD },
+      where: { year_maAD: { year, maAD } },
       update: { tenAD, maPhong: maPhong || '', note: note || '' },
       create: { maAD, tenAD, maPhong: maPhong || '', note: note || '', year },
     });

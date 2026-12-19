@@ -117,9 +117,9 @@ export async function POST(request: NextRequest) {
       const errors: string[] = [];
       for (const r of rows) {
         try {
-          const existing = await db.tuyenNgang.findUnique({ where: { agentCode: r.agentCode } });
+          const existing = await db.tuyenNgang.findFirst({ where: { agentCode: r.agentCode } });
           if (existing) {
-            await db.tuyenNgang.update({ where: { agentCode: r.agentCode }, data: r });
+            await db.tuyenNgang.update({ where: { id: existing.id }, data: r });
             updated++;
           } else {
             await db.tuyenNgang.create({ data: r });
@@ -177,9 +177,9 @@ export async function POST(request: NextRequest) {
       const errors: string[] = [];
       for (const item of dedupedData) {
         try {
-          const existing = await db.tuyenNgang.findUnique({ where: { agentCode: item.agentCode } });
+          const existing = await db.tuyenNgang.findFirst({ where: { agentCode: item.agentCode } });
           if (existing) {
-            await db.tuyenNgang.update({ where: { agentCode: item.agentCode }, data: item });
+            await db.tuyenNgang.update({ where: { id: existing.id }, data: item });
             updated++;
           } else {
             await db.tuyenNgang.create({ data: item });

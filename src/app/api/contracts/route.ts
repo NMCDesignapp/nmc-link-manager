@@ -181,9 +181,9 @@ export async function POST(request: NextRequest) {
         let errorCount = 0;
         for (let i = 0; i < data.length; i++) {
           try {
-            const existing = await tx.contract.findUnique({ where: { contractNumber: data[i].contractNumber } });
+            const existing = await tx.contract.findFirst({ where: { contractNumber: data[i].contractNumber } });
             if (existing) {
-              await tx.contract.update({ where: { contractNumber: data[i].contractNumber }, data: data[i] });
+              await tx.contract.update({ where: { id: existing.id }, data: data[i] });
               updatedCount++;
             } else {
               await tx.contract.create({ data: data[i] });

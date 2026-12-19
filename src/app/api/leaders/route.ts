@@ -43,9 +43,9 @@ export async function POST(req: NextRequest) {
       for (const item of data) {
         if (!item.agentCode) continue;
         try {
-          const existing = await db.leaderInfo.findUnique({ where: { agentCode: item.agentCode } });
+          const existing = await db.leaderInfo.findFirst({ where: { agentCode: item.agentCode } });
           if (existing) {
-            await db.leaderInfo.update({ where: { agentCode: item.agentCode }, data: item });
+            await db.leaderInfo.update({ where: { id: existing.id }, data: item });
             updated++;
           } else {
             await db.leaderInfo.create({ data: item });
