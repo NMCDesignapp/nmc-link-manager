@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
-import { BarChart3, Flag, Home, Trophy } from 'lucide-react'
+import { BarChart3, Database, Flag, Home, Trophy } from 'lucide-react'
 
 const ITEMS = [
   { label: 'Quản lý', href: '/quan-ly?admin=1', icon: BarChart3 },
   { label: 'NC Link', href: '/nc-link', icon: Home },
   { label: 'Thi đua', href: '/thi-dua-chau', icon: Trophy },
   { label: 'KPI', href: '/', icon: Flag },
+  { label: 'DataHub', href: '/data-hub', icon: Database },
 ]
 
 export function AdminBottomNav() {
@@ -34,7 +35,7 @@ export function AdminBottomNav() {
     }
   }, [])
 
-  if (!authenticated || pathname === '/data-hub') return null
+  if (!authenticated) return null
 
   return (
     <nav className="admin-bottom-nav" aria-label="Điều hướng quản trị">
