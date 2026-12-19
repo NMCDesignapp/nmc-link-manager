@@ -23,6 +23,7 @@ export default function DataHubPage() {
   const [status, setStatus] = useState<HubStatus>({});
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState('');
+  const [authenticated, setAuthenticated] = useState<boolean | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -34,6 +35,12 @@ export default function DataHubPage() {
   }, []);
 
   useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void fetch('/api/admin/session', { credentials: 'same-origin', cache: 'no-store' })
+      .then(response => response.ok ? response.json() : { authenticated: false })
+      .then(result => setAuthenticated(result?.authenticated === true))
+      .catch(() => setAuthenticated(false));
+  }, []);
 
   async function toggle(enabled: boolean) {
     setMessage('Đang cập nhật...');
@@ -55,6 +62,8 @@ export default function DataHubPage() {
 
   const online = status.dataHubOnline === true;
   const enabled = status.source === 'data-hub' || status.dataHubEnabled === true;
+
+  if (authenticated !== true) return <main className="relative z-10 min-h-screen bg-slate-950 text-white p-8" style={{ isolation: 'isolate' }}><div className="mx-auto mt-24 max-w-md rounded-xl border border-slate-700 bg-slate-900 p-6 text-center"><h1 className="text-xl font-bold">DataHub</h1><p className="mt-2 text-sm text-slate-400">Trang này chỉ dành cho quyền admin.</p><a className="mt-5 inline-block rounded-lg bg-cyan-600 px-4 py-2 font-medium" href="/quan-ly?admin=1">Đăng nhập quản trị</a></div></main>;
 
   return <main className="relative z-10 min-h-screen bg-slate-950 text-white p-4 sm:p-8" style={{ isolation: 'isolate' }}>
     <div className="mx-auto max-w-5xl space-y-5">
