@@ -2,10 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db, withRetry } from '@/lib/db';
 import { isAuthorizedDataHubRequest } from '@/lib/data-hub-auth';
 import { getSyncSource, setSyncSource } from '@/lib/sync-source';
+import { hasSameOrigin, isAdminRequest } from '@/lib/admin-session';
 
 export async function POST(request: NextRequest) {
   try {
-    if (!isAuthorizedDataHubRequest(request)) {
+    const authorized = isAuthorizedDataHubRequest(request) || (isAdminRequest(request) && hasSameOrigin(request));
+    if (!authorized) {
       return NextResponse.json({ error: 'Không được phép thay đổi nguồn Data Hub' }, { status: 401 });
     }
 
