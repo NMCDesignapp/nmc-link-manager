@@ -10,6 +10,9 @@ type HubStatus = {
   lastSyncAt?: string;
   lastResult?: string;
   serverTime?: string;
+  config?: { appUrl?: string; watchIntervalSeconds?: number; activationSource?: string; sources?: Array<Record<string, unknown>> };
+  forceRequestedAt?: string;
+  forceSource?: string;
 };
 
 const dateText = (value?: string) => value ? new Intl.DateTimeFormat('vi-VN', {
@@ -43,6 +46,13 @@ export default function DataHubPage() {
     else { setMessage(enabled ? 'Đã bật DataHub' : 'Đã tắt DataHub'); await load(); }
   }
 
+  async function forceSync(source = 'all') {
+    setMessage('Đã gửi lệnh đồng bộ lại; DataHub trên máy sẽ thực hiện ở nhịp kế tiếp...');
+    const response = await fetch('/api/data-hub/command', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ source }) });
+    if (!response.ok) setMessage('Không gửi được lệnh đồng bộ lại');
+    await load();
+  }
+
   const online = status.dataHubOnline === true;
   const enabled = status.source === 'data-hub' || status.dataHubEnabled === true;
 
@@ -63,6 +73,8 @@ export default function DataHubPage() {
         {message && <p className="text-sm text-cyan-300">{message}</p>}
       </section>
       <section className="rounded-xl border border-slate-700 bg-slate-900 p-5"><h2 className="font-semibold">Đầu vào và đầu ra</h2><div className="mt-4 grid gap-4 md:grid-cols-2"><div className="rounded-lg bg-slate-800 p-4"><p className="text-xs uppercase text-slate-400">Đầu vào</p><p className="mt-2">File dữ liệu trên máy quản trị → tiến trình DataHub</p></div><div className="rounded-lg bg-slate-800 p-4"><p className="text-xs uppercase text-slate-400">Đầu ra</p><p className="mt-2">API Vercel → database dùng chung → KPI / Thi đua / Chính sách</p></div></div><p className="mt-4 text-sm text-slate-400">Heartbeat gần nhất: {dateText(status.lastSeenAt)}</p></section>
+      <section className="rounded-xl border border-slate-700 bg-slate-900 p-5 space-y-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold">Ép đồng bộ</h2><p className="mt-1 text-sm text-slate-400">Gửi lệnh cho DataHub trên máy đọc lại file, bỏ qua checksum cũ và đưa dữ liệu lên app.</p></div><button onClick={() => void forceSync()} className="rounded-lg bg-cyan-600 px-4 py-2 font-medium hover:bg-cyan-500">Ép đồng bộ toàn bộ</button></div><div className="flex flex-wrap gap-2">{(status.config?.sources || []).map(source => <button key={String(source.id)} onClick={() => void forceSync(String(source.id))} className="rounded-md border border-slate-600 px-3 py-2 text-sm hover:bg-slate-800">Đồng bộ lại: {String(source.id)}</button>)}</div></section>
+      <section className="rounded-xl border border-slate-700 bg-slate-900 p-5 space-y-4"><div><h2 className="font-semibold">Cấu hình nguồn đang chạy</h2><p className="mt-1 text-sm text-slate-400">Thông tin được DataHub trên máy gửi lên sau mỗi heartbeat; token không bao giờ hiển thị.</p></div><div className="grid gap-3 md:grid-cols-2"><div className="rounded-lg bg-slate-800 p-4"><p className="text-xs uppercase text-slate-400">App nhận dữ liệu</p><p className="mt-2 break-all text-cyan-200">{status.config?.appUrl || 'Chưa nhận cấu hình'}</p><p className="mt-2 text-sm text-slate-400">Chu kỳ kiểm tra: {status.config?.watchIntervalSeconds || '—'} giây</p></div><div className="rounded-lg bg-slate-800 p-4"><p className="text-xs uppercase text-slate-400">Lệnh gần nhất</p><p className="mt-2 text-sm">{status.forceRequestedAt ? `${dateText(status.forceRequestedAt)} — ${status.forceSource || 'toàn bộ'}` : 'Chưa có'}</p></div></div><div className="overflow-x-auto"><table className="w-full min-w-[900px] text-left text-sm"><thead className="text-xs uppercase text-slate-400"><tr><th className="p-2">Nguồn</th><th className="p-2">Loại</th><th className="p-2">File đầu vào</th><th className="p-2">Sheet / collection</th><th className="p-2">Bộ lọc / điều kiện</th><th className="p-2">Kết quả</th></tr></thead><tbody>{(status.config?.sources || []).map(source => { const result = (() => { try { return JSON.parse(status.lastResult || '[]').find((item: any) => item.id === source.id); } catch { return null; } })(); const filters = Object.entries(source).filter(([key, value]) => !['id','file','sheet','collection','kind','program','apmFile','structureReferenceFile'].includes(key) && value !== undefined && value !== '' && value !== false).map(([key, value]) => `${key}: ${String(value)}`).join(' • '); return <tr key={String(source.id)} className="border-t border-slate-800 align-top"><td className="p-2 font-semibold text-cyan-200">{String(source.id)}</td><td className="p-2">{String(source.kind || '—')}</td><td className="p-2 break-all text-slate-300">{String(source.file || source.apmFile || '—')}</td><td className="p-2">{String(source.sheet || source.collection || source.program || '—')}</td><td className="p-2 max-w-[320px] text-slate-400">{filters || 'Không có bộ lọc cấu hình'}</td><td className={result?.ok === false ? 'p-2 text-rose-300' : 'p-2 text-emerald-300'}>{result ? (result.ok === false ? result.error : `OK${result.count != null ? ` — ${result.count} dòng` : ''}`) : 'Chưa có kết quả'}</td></tr>; })}</tbody></table></div></section>
     </div>
   </main>;
 }

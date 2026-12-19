@@ -15,6 +15,9 @@ export async function POST(request: NextRequest) {
     const updates: Record<string, string> = {
       'nmc-data-hub-last-seen-at': now.toISOString(),
     };
+    if (body?.config && typeof body.config === 'object') {
+      updates['nmc-data-hub-config'] = JSON.stringify(body.config);
+    }
     let successful = false;
 
     if (phase === 'sync-complete') {
@@ -39,11 +42,15 @@ export async function POST(request: NextRequest) {
     ));
 
     const source = await getSyncSource();
+    const command = await db.setting.findUnique({ where: { key: 'nmc-data-hub-force-requested-at' }, select: { value: true } });
+    const commandSource = await db.setting.findUnique({ where: { key: 'nmc-data-hub-force-source' }, select: { value: true } });
     return NextResponse.json({
       source,
       enabled: source === 'data-hub',
       successful,
       serverTime: now.toISOString(),
+      forceRequestedAt: command?.value || '',
+      forceSource: commandSource?.value || 'all',
     });
   } catch (error) {
     console.error('POST /api/data-hub/status error:', error);
