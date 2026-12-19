@@ -8,10 +8,16 @@ export async function POST(request: NextRequest) {
   }
   const body = await request.json().catch(() => ({}));
   const source = typeof body?.source === 'string' && body.source.trim() ? body.source.trim() : 'all';
+  const updates: Array<{ key: string; value: string }> = [];
+  if (typeof body?.appUrl === 'string' && /^https:\/\//.test(body.appUrl.trim())) updates.push({ key: 'nmc-data-hub-target-app-url', value: body.appUrl.trim() });
+  if (Array.isArray(body?.sourceSettings)) updates.push({ key: 'nmc-data-hub-source-settings', value: JSON.stringify(body.sourceSettings) });
   const now = new Date().toISOString();
-  await withRetry(() => db.$transaction([
-    db.setting.upsert({ where: { key: 'nmc-data-hub-force-requested-at' }, update: { value: now }, create: { key: 'nmc-data-hub-force-requested-at', value: now } }),
-    db.setting.upsert({ where: { key: 'nmc-data-hub-force-source' }, update: { value: source }, create: { key: 'nmc-data-hub-force-source', value: source } }),
-  ]));
+  updates.push(
+    { key: 'nmc-data-hub-force-requested-at', value: now },
+    { key: 'nmc-data-hub-force-source', value: source },
+  );
+  await withRetry(() => db.$transaction(updates.map(({ key, value }) =>
+    db.setting.upsert({ where: { key }, update: { value }, create: { key, value } })
+  )));
   return NextResponse.json({ ok: true, requestedAt: now, source });
 }

@@ -44,6 +44,8 @@ export async function POST(request: NextRequest) {
     const source = await getSyncSource();
     const command = await db.setting.findUnique({ where: { key: 'nmc-data-hub-force-requested-at' }, select: { value: true } });
     const commandSource = await db.setting.findUnique({ where: { key: 'nmc-data-hub-force-source' }, select: { value: true } });
+    const targetUrl = await db.setting.findUnique({ where: { key: 'nmc-data-hub-target-app-url' }, select: { value: true } });
+    const sourceSettings = await db.setting.findUnique({ where: { key: 'nmc-data-hub-source-settings' }, select: { value: true } });
     return NextResponse.json({
       source,
       enabled: source === 'data-hub',
@@ -51,6 +53,8 @@ export async function POST(request: NextRequest) {
       serverTime: now.toISOString(),
       forceRequestedAt: command?.value || '',
       forceSource: commandSource?.value || 'all',
+      targetAppUrl: targetUrl?.value || '',
+      sourceSettings: sourceSettings?.value || '[]',
     });
   } catch (error) {
     console.error('POST /api/data-hub/status error:', error);

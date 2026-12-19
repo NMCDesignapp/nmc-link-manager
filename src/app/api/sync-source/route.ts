@@ -7,6 +7,8 @@ const STATUS_KEYS = [
   'nmc-data-hub-last-sync-at',
   'nmc-data-hub-last-result',
   'nmc-data-hub-config',
+  'nmc-data-hub-source-settings',
+  'nmc-data-hub-target-app-url',
   'nmc-google-last-sync-at',
   'nmc-sync-source-updated-at',
   'nmc-sync-source-reason',
@@ -34,6 +36,8 @@ async function readStatus() {
     lastSyncAt,
     lastResult: values['nmc-data-hub-last-result'] || '',
     config: (() => { try { return JSON.parse(values['nmc-data-hub-config'] || '{}'); } catch { return {}; } })(),
+    sourceSettings: (() => { try { return JSON.parse(values['nmc-data-hub-source-settings'] || '[]'); } catch { return []; } })(),
+    targetAppUrl: values['nmc-data-hub-target-app-url'] || '',
     sourceUpdatedAt: values['nmc-sync-source-updated-at'] || '',
     sourceReason: values['nmc-sync-source-reason'] || '',
   };
