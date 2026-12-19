@@ -12920,6 +12920,20 @@ export default function QuanLyPage() {
               </button>
             </div>
             {/* TÔN VINH — sidebar item with 4 sub-pages */}
+            {isAdmin && (
+              <div>
+                <button
+                  onClick={() => { window.location.href = '/data-hub'; }}
+                  className="w-full flex items-center gap-2 px-3 py-2 text-sm font-bold rounded-md text-cyan-300/80 hover:bg-cyan-500/10 hover:text-cyan-200 transition-colors"
+                  title="Mở DataHub"
+                >
+                  <Database className="w-4 h-4 flex-shrink-0" />
+                  <span className="truncate flex-1 text-left">DataHub</span>
+                  <ExternalLink className="w-3 h-3 text-cyan-300" />
+                </button>
+              </div>
+            )}
+            {/* TÔN VINH — sidebar item with 4 sub-pages */}
             <div>
               <button
                 onClick={() => {
