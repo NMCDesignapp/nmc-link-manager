@@ -16,12 +16,19 @@ export async function POST(request: NextRequest) {
       'nmc-data-hub-last-seen-at': now.toISOString(),
     };
     if (body?.config && typeof body.config === 'object') {
-      updates['nmc-data-hub-config'] = JSON.stringify(body.config);
+      const safeConfig = { ...body.config, appUrl: undefined };
+      updates['nmc-data-hub-config'] = JSON.stringify(safeConfig);
     }
     let successful = false;
 
     if (phase === 'sync-complete') {
       const results = Array.isArray(body?.results) ? body.results : [];
+      for (const result of results as any[]) {
+        if (!result || typeof result !== 'object') continue;
+        result.syncedAt = result.ok ? now.toISOString() : undefined;
+        if (result.ok && !result.readCount) result.readCount = result.count ?? null;
+        if (result.ok && !result.sentCount) result.sentCount = result.count ?? null;
+      }
       successful = results.length > 0 && results.every((result: unknown) => {
         if (!result || typeof result !== 'object') return false;
         return (result as { ok?: unknown }).ok === true;

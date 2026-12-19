@@ -21,12 +21,32 @@ async function readStatus() {
     select: { key: true, value: true },
   }));
   const values = Object.fromEntries(rows.map(item => [item.key, item.value || '']));
+  const config = (() => { try { return JSON.parse(values['nmc-data-hub-config'] || '{}'); } catch { return {}; } })();
+  const sourceSettings = (() => { try { return JSON.parse(values['nmc-data-hub-source-settings'] || '[]'); } catch { return []; } })();
+  const resultRows = (() => { try { return JSON.parse(values['nmc-data-hub-last-result'] || '[]'); } catch { return []; } })();
+  const sourceCounts: Record<string, number | null> = {};
+  await Promise.all((config.sources || []).map(async (item: any) => {
+    try {
+      const count = item.collection === 'tvv' ? await db.tVVStruct.count()
+        : item.collection === 'leaders' ? await db.leaderInfo.count()
+        : item.collection === 'recruiters' ? await db.recruiter.count()
+        : item.collection === 'tuyen-ngang' ? await db.tuyenNgang.count()
+        : item.kind === 'revenue' ? await db.contract.count({ where: { nguonDuLieu: { contains: 'NMC_DOANHSO' } } })
+        : item.kind === 'revenue-history' ? await db.contract.count({ where: { nguonDuLieu: { contains: 'NMC_DOANHSO' } } })
+        : item.kind === 'tamthu-detail' ? await db.tamthuDetail.count()
+        : item.kind === 'saoviet' ? await db.saoVietData.count({ where: { program: String(item.program || '').replace('saoviet-', '') } })
+        : null;
+      sourceCounts[item.id] = count;
+    } catch { sourceCounts[item.id] = null; }
+  }));
   const lastSeenAt = values['nmc-data-hub-last-seen-at'] || '';
   const seenMs = lastSeenAt ? Date.parse(lastSeenAt) : Number.NaN;
   const dataHubOnline = source === 'data-hub' && Number.isFinite(seenMs) && Date.now() - seenMs < 90_000;
   const lastSyncAt = source === 'google'
     ? (values['nmc-google-last-sync-at'] || '')
     : (values['nmc-data-hub-last-sync-at'] || '');
+  const targetUrl = await db.setting.findUnique({ where: { key: 'nmc-data-hub-target-app-url' }, select: { value: true } });
+  const sourceFilterSettings = await db.setting.findUnique({ where: { key: 'nmc-data-hub-source-settings' }, select: { value: true } });
   return {
     source,
     googleEnabled: source === 'google',
@@ -35,9 +55,11 @@ async function readStatus() {
     lastSeenAt,
     lastSyncAt,
     lastResult: values['nmc-data-hub-last-result'] || '',
-    config: (() => { try { return JSON.parse(values['nmc-data-hub-config'] || '{}'); } catch { return {}; } })(),
-    sourceSettings: (() => { try { return JSON.parse(values['nmc-data-hub-source-settings'] || '[]'); } catch { return []; } })(),
-    targetAppUrl: values['nmc-data-hub-target-app-url'] || '',
+    config,
+    sourceSettings: sourceFilterSettings?.value ? (() => { try { return JSON.parse(sourceFilterSettings.value); } catch { return sourceSettings; } })() : sourceSettings,
+    sourceCounts,
+    lastResult: JSON.stringify(resultRows),
+    targetAppUrl: targetUrl?.value || '',
     sourceUpdatedAt: values['nmc-sync-source-updated-at'] || '',
     sourceReason: values['nmc-sync-source-reason'] || '',
   };
