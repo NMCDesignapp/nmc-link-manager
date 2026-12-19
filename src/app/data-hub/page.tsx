@@ -46,7 +46,7 @@ export default function DataHubPage() {
   const online = status.dataHubOnline === true;
   const enabled = status.source === 'data-hub' || status.dataHubEnabled === true;
 
-  return <main className="min-h-screen bg-slate-950 text-white p-4 sm:p-8">
+  return <main className="relative z-10 min-h-screen bg-slate-950 text-white p-4 sm:p-8" style={{ isolation: 'isolate' }}>
     <div className="mx-auto max-w-5xl space-y-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div><p className="text-xs uppercase tracking-[.25em] text-cyan-300">NMC DataHub</p><h1 className="text-2xl font-bold">Trung tâm đồng bộ dữ liệu</h1></div>

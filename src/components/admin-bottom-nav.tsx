@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { usePathname } from 'next/navigation'
 import { BarChart3, Flag, Home, Trophy } from 'lucide-react'
 
 const ITEMS = [
@@ -12,6 +13,7 @@ const ITEMS = [
 
 export function AdminBottomNav() {
   const [authenticated, setAuthenticated] = useState(false)
+  const pathname = usePathname()
 
   useEffect(() => {
     let cancelled = false
@@ -32,7 +34,7 @@ export function AdminBottomNav() {
     }
   }, [])
 
-  if (!authenticated) return null
+  if (!authenticated || pathname === '/data-hub') return null
 
   return (
     <nav className="admin-bottom-nav" aria-label="Điều hướng quản trị">
