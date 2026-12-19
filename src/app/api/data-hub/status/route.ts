@@ -39,7 +39,7 @@ export async function POST(request: NextRequest) {
               : sourceConfig?.collection === 'recruiters' ? await db.recruiter.count()
               : sourceConfig?.collection === 'clb-members' ? await db.clbMember.count()
               : sourceConfig?.collection === 'tuyen-ngang' ? await db.tuyenNgang.count()
-              : sourceConfig?.kind === 'tamthu-detail' ? await db.tamthuDetail.count()
+              : sourceConfig?.kind === 'tamthu-detail' ? await db.tamthuDetail.count({ where: { monthKey: new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit' }).format(now) } })
               : sourceConfig?.kind === 'saoviet' ? await db.saoVietData.count({ where: { program: String(sourceConfig.program || '').replace(/^saoviet-/, '') } })
               : sourceConfig?.kind === 'revenue' ? await db.contract.count({ where: { nguonDuLieu: { contains: 'NMC_TAMTHU:' } } })
               : sourceConfig?.kind === 'revenue-history' ? await db.contract.count({ where: { nguonDuLieu: { contains: 'NMC_DOANHSO' } } })

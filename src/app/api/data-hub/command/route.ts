@@ -9,6 +9,16 @@ export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => ({}));
   const source = typeof body?.source === 'string' && body.source.trim() ? body.source.trim() : 'all';
   const updates: Array<{ key: string; value: string }> = [];
+  const filters = Array.isArray(body?.sourceSettings) ? body.sourceSettings.flatMap((item: any) => Array.isArray(item?.filters) ? item.filters : []) : [];
+  if (filters.length) {
+    const config = await db.setting.findUnique({ where: { key: 'nmc-data-hub-config' }, select: { value: true } });
+    const sources = (() => { try { return JSON.parse(config?.value || '{}').sources || []; } catch { return []; } })();
+    const blocked = (body.sourceSettings || []).some((item: any) => {
+      const source = sources.find((candidate: any) => candidate.id === item.id);
+      return ['revenue-history', 'revenue-carryover'].includes(String(source?.kind));
+    });
+    if (blocked) return NextResponse.json({ error: 'Không bật lọc cho KPI04/lịch sử đã chốt để tránh ghi thiếu dữ liệu cả tháng.' }, { status: 400 });
+  }
   if (typeof body?.appUrl === 'string') {
     try {
       const target = new URL(body.appUrl.trim());
@@ -28,6 +38,11 @@ export async function POST(request: NextRequest) {
         value: String(filter?.value ?? '').slice(0, 300),
       })) : [],
     }));
+    const configRow = await db.setting.findUnique({ where: { key: 'nmc-data-hub-config' }, select: { value: true } });
+    const sources = (() => { try { return JSON.parse(configRow?.value || '{}').sources || []; } catch { return []; } })();
+    if (settings.some((item: any) => ['revenue-history', 'revenue-carryover'].includes(String(sources.find((candidate: any) => candidate.id === item.id)?.kind)) && item.filters.length)) {
+      return NextResponse.json({ error: 'Bộ lọc theo cột đang khóa cho KPI04/lịch sử đã chốt để bảo vệ dữ liệu cả tháng.' }, { status: 400 });
+    }
     if (settings.some((item: any) => !item.id || item.filters.some((filter: any) => !filter.column || !['equals','not-empty','contains','greater-than','less-than'].includes(filter.operator)))) {
       return NextResponse.json({ error: 'Mỗi điều kiện cần tên cột và phép so sánh hợp lệ.' }, { status: 400 });
     }

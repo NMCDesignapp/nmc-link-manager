@@ -21,10 +21,10 @@ type HubStatus = {
 
 const SOURCE_LABELS: Record<string, string> = {
   'structure-tvv': 'Cấu trúc TVV', 'structure-leaders': 'Danh sách Trưởng nhóm', 'structure-recruiters': 'Danh sách Người tuyển dụng',
-  'structure-clb-members': 'Thành viên CLB', 'structure-tuyen-ngang': 'Tuyển ngang', 'saoviet-ca-nhan': 'Sao Việt cá nhân',
-  'saoviet-tn-ktm': 'Sao Việt TN KTM', 'saoviet-tn-td': 'Sao Việt TN TĐ', 'revenue-completed-months': 'KPI04 – Doanh số các tháng đã chốt',
+  'structure-clb-members': 'Thành viên Câu lạc bộ', 'structure-tuyen-ngang': 'Tuyển ngang', 'saoviet-ca-nhan': 'Sao Việt cá nhân',
+  'saoviet-tn-ktm': 'Sao Việt – Trưởng nhóm khai thác mới', 'saoviet-tn-td': 'Sao Việt – Trưởng nhóm tuyển dụng', 'revenue-completed-months': 'KPI04 – Doanh số các tháng đã chốt',
   'revenue-current-month': 'BC02 – Doanh số tháng hiện tại', 'tamthu-detail-view': 'BC02 – Chi tiết tạm thu',
-  'revenue-completed-months-carryover': 'KPI04 – Hợp đồng tồn',
+  'revenue-completed-months-carryover': 'KPI04 – Hợp đồng tồn tháng trước',
 };
 const KIND_LABELS: Record<string, string> = { structure: 'Cấu trúc nhân sự', saoviet: 'Dữ liệu Sao Việt', revenue: 'Doanh số tháng', 'revenue-history': 'Lịch sử doanh số', 'revenue-carryover': 'Hợp đồng tồn', 'tamthu-detail': 'Chi tiết tạm thu' };
 const COLLECTION_LABELS: Record<string, string> = { tvv: 'Danh sách TVV', leaders: 'Danh sách Trưởng nhóm', recruiters: 'Danh sách Người tuyển dụng', 'clb-members': 'Thành viên Câu lạc bộ', 'tuyen-ngang': 'Danh sách Tuyển ngang' };

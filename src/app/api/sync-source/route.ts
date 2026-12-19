@@ -38,7 +38,7 @@ async function readStatus() {
         : item.collection === 'tuyen-ngang' ? await db.tuyenNgang.count()
         : item.kind === 'revenue' ? await db.contract.count({ where: { nguonDuLieu: { contains: 'NMC_TAMTHU:' } } })
         : item.kind === 'revenue-history' ? await db.contract.count({ where: { nguonDuLieu: { contains: 'NMC_DOANHSO' } } })
-        : item.kind === 'tamthu-detail' ? await db.tamthuDetail.count()
+        : item.kind === 'tamthu-detail' ? await db.tamthuDetail.count({ where: { monthKey: new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit' }).format(new Date()) } })
         : item.kind === 'saoviet' ? await db.saoVietData.count({ where: { program: String(item.program || '').replace('saoviet-', '') } })
         : null;
       sourceCounts[item.id] = count;
