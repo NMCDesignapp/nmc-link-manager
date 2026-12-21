@@ -3407,6 +3407,23 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
     margin-top: 18px !important;
   }
 }
+/* nmc-kpi-action-spacing-v2 */
+/* Dùng một khe chuẩn bằng khoảng Công ty → 6 nút cho cả ba cụm trên mobile. */
+@media (max-width: 899px) {
+  .kpi-app .region-divider.is-collapse-btn {
+    margin: 18px 0 18px !important;
+  }
+  .kpi-app .region-divider.is-collapse-btn .region-divider-title {
+    border-radius: 9px !important;
+  }
+  .kpi-app .kpi-contest-notice {
+    margin: 18px 0 0 !important;
+  }
+  .kpi-app .banca-imgs-section,
+  .kpi-app .desktop-honour-layout .banca-imgs-section {
+    margin-top: 18px !important;
+  }
+}
 /* nmc-kpi-region-notice-polish-v1 */
 /* Cân nhịp dọc với nav 6 nút và đưa mũi tên vào một badge gọn trong thanh. */
 .kpi-app .region-divider.is-collapse-btn {
@@ -4047,10 +4064,13 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
   .kpi-app .kpi-info-plan .daily-news-ticker { height: 170px; }
 }
 @media (min-width: 900px) {
-  .kpi-app.kpi-app .split-center > .region-divider.is-collapse-btn { margin: -20px 0 0 !important; }
+  .kpi-app.kpi-app .split-center > .region-divider.is-collapse-btn { margin: 18px 0 18px !important; }
 }
 @media (max-width: 899px) {
-  .kpi-app.kpi-app .region-divider.is-collapse-btn { margin: 10px 0 0 !important; }
+  .kpi-app.kpi-app #kpi-company { margin-bottom: 0 !important; }
+  .kpi-app.kpi-app .nav-grid.mobile-only { margin-top: 18px !important; }
+  .kpi-app.kpi-app .region-divider.mobile-only.is-collapse-btn { margin: 18px 0 18px !important; }
+  .kpi-app.kpi-app .kpi-info-section.mobile-only { margin-top: 18px !important; }
 }
 
 `;
