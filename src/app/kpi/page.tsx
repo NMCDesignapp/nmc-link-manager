@@ -13,6 +13,8 @@ import { BackButton } from '@/components/back-button';
 import { AppLoader } from '@/components/app-loader';
 import { KpiContestNotice } from '@/components/kpi-contest-notice';
 import { useAppData } from '@/lib/app-data-context';
+// nmc-kpi-modern-ui-v1: lớp giao diện hiện đại, chỉ đổi trình bày, không đổi dữ liệu/logic.
+import './kpi-modern-ui.css';
 
 // === KPI standalone app: link back to main NMC Link Manager app ===
 // Used by the secondary domain to open /quan-ly sheets in an iframe overlay.

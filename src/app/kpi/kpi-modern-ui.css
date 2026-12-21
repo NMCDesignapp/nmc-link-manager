@@ -1,0 +1,522 @@
+/* nmc-kpi-modern-ui-v1
+   Lớp giao diện hiện đại cho module KPI.
+
+   Phạm vi: chỉ trình bày — font, màu, bo góc, viền, đổ bóng, chuyển động.
+   Không đổi dữ liệu, state, công thức tính hay cấu trúc DOM.
+   Selector nhân đôi .kpi-app để thắng khối CSS nội tuyến của trang KPI,
+   vì <style> của trang được chèn sau stylesheet này trong DOM. */
+
+.kpi-app.kpi-app {
+  --kpi-font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --kpi-line: rgba(148, 184, 222, 0.16);
+  --kpi-line-strong: rgba(148, 184, 222, 0.3);
+  --kpi-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.022));
+  --kpi-panel: linear-gradient(180deg, rgba(14, 31, 54, 0.86), rgba(8, 20, 36, 0.93));
+  --kpi-elevate: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 14px 32px rgba(2, 10, 22, 0.38);
+  font-family: var(--kpi-font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Ánh sáng nền nhẹ để các panel kính có chiều sâu; không đổi bố cục. */
+  background-image:
+    radial-gradient(1200px 620px at 50% -12%, rgba(56, 189, 248, 0.1), transparent 70%),
+    radial-gradient(900px 520px at 92% 6%, rgba(45, 212, 191, 0.07), transparent 72%);
+  background-repeat: no-repeat;
+}
+
+/* ---------- Số liệu: canh cột, không nhảy khi giá trị thay đổi ---------- */
+.kpi-app.kpi-app .cty-stat-val,
+.kpi-app.kpi-app .dsk-cty-kpi-val,
+.kpi-app.kpi-app .dsk-cty-pct,
+.kpi-app.kpi-app .dsk-cty-afyp,
+.kpi-app.kpi-app .afyp-big,
+.kpi-app.kpi-app .rg-head-pct,
+.kpi-app.kpi-app .rg-afyp,
+.kpi-app.kpi-app .rg-sum-val,
+.kpi-app.kpi-app .daily-news-value {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* ---------- Tiêu đề ---------- */
+.kpi-app.kpi-app .hero-title {
+  font-family: var(--kpi-font);
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  background: linear-gradient(115deg, #ffffff 0%, #dceeff 38%, #93d3ff 68%, #9bffd9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+.kpi-app.kpi-app .hero-sub {
+  color: #f0c96a;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  opacity: 0.92;
+}
+
+/* ---------- Thanh chọn kỳ + trạng thái đồng bộ ---------- */
+.kpi-app.kpi-app .ctrl-select {
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid var(--kpi-line-strong);
+  background: rgba(255, 255, 255, 0.05);
+  color: #cfe2f7;
+  font-weight: 600;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset;
+  backdrop-filter: blur(10px);
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+.kpi-app.kpi-app .ctrl-select:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(125, 211, 252, 0.45);
+  color: #eaf5ff;
+}
+.kpi-app.kpi-app .ctrl-select:focus-visible,
+.kpi-app.kpi-app .nav-btn:focus-visible,
+.kpi-app.kpi-app .ctrl-select-opt:focus-visible {
+  outline: 2px solid var(--kpi-ring);
+  outline-offset: 2px;
+}
+.kpi-app.kpi-app .ctrl-select-popup {
+  border-radius: 16px;
+  border: 1px solid var(--kpi-line-strong);
+  background: rgba(9, 22, 38, 0.94);
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(18px);
+}
+.kpi-app.kpi-app .ctrl-select-opt {
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+  color: #c6d9ef;
+  font-weight: 700;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+.kpi-app.kpi-app .ctrl-select-opt:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(125, 211, 252, 0.4);
+  color: #ffffff;
+}
+.kpi-app.kpi-app .ctrl-select-opt.on {
+  background: linear-gradient(135deg, #3f8ff0, #2f6fd0);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(47, 111, 208, 0.45);
+}
+.kpi-app.kpi-app .sync-status {
+  border: 1px solid var(--kpi-line-strong);
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+}
+
+/* ---------- Sáu nút điều hướng: thẻ kính, màu nằm ở ô icon ---------- */
+/* Nền kính cho cả 6 nút ở desktop và mobile. Cần 5 lớp selector vì bản gốc
+   đặt nền riêng cho từng nút và cho nút "Chi Tiết Tạm Thu" bằng !important. */
+.kpi-app.kpi-app .nav-grid.dsk-nav .nav-btn,
+.kpi-app.kpi-app .split-center > .nav-grid.dsk-nav .nav-btn,
+.kpi-app.kpi-app .nav-grid.mobile-only .nav-btn {
+  background: var(--kpi-glass) !important;
+  border: 1px solid var(--kpi-line);
+  border-radius: 14px;
+  color: #eaf3ff;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: var(--kpi-elevate);
+  backdrop-filter: blur(10px);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease,
+    background 0.18s ease;
+}
+.kpi-app.kpi-app .nav-grid.dsk-nav .nav-btn.nav-target-reg {
+  background: var(--kpi-glass) !important;
+}
+.kpi-app.kpi-app .nav-grid.dsk-nav .nav-btn:hover,
+.kpi-app.kpi-app .split-center > .nav-grid.dsk-nav .nav-btn:hover,
+.kpi-app.kpi-app .nav-grid.mobile-only .nav-btn:hover {
+  border-color: rgba(125, 211, 252, 0.45);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.04)) !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.1) inset, 0 18px 36px rgba(2, 10, 22, 0.5);
+  filter: none;
+}
+.kpi-app.kpi-app .nav-btn:active {
+  transform: translateY(0) scale(0.985);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 6px 14px rgba(2, 10, 22, 0.4);
+}
+.kpi-app.kpi-app .nav-btn .nav-icon {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+.kpi-app.kpi-app .nav-detail .nav-icon {
+  color: #8dc0ff;
+  background: rgba(59, 130, 246, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.38);
+}
+.kpi-app.kpi-app .nav-plan .nav-icon {
+  color: #86efac;
+  background: rgba(34, 197, 94, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.36);
+}
+.kpi-app.kpi-app .nav-target-reg .nav-icon {
+  color: #5eead4;
+  background: rgba(20, 184, 166, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(20, 184, 166, 0.36);
+}
+.kpi-app.kpi-app .nav-policy .nav-icon {
+  color: #fcd34d;
+  background: rgba(234, 179, 8, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(234, 179, 8, 0.34);
+}
+.kpi-app.kpi-app .nav-clb .nav-icon {
+  color: #fdba74;
+  background: rgba(249, 115, 22, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(249, 115, 22, 0.36);
+}
+.kpi-app.kpi-app .nav-race .nav-icon {
+  color: #7dd3fc;
+  background: rgba(14, 165, 233, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(14, 165, 233, 0.36);
+}
+
+/* ---------- Công ty (desktop) ---------- */
+.kpi-app.kpi-app .dsk-cty-left {
+  border-radius: 16px;
+  border: 1px solid rgba(242, 178, 77, 0.26);
+  background: linear-gradient(180deg, rgba(242, 178, 77, 0.12), rgba(255, 255, 255, 0.02));
+  box-shadow: var(--kpi-elevate);
+}
+.kpi-app.kpi-app .dsk-cty-main-head {
+  background: transparent;
+  border-bottom: 1px solid rgba(242, 178, 77, 0.2);
+  padding: 10px 18px;
+}
+.kpi-app.kpi-app .dsk-cty-main-label {
+  color: #f6cf8a;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  font-weight: 800;
+}
+.kpi-app.kpi-app .dsk-cty-main-body {
+  background: transparent;
+}
+.kpi-app.kpi-app .dsk-cty-pct {
+  background: linear-gradient(135deg, #ffffff 10%, #ffd894 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  text-shadow: none;
+}
+.kpi-app.kpi-app .dsk-cty-prog,
+.kpi-app.kpi-app .cty-progress,
+.kpi-app.kpi-app .rg-prog {
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: none;
+  overflow: hidden;
+}
+.kpi-app.kpi-app .dsk-cty-prog-fill,
+.kpi-app.kpi-app .cty-progress-fill {
+  border-radius: 999px;
+  background: linear-gradient(90deg, #22c55e, #6ee7a8);
+  box-shadow: 0 0 12px rgba(34, 197, 94, 0.42);
+}
+.kpi-app.kpi-app .rg-prog {
+  height: 8px;
+  margin: 0 0 10px;
+}
+
+/* Ô số liệu công ty: nền kính đồng nhất, màu nằm ở nhãn + vạch trên */
+.kpi-app.kpi-app .dsk-cty-kpi {
+  border-radius: 14px;
+  border: 1px solid var(--kpi-line);
+  background: var(--kpi-glass);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 10px 24px rgba(2, 10, 22, 0.3);
+  overflow: hidden;
+}
+.kpi-app.kpi-app .dsk-cty-kpi-head {
+  background: transparent !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 9px 10px;
+}
+.kpi-app.kpi-app .dsk-cty-kpi-label {
+  color: #a9c4e0;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.kpi-app.kpi-app .dsk-cty-kpi-body {
+  background: transparent;
+}
+.kpi-app.kpi-app .dsk-cty-kpi-val {
+  text-shadow: none;
+}
+.kpi-app.kpi-app .dsk-cty-kpi.hd {
+  box-shadow: inset 0 2px 0 rgba(58, 124, 200, 0.75), 0 10px 24px rgba(2, 10, 22, 0.3);
+}
+.kpi-app.kpi-app .dsk-cty-kpi.td {
+  box-shadow: inset 0 2px 0 rgba(138, 122, 184, 0.75), 0 10px 24px rgba(2, 10, 22, 0.3);
+}
+.kpi-app.kpi-app .dsk-cty-kpi.chuan {
+  box-shadow: inset 0 2px 0 rgba(42, 154, 170, 0.75), 0 10px 24px rgba(2, 10, 22, 0.3);
+}
+.kpi-app.kpi-app .dsk-cty-kpi.ip {
+  box-shadow: inset 0 2px 0 rgba(200, 168, 72, 0.8), 0 10px 24px rgba(2, 10, 22, 0.3);
+}
+.kpi-app.kpi-app .dsk-cty-kpi.ns {
+  box-shadow: inset 0 2px 0 rgba(90, 154, 104, 0.8), 0 10px 24px rgba(2, 10, 22, 0.3);
+}
+.kpi-app.kpi-app .dsk-cty-kpi.dl {
+  box-shadow: inset 0 2px 0 rgba(160, 128, 80, 0.8), 0 10px 24px rgba(2, 10, 22, 0.3);
+}
+.kpi-app.kpi-app .dsk-cty-kpi.sl {
+  box-shadow: inset 0 2px 0 rgba(106, 136, 168, 0.8), 0 10px 24px rgba(2, 10, 22, 0.3);
+}
+.kpi-app.kpi-app .dsk-cty-kpi.tbtn {
+  box-shadow: inset 0 2px 0 rgba(124, 58, 237, 0.8), 0 10px 24px rgba(2, 10, 22, 0.3);
+}
+.kpi-app.kpi-app .dsk-cty-kpi.hd .dsk-cty-kpi-label {
+  color: #9ec8f5;
+}
+.kpi-app.kpi-app .dsk-cty-kpi.td .dsk-cty-kpi-label {
+  color: #c4b5fd;
+}
+.kpi-app.kpi-app .dsk-cty-kpi.chuan .dsk-cty-kpi-label {
+  color: #7fe3ea;
+}
+.kpi-app.kpi-app .dsk-cty-kpi.ip .dsk-cty-kpi-label {
+  color: #f0d070;
+}
+.kpi-app.kpi-app .dsk-cty-kpi.ns .dsk-cty-kpi-label {
+  color: #9fe0ab;
+}
+.kpi-app.kpi-app .dsk-cty-kpi.dl .dsk-cty-kpi-label {
+  color: #e6c391;
+}
+.kpi-app.kpi-app .dsk-cty-kpi.sl .dsk-cty-kpi-label {
+  color: #b3cbe4;
+}
+.kpi-app.kpi-app .dsk-cty-kpi.tbtn .dsk-cty-kpi-label {
+  color: #c9b8fd;
+}
+
+/* ---------- Công ty (mobile) ---------- */
+.kpi-app.kpi-app .kpi-cty {
+  background: linear-gradient(180deg, rgba(26, 52, 96, 0.88), rgba(16, 34, 60, 0.92));
+  border: 1px solid rgba(242, 178, 77, 0.3);
+  border-top: 3px solid #f2b24d;
+  border-radius: 18px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(14px);
+}
+.kpi-app.kpi-app .cty-name {
+  color: #f7cd82;
+  letter-spacing: 0.06em;
+}
+.kpi-app.kpi-app .cty-pct-num {
+  background: linear-gradient(135deg, #ffffff 10%, #ffd894 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+.kpi-app.kpi-app .cty-stats {
+  gap: 4px;
+}
+.kpi-app.kpi-app .cty-stat {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+.kpi-app.kpi-app .cty-stat-label {
+  color: #a9c0d8;
+  letter-spacing: 0.06em;
+}
+.kpi-app.kpi-app .cty-stat.hd .cty-stat-val {
+  color: #9ec8f5;
+}
+.kpi-app.kpi-app .cty-stat.td .cty-stat-val {
+  color: #c4b5fd;
+}
+.kpi-app.kpi-app .cty-stat.chuan .cty-stat-val {
+  color: #7fe3ea;
+}
+.kpi-app.kpi-app .cty-stat.ip .cty-stat-val {
+  color: #f0d070;
+}
+.kpi-app.kpi-app .cty-stat.ns .cty-stat-val {
+  color: #9fe0ab;
+}
+.kpi-app.kpi-app .cty-stat.dl .cty-stat-val {
+  color: #e6c391;
+}
+.kpi-app.kpi-app .cty-stat.sl .cty-stat-val {
+  color: #b3cbe4;
+}
+.kpi-app.kpi-app .cty-stat.tbtn .cty-stat-val {
+  color: #c9b8fd;
+}
+
+/* ---------- Dải phân khu + nút chính sách khuyến khích ---------- */
+.kpi-app.kpi-app .region-divider-title {
+  color: #f0c96a;
+  letter-spacing: 0.16em;
+}
+/* Hai nút rộng dưới khối công ty: đưa về cùng ngôn ngữ kính với 6 nút điều hướng.
+   Bản gốc đặt nền đặc bằng !important nên cần selector 5 lớp mới thắng. */
+.kpi-app.kpi-app .region-divider.is-collapse-btn .region-divider-title {
+  background: rgba(56, 189, 248, 0.12) !important;
+  border-color: rgba(125, 211, 252, 0.32) !important;
+  border-radius: 999px !important;
+  color: #e6f7ff !important;
+  text-shadow: none !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 10px 24px rgba(2, 10, 22, 0.32) !important;
+}
+.kpi-app.kpi-app .region-divider.is-collapse-btn .region-divider-title:hover {
+  background: rgba(56, 189, 248, 0.2) !important;
+  border-color: rgba(125, 211, 252, 0.55) !important;
+}
+.kpi-app.kpi-app .region-divider.is-collapse-btn .cskk-region-btn {
+  background: rgba(16, 185, 129, 0.12) !important;
+  border-color: rgba(110, 231, 183, 0.32) !important;
+  border-radius: 999px !important;
+  color: #d7ffee !important;
+  text-shadow: none !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 10px 24px rgba(2, 10, 22, 0.32) !important;
+}
+.kpi-app.kpi-app .region-divider.is-collapse-btn .cskk-region-btn:hover {
+  background: rgba(16, 185, 129, 0.2) !important;
+  border-color: rgba(110, 231, 183, 0.55) !important;
+}
+
+/* ---------- Thẻ khu vực trên mobile ---------- */
+.kpi-app.kpi-app .rg-card {
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 12px 28px rgba(2, 10, 22, 0.3);
+}
+.kpi-app.kpi-app .rg-head {
+  background: linear-gradient(135deg, #3f8ff0 0%, #2f6fd0 100%);
+}
+.kpi-app.kpi-app .rg-card.is-banca .rg-head {
+  background: linear-gradient(135deg, #d8a83c 0%, #b08320 100%);
+}
+.kpi-app.kpi-app .rg-card.is-pa .rg-head {
+  background: linear-gradient(135deg, #7d9bbd 0%, #5a7ba0 100%);
+}
+.kpi-app.kpi-app .rg-ad-table thead th {
+  background: linear-gradient(135deg, #3f8ff0 0%, #2f6fd0 100%);
+  border-bottom: 1px solid rgba(10, 40, 80, 0.6);
+}
+
+/* ---------- Khối biểu đồ + tin nhanh ---------- */
+.kpi-app.kpi-app .afyp-chart-wrap {
+  background: var(--kpi-panel);
+  border: 1px solid var(--kpi-line);
+  border-radius: 18px;
+  box-shadow: var(--kpi-elevate);
+  backdrop-filter: blur(14px);
+}
+.kpi-app.kpi-app .afyp-chart-title {
+  color: #b9d7f2;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.kpi-app.kpi-app .daily-news {
+  border: 1px solid var(--kpi-line);
+  border-radius: 18px;
+  background: var(--kpi-panel);
+  box-shadow: var(--kpi-elevate);
+  backdrop-filter: blur(14px);
+}
+.kpi-app.kpi-app .daily-news-head {
+  color: #f6cf8a;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.kpi-app.kpi-app .daily-news-card {
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+}
+.kpi-app.kpi-app .daily-news-card--groups {
+  background: linear-gradient(150deg, rgba(242, 178, 77, 0.18), rgba(255, 255, 255, 0.03));
+  border-color: rgba(242, 178, 77, 0.34);
+  color: #f0e4c8;
+  box-shadow: none;
+}
+.kpi-app.kpi-app .daily-news-card--groups .daily-news-card-title {
+  color: #f6cf8a;
+  text-shadow: none;
+}
+.kpi-app.kpi-app .daily-news-card--groups .daily-news-rank {
+  color: #efe4cb;
+  border-bottom-color: rgba(242, 178, 77, 0.18);
+}
+.kpi-app.kpi-app .daily-news-card--groups .daily-news-medal {
+  color: #ffd76b;
+}
+.kpi-app.kpi-app .daily-news-card--groups .daily-news-value {
+  color: #8af0c5;
+  text-shadow: none;
+}
+.kpi-app.kpi-app .daily-news-card--tvv {
+  background: linear-gradient(150deg, rgba(125, 211, 252, 0.14), rgba(255, 255, 255, 0.03));
+  border-color: rgba(125, 211, 252, 0.28);
+  color: #dbeaf7;
+  box-shadow: none;
+}
+.kpi-app.kpi-app .daily-news-card--tvv .daily-news-card-title {
+  color: #b9d7f2;
+  text-shadow: none;
+}
+.kpi-app.kpi-app .daily-news-card--tvv .daily-news-rank {
+  color: #dce9f5;
+  border-bottom-color: rgba(125, 211, 252, 0.16);
+}
+.kpi-app.kpi-app .daily-news-card--tvv .daily-news-medal {
+  color: #ffd76b;
+}
+.kpi-app.kpi-app .daily-news-card--tvv .daily-news-value {
+  color: #8af0c5;
+  text-shadow: none;
+}
+
+/* ---------- Liên kết nhanh ---------- */
+.kpi-app.kpi-app .kpi-quick-link-btn,
+.kpi-app.kpi-app .kpi-quick-link-add {
+  border-radius: 12px;
+  border: 1px solid rgba(125, 211, 252, 0.28);
+  background: rgba(125, 211, 252, 0.1);
+  color: #eaf7ff;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset;
+}
+.kpi-app.kpi-app .kpi-quick-link-btn:hover {
+  background: rgba(125, 211, 252, 0.18);
+  border-color: rgba(125, 211, 252, 0.5);
+}
+
+/* ---------- Chuyển động: tôn trọng thiết lập giảm chuyển động ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .kpi-app.kpi-app .nav-btn,
+  .kpi-app.kpi-app .nav-btn:hover,
+  .kpi-app.kpi-app .nav-btn:active,
+  .kpi-app.kpi-app .ctrl-select,
+  .kpi-app.kpi-app .ctrl-select-opt,
+  .kpi-app.kpi-app .cskk-region-btn {
+    transition: none;
+    transform: none;
+  }
+}
