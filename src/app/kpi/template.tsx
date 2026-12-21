@@ -1,15 +1,15 @@
 import type { ReactNode } from 'react'
 
 const KPI_MOBILE_HEADER_OVERRIDES = `
-/* nmc-unified-tech-background-v3 */
-/* Nền độ phân giải cao dành riêng cho KPI; giữ nguyên các surface nội dung. */
+/* nmc-unified-tech-background-v4 */
+/* Một nền xanh đen có mạch điện chìm, dùng nhất quán ở mọi kích thước. */
 html,
 body {
   min-height: 100%;
   background-color: #050a12;
   background-image:
     linear-gradient(180deg, rgba(2, 7, 15, .10), rgba(2, 7, 15, .04) 42%, rgba(2, 7, 15, .16)),
-    url('/nmc-tech-bg-v3.webp');
+    url('/kpi-tech-bg.webp');
   background-repeat: no-repeat;
   background-position: center top;
   background-size: cover;
@@ -22,9 +22,9 @@ html body .kpi-app.kpi-app {
   background-color: #050a12 !important;
   background-image:
     linear-gradient(180deg, rgba(2, 7, 15, .10), rgba(2, 7, 15, .04) 42%, rgba(2, 7, 15, .16)),
-    url('/nmc-tech-bg-v3.webp') !important;
+    url('/kpi-tech-bg.webp') !important;
   background-repeat: no-repeat !important;
-  background-position: center center !important;
+  background-position: center top !important;
   background-size: cover !important;
   background-attachment: fixed !important;
 }
@@ -46,7 +46,7 @@ html body [aria-label="Tải dữ liệu gặp lỗi"] {
   background-color: #050a12 !important;
   background-image:
     linear-gradient(180deg, rgba(2, 7, 15, .10), rgba(2, 7, 15, .04) 42%, rgba(2, 7, 15, .16)),
-    url('/nmc-tech-bg-v3.webp') !important;
+    url('/kpi-tech-bg.webp') !important;
   background-repeat: no-repeat !important;
   background-position: center top !important;
   background-size: cover !important;
@@ -60,7 +60,7 @@ html body .kpi-app.kpi-app .kpi-embed-loader {
   background-color: #050a12 !important;
   background-image:
     linear-gradient(180deg, rgba(2, 7, 15, .12), rgba(2, 7, 15, .05) 42%, rgba(2, 7, 15, .18)),
-    url('/nmc-tech-bg-v3.webp') !important;
+    url('/kpi-tech-bg.webp') !important;
   background-repeat: no-repeat !important;
   background-position: center center !important;
   background-size: cover !important;
@@ -117,7 +117,7 @@ html body .kpi-app.kpi-app .kpi-embed-loader {
     background-color: #050a12 !important;
     background-image:
       linear-gradient(180deg, rgba(2, 7, 15, .10), rgba(2, 7, 15, .04) 42%, rgba(2, 7, 15, .16)),
-      url('/nmc-tech-bg-v3.webp') !important;
+      url('/kpi-tech-bg.webp') !important;
     background-repeat: no-repeat !important;
     background-position: center top !important;
     background-size: cover !important;

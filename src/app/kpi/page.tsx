@@ -4034,16 +4034,23 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
   .kpi-app .split-center > .kpi-info-section { grid-column: 1 / -1 !important; grid-row: 4 !important; height: 100% !important; min-height: 0 !important; display: flex; flex-direction: column; }
   .kpi-app .kpi-info-grid { min-height: 0; flex: 1 1 auto; grid-template-columns: minmax(0, 1fr); align-content: start; overflow: auto; gap: 8px; }
   .kpi-app .kpi-info-section .kpi-contest-notice { flex: 0 0 auto; }
-  .kpi-app .kpi-info-plan { width: 100%; margin-left: 0; flex: 0 0 auto; }
+  .kpi-app .kpi-info-plan { width: 100%; margin-left: 0; flex: 0 0 auto; min-height: 200px; }
+  .kpi-app .kpi-info-plan .daily-news-ticker { height: 160px; }
   .kpi-app .split-center > .daily-news { grid-column: 2 !important; grid-row: 5 !important; height: 100% !important; min-height: 0 !important; margin: 0 !important; }
   .kpi-app .split-center > .daily-news .daily-news-grid { flex: 1 1 auto; align-content: start; overflow: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 899px) {
   .kpi-app .kpi-info-section.mobile-only { display: block; margin: 10px 0 16px; }
-  .kpi-app .kpi-info-grid { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 6px; }
-  .kpi-app .kpi-info-section .kpi-contest-notice { margin: 0; }
-  .kpi-app .kpi-info-plan { padding: 8px; }
-  .kpi-app .kpi-info-plan .daily-news-ticker { height: 100px; }
+  .kpi-app .kpi-info-grid { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 0 0 6px; }
+  .kpi-app .kpi-info-section .kpi-info-grid > .kpi-contest-notice { min-height: 0; margin: 0 !important; }
+  .kpi-app .kpi-info-plan { width: 100%; margin: 0; padding: 8px; min-height: 208px; }
+  .kpi-app .kpi-info-plan .daily-news-ticker { height: 170px; }
+}
+@media (min-width: 900px) {
+  .kpi-app.kpi-app .split-center > .region-divider.is-collapse-btn { margin: -20px 0 0 !important; }
+}
+@media (max-width: 899px) {
+  .kpi-app.kpi-app .region-divider.is-collapse-btn { margin: 10px 0 0 !important; }
 }
 
 `;
