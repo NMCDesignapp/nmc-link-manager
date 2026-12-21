@@ -5,6 +5,7 @@ import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import XLSX from 'xlsx';
 import { isDmsSource, isKpi04Source, readDmsSource, readKpi04Source } from './dms-auto-source.mjs';
+import { auditAll } from './source-audit.mjs';
 
 const AGENT_VERSION = '2.6.0-20261112';
 const root = path.dirname(fileURLToPath(import.meta.url));
@@ -57,6 +58,49 @@ function normalizedHeader(value) {
   return String(value ?? '').trim().toLocaleLowerCase('vi-VN');
 }
 
+function applyColumnFilters(input, source, settings) {
+  const filters = settings?.find(item => item.id === source.id)?.filters || [];
+  const structured = Array.isArray(input);
+  const rawCsv = typeof input === 'string' ? input : input?.csv;
+  const countRows = () => structured ? input.length : csvDataRowCount(rawCsv);
+  if (!filters.length) return { input, readCount: countRows(), sentCount: countRows() };
+  if (['revenue-history', 'revenue-carryover'].includes(source.kind) || isKpi04Source(source) || isDmsSource(source)) {
+    throw new Error('Chưa áp dụng lọc cho KPI04/DMS đã chốt để tránh thay thế thiếu dữ liệu lịch sử.');
+  }
+  let headers, rows;
+  if (structured) {
+    headers = input.length ? Object.keys(input[0]) : [];
+    rows = input;
+  } else {
+    if (typeof rawCsv !== 'string') throw new Error('Định dạng dữ liệu không hỗ trợ lọc theo cột.');
+    const workbook = XLSX.read(rawCsv, { type: 'string', raw: true });
+    const sheet = workbook.Sheets[workbook.SheetNames[0]];
+    const matrix = sheet ? XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', raw: false, blankrows: false }) : [];
+    headers = (matrix[0] || []).map(String);
+    rows = matrix.slice(1).map(row => Object.fromEntries(headers.map((header, index) => [header, row[index] ?? ''])));
+  }
+  const checks = filters.map(filter => {
+    const key = headers.find(header => normalizedHeader(header) === normalizedHeader(filter.column));
+    if (key === undefined) throw new Error(`Không tìm thấy cột “${filter.column}” trong file ${source.file || source.id}.`);
+    return { ...filter, key };
+  });
+  const filtered = rows.filter(row => checks.every(filter => {
+    const actual = String(row[filter.key] ?? '').trim();
+    const expected = String(filter.value ?? '').trim();
+    if (filter.operator === 'not-empty') return actual !== '';
+    if (filter.operator === 'contains') return actual.toLocaleLowerCase('vi-VN').includes(expected.toLocaleLowerCase('vi-VN'));
+    if (filter.operator === 'greater-than' || filter.operator === 'less-than') {
+      const left = Number(actual.replace(/[^\d,.-]/g, '').replace(',', '.'));
+      const right = Number(expected.replace(',', '.'));
+      if (!Number.isFinite(left) || !Number.isFinite(right)) return false;
+      return filter.operator === 'greater-than' ? left > right : left < right;
+    }
+    return actual.toLocaleLowerCase('vi-VN') === expected.toLocaleLowerCase('vi-VN');
+  }));
+  if (structured) return { input: filtered, readCount: rows.length, sentCount: filtered.length };
+  const csv = XLSX.utils.sheet_to_csv(XLSX.utils.aoa_to_sheet([headers, ...filtered.map(row => headers.map(header => row[header]))]), { FS: ',', RS: '\n', forceQuotes: true });
+  return { input: typeof input === 'string' ? csv : { ...input, csv }, readCount: rows.length, sentCount: filtered.length };
+}
 function findHeaderIndex(headers, candidates) {
   const accepted = new Set(candidates.map(normalizedHeader));
   return headers.findIndex(value => accepted.has(normalizedHeader(value)));
@@ -294,7 +338,9 @@ async function importOne(config, rawSource, state, forceImport) {
   if (isDmsSource(source) && !(config.enableDmsWrites === true && source.enableWrite === true)) {
     throw new Error('Nguồn DMS chỉ được chạy shadow; chưa bật đồng thời enableDmsWrites và enableWrite.');
   }
-  const rawInput = await inputFromSource(source);
+  const originalInput = await inputFromSource(source);
+  const filtering = applyColumnFilters(originalInput, source, config.sourceSettings || []);
+  const rawInput = filtering.input;
   const historyInput = ['revenue-history', 'revenue-carryover'].includes(source.kind) ? rawInput : null;
   const input = historyInput ? historyInput.csv : rawInput;
 
@@ -359,12 +405,24 @@ async function importOne(config, rawSource, state, forceImport) {
 }
 
 async function heartbeat(config, phase = 'heartbeat', results = undefined) {
-  return postJson(config, '/api/data-hub/status', {
+  const response = await postJson(config, '/api/data-hub/status', {
     phase,
     ...(results ? { results } : {}),
+    appliedSourceSettings: JSON.stringify(config.sourceSettings || []),
     agentVersion: AGENT_VERSION,
     machine: os.hostname(),
+    config: {
+      appUrl: config.appUrl, watchIntervalSeconds: Number(config.watchIntervalSeconds) || 15,
+      activationSource: config.activationSource || 'all',
+      sources: config.sources.map(source => Object.fromEntries(
+        ['id','kind','file','sheet','collection','program','apmFile','structureReferenceFile','bc02File','legacyAdReferenceFile','replaceCurrentMonth','allowEmpty','minRows','dmsTransform','kpi04Transform'].filter(key => source[key] !== undefined).map(key => [key,source[key]])
+      )),
+    },
   }, { attempts: 2, timeoutMs: 30_000 });
+  if (response?.sourceSettings) {
+    try { config.sourceSettings = JSON.parse(response.sourceSettings); } catch {}
+  }
+  return response;
 }
 
 async function activate(config) {
@@ -497,9 +555,16 @@ async function main() {
   }
 
   let stopped = false;
+  let auditRequestedAt = '';
   const heartbeatLoop = (async () => {
     while (!stopped) {
-      try { await heartbeat(config); }
+      try {
+        const status = await heartbeat(config);
+        if (status.forceSource === '__audit__' && status.forceRequestedAt && status.forceRequestedAt !== auditRequestedAt) {
+          auditRequestedAt = status.forceRequestedAt;
+          await auditAll(config, inputFromSource, postJson, applyColumnFilters);
+        }
+      }
       catch (error) { console.error('Heartbeat lỗi:', error instanceof Error ? error.message : String(error)); }
       await sleep(20_000);
     }

@@ -199,7 +199,7 @@ function kpi04Rows(book){
   const names=Array.from({length:Math.max(top.length,header.length)},(_,i)=>
     clean(header[i])||clean(top[i]));
   const index=new Map(names.map((name,i)=>[canonicalHeader(name),i]));
-  for(const field of ['Mã đại lý','Tên đại lý','Hợp đồng','Ngày hiệu lực','Ngày phát hành','IP','AFYP']){
+  for(const field of ['Mã đại lý','Tên đại lý','Số hợp đồng nhóm','Hợp đồng','Ngày hiệu lực','Ngày phát hành','IP','AFYP']){
     if(!index.has(canonicalHeader(field)))throw Error('KPI04 thiếu cột '+field);
   }
   return values.slice(2).map((cells,rowOffset)=>{
@@ -313,8 +313,9 @@ function buildKpi04(source,apm,{adMap=new Map(),legacyAdMap=new Map(),legacyAdTh
   const seenContracts=new Set(),rows=[];
   const audit={sourceRows:source.length,selected:0,missingApm:0,missingAd:0,missingRecruiter:0,
     legacyAdApplied:0,
-    excludedNonPositiveIp:0,excludedEffectiveMonth:0,months:{}};
+    excludedGroupContract:0,excludedNonPositiveIp:0,excludedEffectiveMonth:0,months:{}};
   for(const sourceRow of source){
+    if(clean(sourceRow['Số hợp đồng nhóm'])){audit.excludedGroupContract++;continue;}
     const issue=parseKpi04Date(sourceRow['Ngày phát hành']);
     if(issue.year!==currentYear||issue.month<1||issue.month>currentNumber)continue;
     const isCurrent=issue.month===currentNumber;

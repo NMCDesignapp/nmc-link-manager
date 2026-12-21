@@ -1,6 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db, withRetry } from '@/lib/db';
 import { getSyncSource, setSyncSource, type SyncSource } from '@/lib/sync-source';
+import { CARRYOVER_SETTING_PREFIX, bangkokMonth } from '@/lib/carryover-contracts';
+
+async function carryoverCount() {
+  const row = await db.setting.findUnique({
+    where: { key: `${CARRYOVER_SETTING_PREFIX}${bangkokMonth()}` },
+    select: { value: true },
+  });
+  try { return JSON.parse(row?.value || '{}').contracts?.length ?? 0; } catch { return 0; }
+}
 
 const STATUS_KEYS = [
   'nmc-data-hub-last-seen-at',
@@ -38,6 +47,7 @@ async function readStatus() {
         : item.collection === 'tuyen-ngang' ? await db.tuyenNgang.count()
         : item.kind === 'revenue' ? await db.contract.count({ where: { nguonDuLieu: { contains: 'NMC_TAMTHU:' } } })
         : item.kind === 'revenue-history' ? await db.contract.count({ where: { nguonDuLieu: { contains: 'NMC_DOANHSO' } } })
+        : item.kind === 'revenue-carryover' ? await carryoverCount()
         : item.kind === 'tamthu-detail' ? await db.tamthuDetail.count({ where: { monthKey: new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit' }).format(new Date()) } })
         : item.kind === 'saoviet' ? await db.saoVietData.count({ where: { program: String(item.program || '').replace('saoviet-', '') } })
         : null;

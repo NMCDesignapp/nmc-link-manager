@@ -2,6 +2,15 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db, withRetry } from '@/lib/db';
 import { isAuthorizedDataHubRequest } from '@/lib/data-hub-auth';
 import { getSyncSource } from '@/lib/sync-source';
+import { CARRYOVER_SETTING_PREFIX, bangkokMonth } from '@/lib/carryover-contracts';
+
+async function carryoverCount() {
+  const row = await db.setting.findUnique({
+    where: { key: `${CARRYOVER_SETTING_PREFIX}${bangkokMonth()}` },
+    select: { value: true },
+  });
+  try { return JSON.parse(row?.value || '{}').contracts?.length ?? 0; } catch { return 0; }
+}
 
 export async function POST(request: NextRequest) {
   try {
@@ -19,7 +28,7 @@ export async function POST(request: NextRequest) {
       updates['nmc-data-hub-applied-source-settings'] = String(body.appliedSourceSettings).slice(0, 100000);
     }
     if (body?.config && typeof body.config === 'object') {
-      const safeConfig = { ...body.config, appUrl: undefined };
+      const safeConfig = { ...body.config, observedAppUrl: body.config.appUrl, appUrl: undefined };
       updates['nmc-data-hub-config'] = JSON.stringify(safeConfig);
     }
     let successful = false;
@@ -43,6 +52,7 @@ export async function POST(request: NextRequest) {
               : sourceConfig?.kind === 'saoviet' ? await db.saoVietData.count({ where: { program: String(sourceConfig.program || '').replace(/^saoviet-/, '') } })
               : sourceConfig?.kind === 'revenue' ? await db.contract.count({ where: { nguonDuLieu: { contains: 'NMC_TAMTHU:' } } })
               : sourceConfig?.kind === 'revenue-history' ? await db.contract.count({ where: { nguonDuLieu: { contains: 'NMC_DOANHSO' } } })
+              : sourceConfig?.kind === 'revenue-carryover' ? await carryoverCount()
               : null;
           } catch { result.appCount = null; }
         }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { DataHubAudit } from '@/components/data-hub-audit';
 
 type HubStatus = {
   source?: string;
@@ -10,11 +11,12 @@ type HubStatus = {
   lastSyncAt?: string;
   lastResult?: string;
   serverTime?: string;
-  config?: { appUrl?: string; watchIntervalSeconds?: number; activationSource?: string; sources?: Array<Record<string, unknown>> };
+  config?: { appUrl?: string; observedAppUrl?: string; watchIntervalSeconds?: number; activationSource?: string; sources?: Array<Record<string, unknown>> };
   forceRequestedAt?: string;
   forceSource?: string;
   targetAppUrl?: string;
   appCounts?: Record<string, number | null>;
+  sourceCounts?: Record<string, number | null>;
   appliedSourceSettings?: Array<{ id: string; filters: Array<{ column: string; operator: string; value: string }> }>;
   sourceSettings?: Array<{ id: string; label?: string; filters?: Array<{ column: string; operator: string; value: string }> }>;
 };
@@ -47,7 +49,7 @@ export default function DataHubPage() {
       const response = await fetch('/api/sync-source', { cache: 'no-store' });
       const next = await response.json();
       setStatus(next);
-      setTargetUrl(next.targetAppUrl || next.config?.appUrl || '');
+      setTargetUrl(next.targetAppUrl || next.config?.observedAppUrl || next.config?.appUrl || '');
       setFilterDraft(Object.fromEntries((next.sourceSettings || []).map((s: any) => [s.id, s.filters || []])));
     } catch { setMessage('Không đọc được trạng thái DataHub'); }
     finally { setLoading(false); }
@@ -101,6 +103,7 @@ export default function DataHubPage() {
         <div><p className="text-xs uppercase tracking-[.25em] text-cyan-300">NMC DataHub</p><h1 className="text-2xl font-bold">Trung tâm đồng bộ dữ liệu</h1></div>
         <button onClick={() => void load()} className="rounded-lg border border-slate-600 px-4 py-2 text-sm hover:bg-slate-800">Làm mới</button>
       </header>
+      <DataHubAudit />
       <section className="grid gap-4 md:grid-cols-3">
         <div className="rounded-xl border border-slate-700 bg-slate-900 p-5"><p className="text-sm text-slate-400">Trạng thái tiến trình</p><p className={online ? 'mt-2 text-xl font-semibold text-emerald-400' : 'mt-2 text-xl font-semibold text-amber-400'}>{loading ? 'Đang kiểm tra...' : online ? 'Đang kết nối' : 'Chưa kết nối'}</p></div>
         <div className="rounded-xl border border-slate-700 bg-slate-900 p-5"><p className="text-sm text-slate-400">Nguồn đang dùng</p><p className="mt-2 text-xl font-semibold">{status.source === 'data-hub' ? 'DataHub' : status.source || 'Chưa xác định'}</p></div>
