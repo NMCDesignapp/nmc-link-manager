@@ -463,46 +463,50 @@
   background: rgba(255, 255, 255, 0.04);
 }
 .kpi-app.kpi-app .daily-news-card--groups {
-  background: linear-gradient(150deg, rgba(242, 178, 77, 0.18), rgba(255, 255, 255, 0.03));
-  border-color: rgba(242, 178, 77, 0.34);
-  color: #f0e4c8;
-  box-shadow: none;
+  background:
+    radial-gradient(ellipse at 18% 0%, rgba(255, 255, 225, 0.92), transparent 44%),
+    linear-gradient(118deg, #8d5e12 0%, #d6a93c 10%, #fff0a8 22%, #b67c19 36%, #fff8d3 49%, #dfb94f 63%, #fff1a5 77%, #996714 100%);
+  border-color: #f7d978;
+  color: #392707;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 235, 0.95), inset 0 -3px 6px rgba(91, 59, 8, 0.38), 0 8px 18px rgba(169, 120, 27, 0.32);
 }
 .kpi-app.kpi-app .daily-news-card--groups .daily-news-card-title {
-  color: #f6cf8a;
-  text-shadow: none;
+  color: #563707;
+  text-shadow: 0 1px 0 rgba(255, 250, 219, 0.95);
 }
 .kpi-app.kpi-app .daily-news-card--groups .daily-news-rank {
-  color: #efe4cb;
-  border-bottom-color: rgba(242, 178, 77, 0.18);
+  color: #30220a;
+  border-bottom-color: rgba(111, 75, 16, 0.32);
 }
 .kpi-app.kpi-app .daily-news-card--groups .daily-news-medal {
-  color: #ffd76b;
+  color: #81570e;
 }
 .kpi-app.kpi-app .daily-news-card--groups .daily-news-value {
-  color: #8af0c5;
-  text-shadow: none;
+  color: #4b3510;
+  text-shadow: 0 1px 0 rgba(255, 248, 208, 0.9);
 }
 .kpi-app.kpi-app .daily-news-card--tvv {
-  background: linear-gradient(150deg, rgba(125, 211, 252, 0.14), rgba(255, 255, 255, 0.03));
-  border-color: rgba(125, 211, 252, 0.28);
-  color: #dbeaf7;
-  box-shadow: none;
+  background:
+    radial-gradient(ellipse at 18% 0%, rgba(255, 255, 255, 0.98), transparent 46%),
+    linear-gradient(118deg, #667282 0%, #c6cfdb 12%, #fff 24%, #a6b1c0 38%, #f8fbff 51%, #c5ced9 65%, #fff 78%, #778392 100%);
+  border-color: #e8eef5;
+  color: #1d2938;
+  box-shadow: inset 0 1px 0 #fff, inset 0 -3px 6px rgba(62, 73, 87, 0.35), 0 8px 18px rgba(141, 157, 177, 0.3);
 }
 .kpi-app.kpi-app .daily-news-card--tvv .daily-news-card-title {
-  color: #b9d7f2;
-  text-shadow: none;
+  color: #26384c;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.96);
 }
 .kpi-app.kpi-app .daily-news-card--tvv .daily-news-rank {
-  color: #dce9f5;
-  border-bottom-color: rgba(125, 211, 252, 0.16);
+  color: #202d3d;
+  border-bottom-color: rgba(73, 88, 108, 0.32);
 }
 .kpi-app.kpi-app .daily-news-card--tvv .daily-news-medal {
-  color: #ffd76b;
+  color: #7d6020;
 }
 .kpi-app.kpi-app .daily-news-card--tvv .daily-news-value {
-  color: #8af0c5;
-  text-shadow: none;
+  color: #243449;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
 /* ---------- Liên kết nhanh ---------- */
