@@ -24,6 +24,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { BackButton } from '@/components/back-button';
 import { AppLoader } from '@/components/app-loader';
+import { ProgramLoading } from '@/components/program-loading';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -923,6 +924,7 @@ function ThiDuaPageInner() {
   const [showSourceData, setShowSourceData] = useState(false);
   const [showConfig, setShowConfig] = useState(false);
   const [isResultDialogOpen, setIsResultDialogOpen] = useState(false);
+  const [contestResultLoading, setContestResultLoading] = useState(false);
   const [isResultExpanded, setIsResultExpanded] = useState(false);
   const [resultPage, setResultPage] = useState(0);
   const [thiDuaSubjects, setThiDuaSubjects] = useState<string>('');
@@ -2419,11 +2421,14 @@ function ThiDuaPageInner() {
 
   // Load contest with all new fields
   const handleLoadContest = async (contestId: string) => {
+    setContestResultLoading(true);
+    setIsResultExpanded(true);
+    setIsResultDialogOpen(true);
     setResultPage(0);
     setSelectedContestId(contestId);
     setDraftRegisteredApprovals({});
     const summaryContest = savedContests.find(c => c.id === contestId);
-    if (!summaryContest) return;
+    if (!summaryContest) { setContestResultLoading(false); return; }
     let contest = summaryContest;
     try {
       const response = await fetchFresh(`/api/contests?id=${encodeURIComponent(contestId)}`);
@@ -2544,6 +2549,7 @@ function ThiDuaPageInner() {
     setPassCountIPMin(contest.secondaryIPMin ?? 6000000);
     setPassCountAFYPMin(contest.secondaryAFYPMin ?? 12000000);
     setTimeout(() => handleSearchRef.current(), 100);
+    setContestResultLoading(false);
   };
 
   const handleDeleteContest = async (id: string) => {
@@ -4299,7 +4305,7 @@ function ThiDuaPageInner() {
   const renderSavedContestMenuRow = (contest: SavedContest, showStartDate = false) => (
     <div key={contest.id} className="group flex items-center gap-1 border-b border-white/8 px-1 py-1.5 last:border-b-0">
       <button
-        className="min-w-0 flex-1 rounded-md px-2 py-1.5 text-left text-xs text-white/85 transition-colors hover:bg-emerald-500/15 hover:text-white"
+        className="min-w-0 flex-1 rounded-md px-2 py-1.5 text-left text-xs text-white/85 transition duration-150 hover:bg-emerald-500/15 hover:text-white active:translate-y-0.5 active:scale-[0.99] active:brightness-90"
         onClick={() => { void handleLoadContest(contest.id); setContestListOpen(false); }}
       >
         <span className="flex items-center gap-1.5"><span className="block truncate font-medium">{contest.title}</span>{contest.lockedAt ? <span className="inline-flex shrink-0 items-center gap-0.5 rounded bg-amber-400/15 px-1 py-0.5 text-[8px] font-bold text-amber-300"><LockKeyhole className="h-2.5 w-2.5" />ĐÃ KHÓA</span> : null}</span>
@@ -5326,7 +5332,7 @@ function ThiDuaPageInner() {
       </Dialog>
       {/* Result Dialog Popup - White theme, only poster + detail table
           In embed mode: always open + CSS .embed-mode biến Dialog thành full-page (KHÔNG còn là popup) */}
-      <Dialog open={isEmbedMode || isResultDialogOpen} onOpenChange={(open) => { if (!isEmbedMode) { setIsResultDialogOpen(open); if (!open) setIsResultExpanded(false); } }}>
+      <Dialog open={isEmbedMode || isResultDialogOpen} onOpenChange={(open) => { if (!isEmbedMode) { setIsResultDialogOpen(open); if (!open) { setIsResultExpanded(false); setContestResultLoading(false); } } }}>
         <DialogContent showCloseButton={false} className={`${isEmbedMode ? 'contest-result-embed' : `${isResultExpanded ? 'sm:max-w-5xl max-h-[95dvh]' : 'sm:max-w-xl max-h-[92dvh] sm:max-h-[76vh]'} contest-result-dialog overflow-x-hidden`} overflow-y-auto bg-white border-emerald-500/30 p-0 transition-all duration-300`}>
           <style dangerouslySetInnerHTML={{ __html: `
             .contest-result-table-wrapper {
@@ -5514,6 +5520,9 @@ function ThiDuaPageInner() {
           </div>
 
           <div ref={resultContentRef} className={`${isEmbedMode ? '' : 'contest-result-content'} px-3 py-2`}>
+            {!isEmbedMode && contestResultLoading ? (
+              <ProgramLoading message="Đang tải dữ liệu chương trình..." tone="emerald" overlay />
+            ) : null}
             {isEmbedMode && !embedDataReady && (
               <div className="absolute inset-0 z-20 flex min-h-[240px] items-center justify-center bg-white text-sm font-bold text-emerald-700">
                 <Loader2 className="mr-2 h-5 w-5 animate-spin text-emerald-600" /> Đang tải số liệu chương trình...

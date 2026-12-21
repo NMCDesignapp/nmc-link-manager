@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Award, BookOpen, ChevronDown, ChevronLeft, Download, Search, Shirt, Users, X } from 'lucide-react';
 import { buildCskkRows, CSKK_THRESHOLDS, getCskkStatus, type CskkKind, type CskkRow } from '@/lib/cskk-2026';
+import { ProgramLoading } from '@/components/program-loading';
 
 type Props = { contracts: any[]; leaders: any[]; tvvMembers: any[]; groups: any[] };
 
@@ -31,6 +32,7 @@ function MilestoneCell({ row, kind, index }: { row: CskkRow; kind: CskkKind; ind
 
 export function Cskk2026({ contracts, leaders, tvvMembers, groups }: Props) {
   const [kind, setKind] = useState<CskkKind | null>(null);
+  const [openingProgram, setOpeningProgram] = useState(false);
   // Nút Quay lại của KPI phải đi từ bảng chi tiết về tổng quan CSKK trước.
   useEffect(() => {
     if (typeof window === 'undefined' || window.parent === window) return;
@@ -61,11 +63,18 @@ export function Cskk2026({ contracts, leaders, tvvMembers, groups }: Props) {
   const achievedCount = kind ? filtered.filter(row => getCskkStatus(kind, row.totalFyp, row.alternateCount).achievedIndex >= 0).length : 0;
 
   const openProgram = (nextKind: CskkKind) => {
+    setOpeningProgram(true);
     setKind(nextKind);
     setQuery('');
     setSelectedGroups([]);
     setGroupMenuOpen(false);
   };
+
+  useEffect(() => {
+    if (!openingProgram || !kind) return;
+    const frame = window.requestAnimationFrame(() => window.requestAnimationFrame(() => setOpeningProgram(false)));
+    return () => window.cancelAnimationFrame(frame);
+  }, [kind, openingProgram]);
 
   const downloadExcel = async () => {
     if (!kind) return;
@@ -92,6 +101,8 @@ export function Cskk2026({ contracts, leaders, tvvMembers, groups }: Props) {
     XLSX.writeFile(workbook, `${kind === 'leader' ? 'CSKK-TB-TN' : 'CSKK-TVV'}-2026.xlsx`);
   };
 
+  if (openingProgram) return <ProgramLoading message="Đang tải dữ liệu chính sách khuyến khích..." tone="teal" />;
+
   if (!kind) {
     return (
       <section className="h-full overflow-auto p-2 text-white" data-cskk-2026>
@@ -100,7 +111,7 @@ export function Cskk2026({ contracts, leaders, tvvMembers, groups }: Props) {
             const item = programInfo[itemKind];
             const Icon = item.icon;
             return (
-              <button key={itemKind} onClick={() => openProgram(itemKind)} className="group overflow-hidden rounded-lg border-2 bg-slate-900 text-left shadow-lg transition hover:-translate-y-1 hover:scale-[1.01] hover:shadow-2xl active:scale-95" style={{ borderColor: `${item.color}AA` }}>
+              <button key={itemKind} onClick={() => openProgram(itemKind)} className="group overflow-hidden rounded-lg border-2 bg-slate-900 text-left shadow-lg transition duration-150 hover:-translate-y-1 hover:scale-[1.01] hover:shadow-2xl active:translate-y-0.5 active:scale-[0.99] active:brightness-90" style={{ borderColor: `${item.color}AA` }}>
                 <div className="relative flex aspect-video items-center justify-center overflow-hidden bg-slate-950">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={item.poster} alt={`Poster ${item.label}`} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]" />

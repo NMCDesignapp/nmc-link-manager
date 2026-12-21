@@ -4,6 +4,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import { ChevronDown, ChevronRight, FolderOpen, RefreshCw, Star } from 'lucide-react';
 import { BackButton } from '@/components/back-button';
+import { ProgramLoading } from '@/components/program-loading';
 
 const CLBDuyTriTVVSection = dynamic(
   () => import('@/components/clb-sao-viet-retention-tvv').then((mod) => mod.CLBDuyTriTVVSection),
@@ -45,7 +46,7 @@ const CLBTopIPSection = dynamic(
 );
 
 function SectionLoading() {
-  return <div className="border-t border-[#aeb9b2] bg-[#f5f1e8] px-4 py-4 text-center text-xs text-[#b8c6c0]">Đang tải kết quả...</div>;
+  return <div className="[&>div]:min-h-[240px] [&>div]:rounded-none [&>div]:border-x-0 [&>div]:border-t-0"><ProgramLoading message="Đang tải dữ liệu chương trình..." tone="blue" /></div>;
 }
 
 function getDefaultAssessment() {
@@ -96,7 +97,7 @@ function AssessmentItem({ title, open, onToggle, children }: ItemProps) {
       <button
         type="button"
         onClick={onToggle}
-        className="nmc-clb-item-head flex w-full items-center justify-between bg-[#2e566d] px-4 py-3 text-left transition hover:bg-[#39677f]"
+        className="nmc-clb-item-head flex w-full items-center justify-between bg-[#2e566d] px-4 py-3 text-left transition duration-150 hover:bg-[#39677f] active:translate-y-0.5 active:scale-[0.99] active:brightness-90"
       >
         <span className="text-sm font-bold text-[#e6ebe8]">{title}</span>
         {open ? <ChevronDown className="h-4 w-4 text-emerald-300" /> : <ChevronRight className="h-4 w-4 text-[#edf4f0]" />}

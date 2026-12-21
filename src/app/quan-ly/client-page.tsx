@@ -28,6 +28,7 @@ import { scrapePolicyTable, downloadPolicyExcel, downloadTableExcel, type Contra
 import { downloadVinhDanhExcel } from './vinh-danh-excel-export';
 import { useAppData } from '@/lib/app-data-context';
 import { AppLoader } from '@/components/app-loader';
+import { ProgramLoading } from '@/components/program-loading';
 import {
   createClbCommunicationImage,
   createStoredZip,
@@ -1762,6 +1763,9 @@ export default function QuanLyPage() {
   const [sortField, setSortField] = useState('');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [loadingMessage, setLoadingMessage] = useState('Đang tải dữ liệu...');
+  const sheetLoadRequestRef = useRef(0);
   const [mobileMenuPopup, setMobileMenuPopup] = useState<SheetKey | null>(null); // mobile: which sheet popup is open
   const [mobilePolicyPopupOpen, setMobilePolicyPopupOpen] = useState(false); // mobile: policy sub-item popup
   const [mobileRevenuePopupOpen, setMobileRevenuePopupOpen] = useState(false); // mobile: revenue month popup
@@ -2061,6 +2065,7 @@ export default function QuanLyPage() {
   type NavState = { sheet: SheetKey; revenueSub?: RevenueSubKey; policyOpen?: string | null; structureSub?: StructureSubKey; saovietOpen?: string | null; clbsvOpen?: string | null; vinhdanhSub?: VinhDanhSubKey };
   const navHistoryRef = useRef<NavState[]>([{ sheet: 'overview' }]);
   const isNavigatingBackRef = useRef(false); // flag: đang pop stack → không push lại
+  const loadSheetRef = useRef<((sheet: SheetKey, force?: boolean) => void) | null>(null);
 
   // Wrapper: navigate tới state mới → push state cũ vào history
   const navigateTo = useCallback((next: NavState) => {
@@ -2078,6 +2083,17 @@ export default function QuanLyPage() {
       vinhdanhSub,
     };
     navHistoryRef.current.push(current);
+    const selectedYearProgram = next.sheet === 'report' || next.sheet === 'saoviet' || next.sheet === 'clb-saoviet' || next.sheet === 'cskk-2026';
+    const changedWithinSheet = next.sheet === activeSheet && (
+      (next.policyOpen !== undefined && next.policyOpen !== policyOpen) ||
+      (next.saovietOpen !== undefined && next.saovietOpen !== saovietOpen) ||
+      (next.clbsvOpen !== undefined && next.clbsvOpen !== clbsvOpen)
+    );
+    if (selectedYearProgram && (next.sheet !== activeSheet || changedWithinSheet)) {
+      setLoadingMessage(next.sheet === 'report' ? 'Đang tải dữ liệu chính sách...' : next.sheet === 'saoviet' ? 'Đang tải dữ liệu thi đua...' : next.sheet === 'clb-saoviet' ? 'Đang tải dữ liệu CLB Sao Việt...' : 'Đang tải dữ liệu chính sách khuyến khích...');
+      setIsLoading(true);
+      if (changedWithinSheet) window.requestAnimationFrame(() => loadSheetRef.current?.(next.sheet));
+    }
     if (next.sheet !== activeSheet) setActiveSheet(next.sheet);
     if (next.revenueSub !== undefined && next.revenueSub !== revenueSub) setRevenueSub(next.revenueSub);
     if (next.policyOpen !== undefined && next.policyOpen !== policyOpen) setPolicyOpen(next.policyOpen);
@@ -2338,7 +2354,6 @@ export default function QuanLyPage() {
   // CLB Members + Pending Members — DB-backed (đồng bộ đa thiết bị)
   const [clbMembers, setClbMembers] = useState<CLBMemberItem[]>([]);
   const [pendingMembers, setPendingMembers] = useState<PendingMemberItem[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
   const [sheetLoadCompleted, setSheetLoadCompleted] = useState(false);
 
   // Structure state
@@ -3039,8 +3054,10 @@ export default function QuanLyPage() {
   }, [appData, appDataVersion, dataYear]);
 
   const loadSheet = useCallback((sheet: SheetKey, _force = false) => {
+    const startedAt = performance.now();
+    const requestId = ++sheetLoadRequestRef.current;
     setSheetLoadCompleted(false);
-    setIsLoading(true);
+    setLoadingMessage(sheet === 'report' ? 'Đang tải dữ liệu chính sách...' : sheet === 'saoviet' ? 'Đang tải dữ liệu thi đua...' : sheet === 'clb-saoviet' ? 'Đang tải dữ liệu CLB Sao Việt...' : sheet === 'cskk-2026' ? 'Đang tải dữ liệu chính sách khuyến khích...' : 'Đang tải dữ liệu...');
     const loaders: Record<SheetKey, () => Promise<void>> = {
       overview: async () => { await Promise.all([fetchAllData(), fetchTvvStruct(), fetchPhong(), fetchAD(), fetchBanNhom()]); }, // Fetch all data + structure for Kế hoạch targets
       leaders: fetchLeaders,
@@ -3057,11 +3074,19 @@ export default function QuanLyPage() {
       'clb-saoviet': async () => { await Promise.all([fetchAllData(), fetchTvvStruct(), fetchPhong(), fetchAD(), fetchBanNhom(), fetchLeaders(), fetchRecruiters(), fetchClbMembers(), fetchPendingMembers()]); },
       'vinh-danh': async () => { await Promise.all([fetchContracts(), fetchLeaders(), fetchTvvStruct(), fetchPhong(), fetchAD(), fetchBanNhom()]); },
     };
-    loaders[sheet]().finally(() => {
-      setIsLoading(false);
-      setSheetLoadCompleted(true);
-    });
+    setIsLoading(true);
+    window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+      void loaders[sheet]().finally(() => {
+        const remaining = Math.max(0, 420 - (performance.now() - startedAt));
+        window.setTimeout(() => {
+          if (requestId !== sheetLoadRequestRef.current) return;
+          setIsLoading(false);
+          setSheetLoadCompleted(true);
+        }, remaining);
+      });
+    }));
   }, [fetchAllData, fetchLeaders, fetchRevenue, fetchContracts, fetchStaff, fetchRecruiters, fetchTuyenNgang, fetchPhong, fetchAD, fetchBanNhom, fetchTvvStruct, fetchClbMembers, fetchPendingMembers]);
+  loadSheetRef.current = loadSheet;
 
   // Skip initial loadSheet — context đã preload dữ liệu toàn app.
   // Chỉ gọi loadSheet khi user chủ động đổi sheet (để load sheet-specific data nếu cần).
@@ -12614,7 +12639,7 @@ export default function QuanLyPage() {
   };
 
   const renderSheet = () => {
-    if (isLoading) return isInIframe ? null : <div className="nmc-kpi-embedded-internal-loader flex items-center justify-center py-20"><Loader2 className="w-8 h-8 text-emerald-400 animate-spin" /><span className="ml-3 text-emerald-300 text-sm">Đang tải...</span></div>;
+    if (isLoading) return <ProgramLoading message={loadingMessage} tone={activeSheet === 'report' ? 'emerald' : activeSheet === 'saoviet' ? 'amber' : activeSheet === 'clb-saoviet' ? 'blue' : 'teal'} />;
     // Mounted guard: khi chưa mounted (SSR hoặc hydration đầu tiên) → render skeleton
     // tránh flash bug hiện overview rồi mới switch sang sheet từ URL (?sheet=xxx)
     if (!mounted) return <div className="nmc-kpi-embedded-internal-loader flex items-center justify-center py-20"><Loader2 className="w-8 h-8 text-emerald-400 animate-spin" /><span className="ml-3 text-emerald-300 text-sm">Đang tải...</span></div>;
