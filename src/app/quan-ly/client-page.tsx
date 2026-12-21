@@ -12638,8 +12638,7 @@ export default function QuanLyPage() {
     );
   };
 
-  const renderSheet = () => {
-    if (isLoading) return <ProgramLoading message={loadingMessage} tone={activeSheet === 'report' ? 'emerald' : activeSheet === 'saoviet' ? 'amber' : activeSheet === 'clb-saoviet' ? 'blue' : 'teal'} />;
+  const renderActiveSheet = () => {
     // Mounted guard: khi chưa mounted (SSR hoặc hydration đầu tiên) → render skeleton
     // tránh flash bug hiện overview rồi mới switch sang sheet từ URL (?sheet=xxx)
     if (!mounted) return <div className="nmc-kpi-embedded-internal-loader flex items-center justify-center py-20"><Loader2 className="w-8 h-8 text-emerald-400 animate-spin" /><span className="ml-3 text-emerald-300 text-sm">Đang tải...</span></div>;
@@ -12667,6 +12666,19 @@ export default function QuanLyPage() {
         return renderStructure();
       }
     }
+  };
+
+  const renderSheet = () => {
+    const content = renderActiveSheet();
+    if (!isLoading) return content;
+    const tone = activeSheet === 'report' ? 'emerald' : activeSheet === 'saoviet' ? 'amber' : activeSheet === 'clb-saoviet' ? 'blue' : 'teal';
+    if (!isInIframe) return <ProgramLoading message={loadingMessage} tone={tone} />;
+    return (
+      <div className="relative min-h-full overflow-hidden">
+        <div className="min-h-full blur-[3px] opacity-70 pointer-events-none select-none" aria-hidden="true">{content}</div>
+        <ProgramLoading message={loadingMessage} tone={tone} overlay />
+      </div>
+    );
   };
 
   if (!mounted) {

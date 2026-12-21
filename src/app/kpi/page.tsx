@@ -2845,49 +2845,37 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
   inset: 0;
   z-index: 999;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 15px;
-  color: #f0f8ff;
-  border: 1px solid rgba(97, 228, 170, .18);
-  border-radius: 18px;
-  background: linear-gradient(145deg, rgba(3, 12, 25, .94), rgba(5, 22, 39, .92));
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  font-size: 14px;
-  font-weight: 800;
-  letter-spacing: .025em;
-  text-align: center;
-  padding: 20px;
+  background: rgba(3, 12, 25, .2);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
 }
-.kpi-embed-loader span:last-child {
-  text-shadow: 0 2px 12px rgba(0,0,0,.65);
-  animation: kpi-embed-loading-text 1.5s ease-in-out infinite;
+.kpi-embed-loader-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  max-width: calc(100vw - 32px);
+  padding: 10px 14px;
+  border: 1px solid rgba(110, 231, 183, .34);
+  border-radius: 12px;
+  background: rgba(7, 22, 34, .9);
+  box-shadow: 0 8px 24px rgba(0,0,0,.32), inset 0 1px rgba(255,255,255,.08);
+  color: #e5fff4;
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: .01em;
 }
-@keyframes kpi-embed-loading-text { 0%,100% { opacity:.7 } 50% { opacity:1 } }
-.kpi-embed-loader-progress {
-  width: min(280px, 70vw);
-  height: 7px;
-  overflow: hidden;
-  border: 1px solid rgba(103, 217, 255, .28);
-  border-radius: 999px;
-  background: rgba(103, 217, 255, .1);
-  box-shadow: inset 0 0 8px rgba(0, 0, 0, .3), 0 0 14px rgba(89, 213, 255, .12);
+.kpi-embed-loader-spinner {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  border: 2px solid rgba(110, 231, 183, .25);
+  border-top-color: #6ee7b7;
+  border-radius: 50%;
+  animation: kpi-embed-spin .7s linear infinite;
 }
-.kpi-embed-loader-progress-fill {
-  width: 0;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #67d9ff, #61e4aa, #ffd76b);
-  box-shadow: 0 0 12px rgba(97, 228, 170, .7);
-  animation: kpi-embed-progress 1.8s ease-in-out infinite;
-}
-@keyframes kpi-embed-progress {
-  0% { width: 0; opacity: .65; }
-  70% { width: 100%; opacity: 1; }
-  100% { width: 100%; opacity: .65; }
-}
+@keyframes kpi-embed-spin { to { transform: rotate(360deg); } }
 .kpi-embed-iframe {
   display: block;
   width: 100%;
@@ -7200,10 +7188,8 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
             {kpiEmbedLoading && (
               <div className="kpi-embed-loader" role="status" aria-live="polite" aria-label="Đang tải nội dung">
                 <div className="kpi-embed-loader-card">
-                  <div className="kpi-embed-loader-mark" aria-hidden="true"><span /><span /><span /><span /></div>
-                  <strong>ĐANG TẢI DỮ LIỆU</strong>
-                  <span>{kpiEmbedSlow ? 'Máy chủ đang xử lý, vui lòng chờ thêm...' : 'Đang tải, vui lòng chờ...'}</span>
-                  <div className="kpi-embed-loader-progress" aria-hidden="true"><span /></div>
+                  <span className="kpi-embed-loader-spinner" aria-hidden="true" />
+                  <span>{kpiEmbedSlow ? 'Đang tải dữ liệu, vui lòng chờ...' : 'Đang tải dữ liệu...'}</span>
                 </div>
               </div>
             )}
@@ -7222,12 +7208,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
               }}
               // /quan-ly tự gửi nmc:kpi-embedded-ready sau khi dữ liệu và nội dung
               // chương trình đã render xong; không ẩn loading chỉ vì iframe đã load HTML.
-              style={{
-                visibility: kpiEmbedLoading ? 'hidden' : 'visible',
-                opacity: kpiEmbedLoading ? 0 : 1,
-                pointerEvents: kpiEmbedLoading ? 'none' : 'auto',
-                transition: 'opacity .16s ease-out',
-              }}
+              style={{ visibility: 'visible', opacity: 1, pointerEvents: kpiEmbedLoading ? 'none' : 'auto' }}
             />
           </div>
         </div>
@@ -7378,14 +7359,14 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                 <button className="nav-btn nav-detail" onClick={() => { setDetailAdFilter('all'); setDetailAdDropdownOpen(false); setView('detail'); window.scrollTo({ top: 0, behavior: 'auto' }); }}>
                   <span className="nav-icon"><BarChart3 size={14} /></span> <span className="nav-label">Chi tiết nhóm</span>
                 </button>
-                <button className="nav-btn nav-plan" onClick={() => { setView('calendar'); window.scrollTo({ top: 0, behavior: 'auto' }); }}>
-                  <span className="nav-icon"><CalendarDays size={14} /></span> <span className="nav-label">Kế hoạch khung</span>
+                <button type="button" className="nav-btn nav-policy" onClick={() => openKpiSheet('cskk-2026')}>
+                  <span className="nav-icon"><BookOpen size={14} /></span> <span className="nav-label">Chính sách khuyến khích</span>
                 </button>
                 <button type="button" className="nav-btn nav-target-reg" onClick={() => { setView('tamthu-detail'); window.scrollTo({ top: 0, behavior: 'auto' }); }}>
                   <span className="nav-icon"><Clipboard size={14} /></span> <span className="nav-label">Chi Tiết Tạm Thu</span>
                 </button>
                 <button type="button" className="nav-btn nav-policy" onClick={() => openKpiSheet('report')}>
-                  <span className="nav-icon"><BookOpen size={14} /></span> <span className="nav-label">Chính sách 2026</span>
+                  <span className="nav-icon"><CalendarDays size={14} /></span> <span className="nav-label">Chính sách 2026</span>
                 </button>
                 <button type="button" className="nav-btn nav-clb" onClick={() => openKpiSheet('clb-saoviet')}>
                   <span className="nav-icon"><Star size={14} /></span> <span className="nav-label">CLB Sao Việt</span>
@@ -7403,8 +7384,8 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                   <span className="region-chevron" aria-hidden="true" />
                   TIẾN ĐỘ KHU VỰC
                 </button>
-                <button type="button" className="cskk-region-btn" onClick={(event) => { event.stopPropagation(); openKpiSheet('cskk-2026'); }} aria-label="Mở Chính sách khuyến khích 2026">
-                  CHÍNH SÁCH KHUYẾN KHÍCH 2026
+                <button type="button" className="cskk-region-btn" onClick={(event) => { event.stopPropagation(); setView('calendar'); window.scrollTo({ top: 0, behavior: 'auto' }); }} aria-label="Mở Kế hoạch khung">
+                  <CalendarDays size={14} /> KẾ HOẠCH KHUNG
                 </button>
               </div>
               <div className="mobile-only">
@@ -7701,14 +7682,14 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                     <button className="nav-btn nav-detail" onClick={() => { setDetailAdFilter('all'); setDetailAdDropdownOpen(false); setView('detail'); window.scrollTo({ top: 0, behavior: 'auto' }); }}>
                       <span className="nav-icon"><BarChart3 size={14} /></span> Chi tiết nhóm
                     </button>
-                    <button className="nav-btn nav-plan" onClick={() => { setView('calendar'); window.scrollTo({ top: 0, behavior: 'auto' }); }}>
-                      <span className="nav-icon"><CalendarDays size={14} /></span> Kế hoạch khung
+                    <button type="button" className="nav-btn nav-policy" onClick={() => openKpiSheet('cskk-2026')}>
+                      <span className="nav-icon"><BookOpen size={14} /></span> Chính sách khuyến khích
                     </button>
                     <button type="button" className="nav-btn nav-target-reg" onClick={() => { setView('tamthu-detail'); window.scrollTo({ top: 0, behavior: 'auto' }); }} style={{ background: 'linear-gradient(135deg,#0e6988,#0a405f)', color: '#fff' }}>
                       <span className="nav-icon"><Clipboard size={14} /></span> Chi Tiết Tạm Thu
                     </button>
                     <button type="button" className="nav-btn nav-policy" onClick={() => openKpiSheet('report')}>
-                      <span className="nav-icon"><BookOpen size={14} /></span> Chính sách 2026
+                      <span className="nav-icon"><CalendarDays size={14} /></span> Chính sách 2026
                     </button>
                     <button type="button" className="nav-btn nav-clb" onClick={() => openKpiSheet('clb-saoviet')}>
                       <span className="nav-icon"><Star size={14} /></span> CLB Sao Việt
@@ -7755,8 +7736,8 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                       <span className="region-chevron" aria-hidden="true" />
                       TIẾN ĐỘ KHU VỰC
                     </button>
-                    <button type="button" className="cskk-region-btn" onClick={(event) => { event.stopPropagation(); openKpiSheet('cskk-2026'); }} aria-label="Mở Chính sách khuyến khích 2026">
-                      CHÍNH SÁCH KHUYẾN KHÍCH 2026
+                    <button type="button" className="cskk-region-btn" onClick={(event) => { event.stopPropagation(); setView('calendar'); window.scrollTo({ top: 0, behavior: 'auto' }); }} aria-label="Mở Kế hoạch khung">
+                      <CalendarDays size={14} /> KẾ HOẠCH KHUNG
                     </button>
                     {renderQuickLinks('desktop-only')}
                   </div>
