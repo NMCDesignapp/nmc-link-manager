@@ -345,7 +345,7 @@ export function KpiContestNotice() {
           min-height: 140px;
           display: grid;
           grid-template-columns: minmax(180px, 42%) minmax(0, 1fr);
-          gap: 12px;
+          gap: 4px;
           animation: kpiContestNoticeIn .96s cubic-bezier(.16,1,.3,1); will-change: opacity, transform;
         }
         @keyframes kpiContestNoticeIn {
@@ -783,7 +783,7 @@ export function KpiContestNotice() {
         }
         @media (min-width: 900px) {
           .kpi-contest-notice { min-height: 168px; margin: 10px 0 18px; padding: 8px; }
-          .kpi-contest-notice-card { min-height: 150px; grid-template-columns: minmax(240px, 38%) minmax(0, 1fr); gap: 14px; }
+          .kpi-contest-notice-card { min-height: 150px; grid-template-columns: minmax(240px, 38%) minmax(0, 1fr); gap: 6px; }
           .kpi-contest-poster-wrap, .kpi-contest-copy { height: 150px; }
           .kpi-contest-title { font-size: 15px; }
           .kpi-contest-meta-grid strong { font-size: 11px; }
@@ -800,7 +800,7 @@ export function KpiContestNotice() {
           .kpi-contest-notice-card {
             min-height: 142px;
             grid-template-columns: minmax(0, 43%) minmax(0, 57%);
-            gap: 8px;
+            gap: 4px;
           }
           .kpi-contest-poster-wrap, .kpi-contest-copy { height: 142px; }
           .kpi-contest-poster-wrap { padding: 4px; border-radius: 8px; }

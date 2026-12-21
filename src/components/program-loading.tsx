@@ -13,7 +13,7 @@ const tones: Record<ProgramLoadingTone, string> = {
 
 export function ProgramLoading({ message, tone = 'emerald', overlay = false }: { message: string; tone?: ProgramLoadingTone; overlay?: boolean }) {
   return (
-    <div className={`${overlay ? 'absolute inset-0 z-30 bg-slate-950/20 p-3 backdrop-blur-[3px]' : `min-h-[50vh] rounded-xl border ${tones[tone]} p-6`} grid place-items-center text-center`} role="status" aria-live="polite">
+    <div className={`${overlay ? 'absolute inset-0 z-[9999] bg-slate-950/30 p-3 backdrop-blur-[3px]' : `min-h-[50vh] rounded-xl border ${tones[tone]} p-6`} grid place-items-center text-center`} role="status" aria-live="polite">
       {overlay ? (
         <div className={`inline-flex max-w-[calc(100vw-32px)] items-center gap-2 rounded-xl border px-3 py-2.5 shadow-xl ${tones[tone]}`}>
           <LoaderCircle className="h-5 w-5 shrink-0 animate-spin" />
