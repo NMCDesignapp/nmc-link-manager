@@ -2845,37 +2845,49 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
   inset: 0;
   z-index: 999;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: rgba(3, 12, 25, .2);
-  backdrop-filter: blur(3px);
-  -webkit-backdrop-filter: blur(3px);
+  gap: 15px;
+  color: #f0f8ff;
+  border: 1px solid rgba(97, 228, 170, .18);
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(3, 12, 25, .94), rgba(5, 22, 39, .92));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: .025em;
+  text-align: center;
+  padding: 20px;
 }
-.kpi-embed-loader-card {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  max-width: calc(100vw - 32px);
-  padding: 10px 14px;
-  border: 1px solid rgba(110, 231, 183, .34);
-  border-radius: 12px;
-  background: rgba(7, 22, 34, .9);
-  box-shadow: 0 8px 24px rgba(0,0,0,.32), inset 0 1px rgba(255,255,255,.08);
-  color: #e5fff4;
-  font-size: 12px;
-  font-weight: 750;
-  letter-spacing: .01em;
+.kpi-embed-loader span:last-child {
+  text-shadow: 0 2px 12px rgba(0,0,0,.65);
+  animation: kpi-embed-loading-text 1.5s ease-in-out infinite;
 }
-.kpi-embed-loader-spinner {
-  width: 17px;
-  height: 17px;
-  flex: 0 0 17px;
-  border: 2px solid rgba(110, 231, 183, .25);
-  border-top-color: #6ee7b7;
-  border-radius: 50%;
-  animation: kpi-embed-spin .7s linear infinite;
+.kpi-embed-loader-progress {
+  width: min(280px, 70vw);
+  height: 7px;
+  overflow: hidden;
+  border: 1px solid rgba(103, 217, 255, .28);
+  border-radius: 999px;
+  background: rgba(103, 217, 255, .1);
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, .3), 0 0 14px rgba(89, 213, 255, .12);
 }
-@keyframes kpi-embed-spin { to { transform: rotate(360deg); } }
+.kpi-embed-loader-progress-fill {
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #67d9ff, #61e4aa, #ffd76b);
+  box-shadow: 0 0 12px rgba(97, 228, 170, .7);
+  animation: kpi-embed-progress 1.8s ease-in-out infinite;
+}
+@keyframes kpi-embed-loading-text { 0%,100% { opacity:.7 } 50% { opacity:1 } }
+@keyframes kpi-embed-progress {
+  0% { width: 0; opacity: .65; }
+  70% { width: 100%; opacity: 1; }
+  100% { width: 100%; opacity: .65; }
+}
 .kpi-embed-iframe {
   display: block;
   width: 100%;
@@ -3965,7 +3977,7 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
 @media (min-width: 900px) {
   .kpi-app .split-center {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
-    grid-template-rows: auto auto auto auto minmax(220px, 1fr) minmax(180px, 1fr);
+    grid-template-rows: auto auto auto minmax(260px, auto) minmax(220px, 1fr) minmax(180px, 1fr);
     align-items: stretch !important;
   }
   .kpi-app .split-center > .region-divider {
@@ -3976,7 +3988,7 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
   }
   .kpi-app .split-center > .afyp-chart-wrap {
     grid-column: 1 !important;
-    grid-row: 4 !important;
+    grid-row: 5 !important;
     height: 100% !important;
     min-height: 0 !important;
   }
@@ -4004,8 +4016,8 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
     min-height: 0 !important;
   }
   .kpi-app .split-center > .desktop-honour-layout {
-    grid-column: 2 !important;
-    grid-row: 5 !important;
+    grid-column: 1 / -1 !important;
+    grid-row: 6 !important;
     height: 100% !important;
     min-height: 0 !important;
   }
@@ -4019,11 +4031,11 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
   }
   .kpi-app .kpi-contest-notice-card,
   .kpi-app .kpi-contest-notice-state { height: 100%; min-height: 0 !important; }
-  .kpi-app .split-center > .kpi-info-section { grid-column: 2 !important; grid-row: 4 !important; height: 100% !important; min-height: 0 !important; display: flex; flex-direction: column; }
+  .kpi-app .split-center > .kpi-info-section { grid-column: 1 / -1 !important; grid-row: 4 !important; height: 100% !important; min-height: 0 !important; display: flex; flex-direction: column; }
   .kpi-app .kpi-info-grid { min-height: 0; flex: 1 1 auto; grid-template-columns: minmax(0, 1fr); align-content: start; overflow: auto; gap: 8px; }
   .kpi-app .kpi-info-section .kpi-contest-notice { flex: 0 0 auto; }
-  .kpi-app .kpi-info-plan { flex: 0 0 auto; }
-  .kpi-app .split-center > .daily-news { grid-column: 1 !important; grid-row: 5 !important; height: 100% !important; min-height: 0 !important; margin: 0 !important; }
+  .kpi-app .kpi-info-plan { width: 75%; margin-left: auto; flex: 0 0 auto; }
+  .kpi-app .split-center > .daily-news { grid-column: 2 !important; grid-row: 5 !important; height: 100% !important; min-height: 0 !important; margin: 0 !important; }
   .kpi-app .split-center > .daily-news .daily-news-grid { flex: 1 1 auto; align-content: start; overflow: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 899px) {
@@ -7221,8 +7233,10 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
             {kpiEmbedLoading && (
               <div className="kpi-embed-loader" role="status" aria-live="polite" aria-label="Đang tải nội dung">
                 <div className="kpi-embed-loader-card">
-                  <span className="kpi-embed-loader-spinner" aria-hidden="true" />
-                  <span>{kpiEmbedSlow ? 'Đang tải dữ liệu, vui lòng chờ...' : 'Đang tải dữ liệu...'}</span>
+                  <div className="kpi-embed-loader-mark" aria-hidden="true"><span /><span /><span /><span /></div>
+                  <strong>ĐANG TẢI DỮ LIỆU</strong>
+                  <span>{kpiEmbedSlow ? 'Máy chủ đang xử lý, vui lòng chờ thêm...' : 'Đang tải, vui lòng chờ...'}</span>
+                  <div className="kpi-embed-loader-progress" aria-hidden="true"><span /></div>
                 </div>
               </div>
             )}
@@ -7241,7 +7255,12 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
               }}
               // /quan-ly tự gửi nmc:kpi-embedded-ready sau khi dữ liệu và nội dung
               // chương trình đã render xong; không ẩn loading chỉ vì iframe đã load HTML.
-              style={{ visibility: 'visible', opacity: 1, pointerEvents: kpiEmbedLoading ? 'none' : 'auto' }}
+              style={{
+                visibility: kpiEmbedLoading ? 'hidden' : 'visible',
+                opacity: kpiEmbedLoading ? 0 : 1,
+                pointerEvents: kpiEmbedLoading ? 'none' : 'auto',
+                transition: 'opacity .16s ease-out',
+              }}
             />
           </div>
         </div>
