@@ -3771,6 +3771,7 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
 /* CSKK 2026: link beside region progress; its click must not collapse progress. */
 .kpi-app .cskk-region-btn {
   display: inline-flex; align-items: center; justify-content: center;
+  gap: 12px;
   flex: 0 1 226px; min-width: 0; min-height: 44px; padding: 5px 10px;
   border: 1px solid #2aae92; border-radius: 9px;
   background: linear-gradient(135deg, #075b50, #0b7860); color: #ecfff8;
@@ -3897,12 +3898,12 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
 .kpi-app .daily-news-head { display: flex; align-items: center; gap: 8px; padding: 12px 16px; color: #ffe08a; font-size: 15px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; border-bottom: 1px solid #d8a93b55; }
 .kpi-app .daily-news-grid { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 10px; padding: 12px; }
 .kpi-app .daily-news-card { min-width: 0; padding: 13px; border: 1px solid #ffffff22; border-radius: 8px; background: #173352; }
-.kpi-app .daily-news-card--groups { border-color: #fff1a8; background: linear-gradient(135deg, #fffdf0 0%, #f6e9a5 23%, #fffef7 48%, #d8b84d 76%, #fff8cf 100%); color: #3f3210; box-shadow: inset 0 1px 0 #fff, 0 5px 16px #d5a72d40; }
+.kpi-app .daily-news-card--groups { border-color: #ffe08a; background: radial-gradient(ellipse at 18% 0%, #fff9d9 0%, transparent 44%), linear-gradient(118deg, #9b6a13 0%, #f5d76e 13%, #fff3b5 25%, #bd8d24 39%, #fff8d7 52%, #d6ae43 68%, #fff2a8 82%, #8f6418 100%); color: #382809; box-shadow: inset 0 1px 0 #fff9d9, inset 0 -2px 5px #75500c55, 0 7px 18px #d5a72d40; }
 .kpi-app .daily-news-card--groups .daily-news-card-title { color: #6b4d06; text-shadow: 0 1px 0 #fff; }
 .kpi-app .daily-news-card--groups .daily-news-rank { color: #30270f; border-bottom-color: #8d702d55; }
 .kpi-app .daily-news-card--groups .daily-news-medal { color: #8a6500; }
 .kpi-app .daily-news-card--groups .daily-news-value { color: #3d6d25; text-shadow: 0 1px 0 #fff; }
-.kpi-app .daily-news-card--tvv { border-color: #eef3fa; background: linear-gradient(135deg, #f9fbff 0%, #cfd7e2 25%, #ffffff 48%, #aeb9c7 75%, #eef2f7 100%); color: #243246; box-shadow: inset 0 1px 0 #fff, 0 5px 16px #aab7c940; }
+.kpi-app .daily-news-card--tvv { border-color: #f0f5fb; background: radial-gradient(ellipse at 18% 0%, #fff 0%, transparent 46%), linear-gradient(118deg, #677487 0%, #e4e9f0 14%, #fff 27%, #aab5c4 41%, #f8fbff 54%, #c1cbd7 69%, #fff 83%, #788596 100%); color: #1d2b3d; box-shadow: inset 0 1px 0 #fff, inset 0 -2px 5px #52607155, 0 7px 18px #aab7c940; }
 .kpi-app .daily-news-card--tvv .daily-news-card-title { color: #31445d; text-shadow: 0 1px 0 #fff; }
 .kpi-app .daily-news-card--tvv .daily-news-rank { color: #26364b; border-bottom-color: #70809666; }
 .kpi-app .daily-news-card--tvv .daily-news-medal { color: #8b6918; }
@@ -3917,6 +3918,14 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
 .kpi-app .daily-news-ticker-item { display: grid; grid-template-columns: 30px 78px minmax(0,1fr); gap: 7px; align-items: center; padding: 8px 0; border-bottom: 1px solid #ffffff2b; color: #eef7ff; font-size: 12px; line-height: 1.3; }
 .kpi-app .daily-news-ticker-date { color: #ffd76b; font-weight: 900; white-space: nowrap; }
 .kpi-app .daily-news-empty { padding: 10px; color: #94aec8; font-size: 10px; text-align: center; }
+.kpi-app .kpi-info-section { min-width: 0; overflow: hidden; border: 1px solid rgba(65, 168, 202, .38); border-radius: 12px; background: linear-gradient(145deg, #102642, #0b1b30); box-shadow: 0 12px 28px #00000042, inset 0 1px 0 #ffffff0b; }
+.kpi-app .kpi-info-heading { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #69c5e533; color: #c9f2ff; font-size: 13px; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; }
+.kpi-app .kpi-info-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; padding: 7px 10px 10px; }
+.kpi-app .kpi-info-section .kpi-contest-notice { min-height: 0; margin: 0; }
+.kpi-app .kpi-info-plan { min-width: 0; overflow: hidden; padding: 9px 10px 6px; border: 1px solid #d8a93b55; border-radius: 9px; background: linear-gradient(145deg, #172b42, #0d1d31); }
+.kpi-app .kpi-info-plan-title { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; color: #ffe08a; font-size: 11px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; }
+.kpi-app .kpi-info-plan .daily-news-ticker { height: 96px; }
+.kpi-app .kpi-info-plan .daily-news-empty { padding: 8px 3px; }
 .kpi-app .kpi-quick-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; margin: 0; }
 .kpi-app .region-divider > .kpi-quick-links { flex: 1 1 auto; width: auto; min-width: 0; margin-left: 0; align-self: stretch; }
 .kpi-app .kpi-quick-link-item { position: relative; min-width: 0; }
@@ -4010,6 +4019,19 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
   }
   .kpi-app .kpi-contest-notice-card,
   .kpi-app .kpi-contest-notice-state { height: 100%; min-height: 0 !important; }
+  .kpi-app .split-center > .kpi-info-section { grid-column: 2 !important; grid-row: 4 !important; height: 100% !important; min-height: 0 !important; display: flex; flex-direction: column; }
+  .kpi-app .kpi-info-grid { min-height: 0; flex: 1 1 auto; grid-template-columns: minmax(0, 1fr); align-content: start; overflow: auto; gap: 8px; }
+  .kpi-app .kpi-info-section .kpi-contest-notice { flex: 0 0 auto; }
+  .kpi-app .kpi-info-plan { flex: 0 0 auto; }
+  .kpi-app .split-center > .daily-news { grid-column: 1 !important; grid-row: 5 !important; height: 100% !important; min-height: 0 !important; margin: 0 !important; }
+  .kpi-app .split-center > .daily-news .daily-news-grid { flex: 1 1 auto; align-content: start; overflow: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 899px) {
+  .kpi-app .kpi-info-section.mobile-only { display: block; margin: 10px 0 16px; }
+  .kpi-app .kpi-info-grid { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 6px; }
+  .kpi-app .kpi-info-section .kpi-contest-notice { margin: 0; }
+  .kpi-app .kpi-info-plan { padding: 8px; }
+  .kpi-app .kpi-info-plan .daily-news-ticker { height: 100px; }
 }
 
 `;
@@ -7100,36 +7122,47 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   const renderDailyNews = (visibilityClass: string) => {
     const medal = ['①', '②', '③'];
     return (
-      <section className={`daily-news ${visibilityClass}`} aria-label="Tin nhanh trong ngày">
-        <div className="daily-news-head"><BarChart3 size={15} /> Tin nhanh trong ngày</div>
+      <section className={`daily-news ${visibilityClass}`} aria-label="Vinh danh trong ngày">
+        <div className="daily-news-head"><Trophy size={15} /> Vinh danh trong ngày</div>
         <div className="daily-news-grid">
           {dailyNews.hasSales && <div className="daily-news-card daily-news-card--groups">
-            <div className="daily-news-card-title">Top 3 nhóm doanh số cao nhất</div>
+            <div className="daily-news-card-title">Vinh danh nhóm hôm nay</div>
             {dailyNews.topGroups.map((item, index) => <div className="daily-news-rank" key={item.name}>
               <span className="daily-news-medal">{medal[index]}</span><span title={item.name}>{item.name}</span><span className="daily-news-value">{fmt(item.afyp)} đ</span>
             </div>)}
           </div>}
           {dailyNews.hasSales && <div className="daily-news-card daily-news-card--tvv">
-            <div className="daily-news-card-title">Doanh số phát sinh trong ngày</div>
+            <div className="daily-news-card-title">Vinh danh TVV hôm nay</div>
             {dailyNews.tvvRows.map((item, index) => <div className="daily-news-rank" key={`${item.name}-${index}`}>
               <span className="daily-news-medal">★</span><span title={item.group ? `${item.name} · ${item.group}` : item.name}>{item.name}</span><span className="daily-news-value">{fmt(item.afyp)} đ</span>
             </div>)}
           </div>}
-          {dailyNews.markedPlans.length > 0 && <div className="daily-news-card">
-            <div className="daily-news-card-title">Kế hoạch khung</div>
-            <div className="daily-news-ticker"><div className="daily-news-ticker-track">
-              {[...dailyNews.markedPlans, ...dailyNews.markedPlans].map((event, index) => <div className="daily-news-ticker-item" key={`${event.id}-${index}`}>
-                <span aria-hidden="true">📌</span><span className="daily-news-ticker-date">{new Date(event.date).toLocaleDateString('vi-VN')}</span><span>{event.title}</span>
-              </div>)}
-            </div></div>
-          </div>}
-          {!dailyNews.hasSales && dailyNews.markedPlans.length === 0 && (
-            <div className="daily-news-empty">Chưa có tin nhanh trong ngày.</div>
+          {!dailyNews.hasSales && (
+            <div className="daily-news-empty">Hôm nay chưa có dữ liệu vinh danh.</div>
           )}
         </div>
       </section>
     );
   };
+
+  const renderKpiInformation = (visibilityClass: string) => (
+    <section className={`kpi-info-section ${visibilityClass}`} aria-label="Thông tin cần biết">
+      <div className="kpi-info-heading"><BookOpen size={15} /> Thông tin cần biết</div>
+      <div className="kpi-info-grid">
+        <KpiContestNotice />
+        <div className="kpi-info-plan">
+          <div className="kpi-info-plan-title"><CalendarDays size={14} /> Kế hoạch khung</div>
+          {dailyNews.markedPlans.length > 0 ? (
+            <div className="daily-news-ticker"><div className="daily-news-ticker-track">
+              {[...dailyNews.markedPlans, ...dailyNews.markedPlans].map((event, index) => <div className="daily-news-ticker-item" key={`${event.id}-${index}`}>
+                <span aria-hidden="true">📌</span><span className="daily-news-ticker-date">{new Date(event.date).toLocaleDateString('vi-VN')}</span><span>{event.title}</span>
+              </div>)}
+            </div></div>
+          ) : <div className="daily-news-empty">Chưa có kế hoạch khung sắp tới.</div>}
+        </div>
+      </div>
+    </section>
+  );
 
   return (
     <div className="kpi-app">
@@ -7390,7 +7423,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
               </div>
               <div className="mobile-only">
                 {renderQuickLinks('mobile-only')}
-                <KpiContestNotice />
+                {renderKpiInformation('mobile-only')}
               </div>
 
               {/* Mobile Region - Redesign as table-style cards (collapsible)
@@ -7759,8 +7792,8 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                     </div>
                   </div>
                 {/* Desktop: biểu đồ và vinh danh hiển thị song song */}
+                {renderKpiInformation('desktop-only')}
                 {renderDailyNews('desktop-only')}
-                <KpiContestNotice />
                 <div className="desktop-honour-layout">
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                     {/* Banca images section (admin only) — desktop */}
