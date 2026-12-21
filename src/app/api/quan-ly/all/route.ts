@@ -78,7 +78,9 @@ export async function GET(request: Request) {
         readCarryoverSnapshots(),
       ])
     )
-    const yearCarryoverSnapshots = carryoverSnapshots.filter(snapshot => String(snapshot.month).startsWith(`${year}-`))
+    const yearCarryoverSnapshots = year === 2026
+      ? carryoverSnapshots.filter(snapshot => String(snapshot.month).startsWith(`${year}-`))
+      : []
 
     return NextResponse.json({ year, leaders, revenue, contracts, staff, recruiters, tvvStruct, carryoverContracts: yearCarryoverSnapshots.flatMap(s => s.contracts), carryoverSnapshots: yearCarryoverSnapshots.map(({ month, updatedAt, contracts }) => ({ month, updatedAt, count: contracts.length })) }, {
       headers: { 'Cache-Control': 'no-store' },
