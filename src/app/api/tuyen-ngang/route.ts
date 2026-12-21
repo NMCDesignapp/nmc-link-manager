@@ -14,9 +14,11 @@ function safeDate(v: any): Date | null {
 }
 
 // GET /api/tuyen-ngang - List all TTN Tuyển Ngang
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
+    const year = Number(request.nextUrl.searchParams.get('year')) === 2027 ? 2027 : 2026;
     const rows = await db.tuyenNgang.findMany({
+      where: { year },
       select: {
         id: true, nhom: true, agentCode: true, agentName: true,
         ngayBatDau: true, ngayHieuLuc: true,
@@ -40,6 +42,7 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
+    const year = Number(request.nextUrl.searchParams.get('year') || body?.year) === 2027 ? 2027 : 2026;
     const { members, csvData } = body as {
       members?: Array<{
         nhom?: string;
@@ -60,6 +63,7 @@ export async function POST(request: NextRequest) {
       const dataLines = lines.slice(1); // Skip header
 
       const rows: Array<{
+        year: number;
         nhom: string;
         agentCode: string;
         agentName: string;
@@ -94,6 +98,7 @@ export async function POST(request: NextRequest) {
         if (!agentCode || !agentName) continue;
 
         rows.push({
+          year,
           nhom,
           agentCode,
           agentName,
@@ -117,7 +122,7 @@ export async function POST(request: NextRequest) {
       const errors: string[] = [];
       for (const r of rows) {
         try {
-          const existing = await db.tuyenNgang.findFirst({ where: { agentCode: r.agentCode } });
+          const existing = await db.tuyenNgang.findFirst({ where: { year, agentCode: r.agentCode } });
           if (existing) {
             await db.tuyenNgang.update({ where: { id: existing.id }, data: r });
             updated++;
@@ -147,6 +152,7 @@ export async function POST(request: NextRequest) {
       const data = members
         .filter((m) => m && m.agentCode && String(m.agentCode).trim())
         .map((m) => ({
+          year,
           nhom: m.nhom || '',
           agentCode: String(m.agentCode).trim(),
           agentName: (m.agentName && String(m.agentName).trim()) || 'Chưa nhập',
@@ -177,7 +183,7 @@ export async function POST(request: NextRequest) {
       const errors: string[] = [];
       for (const item of dedupedData) {
         try {
-          const existing = await db.tuyenNgang.findFirst({ where: { agentCode: item.agentCode } });
+          const existing = await db.tuyenNgang.findFirst({ where: { year, agentCode: item.agentCode } });
           if (existing) {
             await db.tuyenNgang.update({ where: { id: existing.id }, data: item });
             updated++;
@@ -221,6 +227,7 @@ export async function POST(request: NextRequest) {
 
     const row = await db.tuyenNgang.create({
       data: {
+        year,
         nhom: nhom || '',
         agentCode,
         agentName,
@@ -239,9 +246,10 @@ export async function POST(request: NextRequest) {
 }
 
 // DELETE /api/tuyen-ngang - Delete all
-export async function DELETE() {
+export async function DELETE(request: NextRequest) {
   try {
-    await db.tuyenNgang.deleteMany();
+    const year = Number(request.nextUrl.searchParams.get('year')) === 2027 ? 2027 : 2026;
+    await db.tuyenNgang.deleteMany({ where: { year } });
     return NextResponse.json({ message: 'Đã xóa toàn bộ danh sách TTN Tuyển Ngang' });
   } catch (error) {
     console.error('Error deleting tuyen-ngang:', error);

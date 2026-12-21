@@ -1838,11 +1838,9 @@ export default function QuanLyPage() {
   const [vinhDanhYear, setVinhDanhYear] = useState(() => new Date().getFullYear());
   // Năm dữ liệu quản lý: mặc định giữ nguyên snapshot hiện tại 2026;
   // 2027 chỉ là không gian chuẩn bị cho kế hoạch/cơ cấu mới.
-  const [dataYear, setDataYear] = useState<2026 | 2027>(2026);
-  useEffect(() => {
-    const value = Number(new URLSearchParams(window.location.search).get('year'));
-    if (value === 2027) setDataYear(2027);
-  }, []);
+  const [dataYear, setDataYear] = useState<2026 | 2027>(() =>
+    typeof window !== 'undefined' && Number(new URLSearchParams(window.location.search).get('year')) === 2027 ? 2027 : 2026
+  );
   const [vinhDanhFromMonth, setVinhDanhFromMonth] = useState('01');
   const [vinhDanhToMonth, setVinhDanhToMonth] = useState('06');
   // Buộc các điều kiện dựa theo thời gian (TVVm, tháng/quý hiện hành...) được
@@ -2169,6 +2167,10 @@ export default function QuanLyPage() {
       toast({ title: 'Lỗi lưu online', description: 'Không thể kết nối máy chủ', variant: 'destructive' });
     }
   }, []); // STABLE - no dependency on onlineSettings
+
+  const yearSettingKey = useCallback((key: string) => dataYear === 2026 ? key : `nmc-year-${dataYear}:${key}`, [dataYear]);
+  const getPlanSetting = useCallback((key: string) => onlineSettings[yearSettingKey(key)] || '', [onlineSettings, yearSettingKey]);
+  const savePlanSetting = useCallback((key: string, value: string) => saveSetting(yearSettingKey(key), value), [saveSetting, yearSettingKey]);
 
   // Chỉ một nguồn tự động được hoạt động: Data Hub trên máy tính hoặc Google Sheets.
   // syncEnabled giữ true để dữ liệu nguồn tự động luôn ở chế độ chỉ xem.
@@ -2581,12 +2583,12 @@ export default function QuanLyPage() {
       afypByNhom.set(maBN, (afypByNhom.get(maBN) || 0) + (c.afyp || 0));
     });
     // Tổng tỷ lệ KH đúng theo các tháng đang xem; không dùng fallback.
-    const periodRatio = periodMonths.reduce((s, m) => s + (parseFloat(onlineSettings[`nmc-kh-ratio-${m}`] || '0') || 0), 0);
+    const periodRatio = periodMonths.reduce((s, m) => s + (parseFloat(getPlanSetting(`nmc-kh-ratio-${m}`) || '0') || 0), 0);
     const periodRatioPct = periodRatio > 0 ? periodRatio / 100 : 0;
 
     const nhomHoanThanhKH = banNhomList
       .map(bn => {
-        const khYear = parseFloat(onlineSettings[`nmc-kh-nhom-${bn.maBanNhom}`] || '0') || 0;
+        const khYear = parseFloat(getPlanSetting(`nmc-kh-nhom-${bn.maBanNhom}`) || '0') || 0;
         const khH1 = khYear * periodRatioPct;
         const afypH1 = afypByNhom.get(bn.maBanNhom) || 0;
         // Loại nhóm Banca
@@ -2615,42 +2617,42 @@ export default function QuanLyPage() {
       periodRatioPct,
       periodLabel,
     };
-  }, [contracts, banNhomList, adList, leaders, tvvStructList, onlineSettings, vinhDanhYear, vinhDanhFromMonth, vinhDanhToMonth]);
+  }, [contracts, banNhomList, adList, leaders, tvvStructList, onlineSettings, getPlanSetting, vinhDanhYear, vinhDanhFromMonth, vinhDanhToMonth]);
 
 
   // Fetch individual (for refresh or single-tab loads after initial load)
   const fetchLeaders = useCallback(async () => {
-    try { const r = await fetch('/api/leaders'); if (r.ok) setLeaders(await r.json()); } catch {}
-  }, []);
+    try { const r = await fetch(`/api/leaders?year=${dataYear}`); if (r.ok) setLeaders(await r.json()); } catch {}
+  }, [dataYear]);
   const fetchRevenue = useCallback(async () => {
-    try { const r = await fetch('/api/revenue'); if (r.ok) setRevenue(await r.json()); } catch {}
-  }, []);
+    try { const r = await fetch(`/api/revenue?year=${dataYear}`); if (r.ok) setRevenue(await r.json()); } catch {}
+  }, [dataYear]);
   const fetchContracts = useCallback(async () => {
-    try { const r = await fetch('/api/contracts'); if (r.ok) setContracts(await r.json()); } catch {}
-  }, []);
+    try { const r = await fetch(`/api/contracts?year=${dataYear}`); if (r.ok) setContracts(await r.json()); } catch {}
+  }, [dataYear]);
   const fetchStaff = useCallback(async () => {
-    try { const r = await fetch('/api/staff'); if (r.ok) setStaff(await r.json()); } catch {}
-  }, []);
+    try { const r = await fetch(`/api/staff?year=${dataYear}`); if (r.ok) setStaff(await r.json()); } catch {}
+  }, [dataYear]);
   const fetchRecruiters = useCallback(async () => {
-    try { const r = await fetch('/api/recruiters'); if (r.ok) setRecruiters(await r.json()); } catch {}
-  }, []);
+    try { const r = await fetch(`/api/recruiters?year=${dataYear}`); if (r.ok) setRecruiters(await r.json()); } catch {}
+  }, [dataYear]);
   const fetchTuyenNgang = useCallback(async () => {
-    try { const r = await fetch('/api/tuyen-ngang'); if (r.ok) setTuyenNgangList(await r.json()); } catch {}
-  }, []);
+    try { const r = await fetch(`/api/tuyen-ngang?year=${dataYear}`); if (r.ok) setTuyenNgangList(await r.json()); } catch {}
+  }, [dataYear]);
 
   // Fetch structure data
   const fetchPhong = useCallback(async () => {
-    try { const res = await fetch('/api/structure/phong'); if (res.ok) { const data = await res.json(); setPhongList(data); } } catch {}
-  }, []);
+    try { const res = await fetch(`/api/structure/phong?year=${dataYear}`); if (res.ok) { const data = await res.json(); setPhongList(data); } } catch {}
+  }, [dataYear]);
   const fetchAD = useCallback(async () => {
-    try { const res = await fetch('/api/structure/ad'); if (res.ok) { const data = await res.json(); setAdList(data); } } catch {}
-  }, []);
+    try { const res = await fetch(`/api/structure/ad?year=${dataYear}`); if (res.ok) { const data = await res.json(); setAdList(data); } } catch {}
+  }, [dataYear]);
   const fetchBanNhom = useCallback(async () => {
-    try { const res = await fetch('/api/structure/bannhom'); if (res.ok) { const data = await res.json(); setBanNhomList(data); } } catch {}
-  }, []);
+    try { const res = await fetch(`/api/structure/bannhom?year=${dataYear}`); if (res.ok) { const data = await res.json(); setBanNhomList(data); } } catch {}
+  }, [dataYear]);
   const fetchTvvStruct = useCallback(async () => {
-    try { const res = await fetch('/api/structure/tvv'); if (res.ok) { const data = await res.json(); setTvvStructList(data); } } catch {}
-  }, []);
+    try { const res = await fetch(`/api/structure/tvv?year=${dataYear}`); if (res.ok) { const data = await res.json(); setTvvStructList(data); } } catch {}
+  }, [dataYear]);
 
   // ========== CLB Members + Pending Members: DB-backed (đồng bộ đa thiết bị) ==========
   // Migration: nếu có data cũ trong localStorage → push lên DB 1 lần rồi xóa localStorage
@@ -2990,12 +2992,17 @@ export default function QuanLyPage() {
   // Keep ref in sync so auto-sync can call it
   fetchAllDataRef.current = fetchAllData;
 
+  useEffect(() => {
+    void Promise.all([fetchAllData(), fetchLeaders(), fetchRevenue(), fetchContracts(), fetchStaff(), fetchRecruiters(), fetchTuyenNgang(), fetchPhong(), fetchAD(), fetchBanNhom(), fetchTvvStruct()]);
+  }, [dataYear, fetchAllData, fetchLeaders, fetchRevenue, fetchContracts, fetchStaff, fetchRecruiters, fetchTuyenNgang, fetchPhong, fetchAD, fetchBanNhom, fetchTvvStruct]);
+
   // ===== AppDataContext: đọc dữ liệu đã preload khi app mở (lần đầu) =====
   // Khi dataVersion tăng (tức là context vừa load xong), sync vào local state.
   // Sheet-specific fetch vẫn giữ nguyên để dùng sau CRUD / đổi sheet.
   const { data: appData, dataVersion: appDataVersion, isLoading: appDataLoading, isReloading: appDataReloading, reload: reloadAppData } = useAppData();
   const lastSyncedVersion = useRef<number>(-1);
   useEffect(() => {
+    if (dataYear !== 2026) return;
     if (appDataVersion <= lastSyncedVersion.current) return;
     lastSyncedVersion.current = appDataVersion;
     // Chỉ sync khi context có dữ liệu thực
@@ -3029,7 +3036,7 @@ export default function QuanLyPage() {
     // the shared dataset. Mark this initial preload complete so the parent loader
     // can dismiss only after the data has been synced into local state and rendered.
     setSheetLoadCompleted(true);
-  }, [appData, appDataVersion]);
+  }, [appData, appDataVersion, dataYear]);
 
   const loadSheet = useCallback((sheet: SheetKey, _force = false) => {
     setSheetLoadCompleted(false);
@@ -3104,8 +3111,8 @@ export default function QuanLyPage() {
     try { const r = await fetch(`/api/leaders/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ [field]: value }) }); if (r.ok) setLeaders(p => p.map(l => l.id === id ? { ...l, [field]: value } : l)); } catch { toast({ title: 'Lỗi', variant: 'destructive' }); }
   }, []);
   const addLeader = useCallback(async () => {
-    try { const r = await fetch('/api/leaders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ agentCode: 'NEW_' + Date.now(), agentName: 'Chưa nhập' }) }); if (r.ok) { const n = await r.json(); setLeaders(p => [n, ...p]); toast({ title: 'Đã thêm' }); } } catch { toast({ title: 'Lỗi', variant: 'destructive' }); }
-  }, []);
+    try { const r = await fetch(`/api/leaders?year=${dataYear}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ agentCode: 'NEW_' + Date.now(), agentName: 'Chưa nhập' }) }); if (r.ok) { const n = await r.json(); setLeaders(p => [n, ...p]); toast({ title: 'Đã thêm' }); } } catch { toast({ title: 'Lỗi', variant: 'destructive' }); }
+  }, [dataYear]);
   const deleteLeader = useCallback(async (id: string) => {
     if (!confirm('Xóa?')) return; try { const r = await fetch(`/api/leaders/${id}`, { method: 'DELETE' }); if (r.ok) { setLeaders(p => p.filter(l => l.id !== id)); toast({ title: 'Đã xóa' }); } } catch {}
   }, []);
@@ -3116,8 +3123,8 @@ export default function QuanLyPage() {
   }, []);
   const addRevenue = useCallback(async () => {
     const month = new Date().toISOString().slice(0, 7);
-    try { const r = await fetch('/api/revenue', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ month, agentName: 'Chưa nhập' }) }); if (r.ok) { const n = await r.json(); setRevenue(p => [n, ...p]); toast({ title: 'Đã thêm' }); } } catch { toast({ title: 'Lỗi', variant: 'destructive' }); }
-  }, []);
+    try { const r = await fetch(`/api/revenue?year=${dataYear}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ month, agentName: 'Chưa nhập' }) }); if (r.ok) { const n = await r.json(); setRevenue(p => [n, ...p]); toast({ title: 'Đã thêm' }); } } catch { toast({ title: 'Lỗi', variant: 'destructive' }); }
+  }, [dataYear]);
   const deleteRevenue = useCallback(async (id: string) => {
     if (!confirm('Xóa?')) return; try { const r = await fetch(`/api/revenue/${id}`, { method: 'DELETE' }); if (r.ok) { setRevenue(p => p.filter(rv => rv.id !== id)); toast({ title: 'Đã xóa' }); } } catch {}
   }, []);
@@ -3194,8 +3201,8 @@ export default function QuanLyPage() {
     try { const r = await fetch(`/api/staff/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ [field]: value }) }); if (r.ok) setStaff(p => p.map(s => s.id === id ? { ...s, [field]: value } : s)); } catch { toast({ title: 'Lỗi', variant: 'destructive' }); }
   }, []);
   const addStaffMember = useCallback(async () => {
-    try { const r = await fetch('/api/staff', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ agentCode: 'NEW_' + Date.now(), agentName: 'Chưa nhập' }) }); if (r.ok) { const n = await r.json(); setStaff(p => [n, ...p]); toast({ title: 'Đã thêm' }); } } catch { toast({ title: 'Lỗi', variant: 'destructive' }); }
-  }, []);
+    try { const r = await fetch(`/api/staff?year=${dataYear}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ agentCode: 'NEW_' + Date.now(), agentName: 'Chưa nhập' }) }); if (r.ok) { const n = await r.json(); setStaff(p => [n, ...p]); toast({ title: 'Đã thêm' }); } } catch { toast({ title: 'Lỗi', variant: 'destructive' }); }
+  }, [dataYear]);
   const deleteStaffMember = useCallback(async (id: string) => {
     if (!confirm('Xóa?')) return; try { const r = await fetch(`/api/staff/${id}`, { method: 'DELETE' }); if (r.ok) { setStaff(p => p.filter(s => s.id !== id)); toast({ title: 'Đã xóa' }); } } catch {}
   }, []);
@@ -3205,8 +3212,8 @@ export default function QuanLyPage() {
     try { const r = await fetch(`/api/recruiters/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ [field]: value }) }); if (r.ok) setRecruiters(p => p.map(rc => rc.id === id ? { ...rc, [field]: value } : rc)); } catch { toast({ title: 'Lỗi', variant: 'destructive' }); }
   }, []);
   const addRecruiter = useCallback(async () => {
-    try { const r = await fetch('/api/recruiters', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ agentCode: 'NTD_' + Date.now(), agentName: 'Chưa nhập' }) }); if (r.ok) { const n = await r.json(); setRecruiters(p => [n, ...p]); toast({ title: 'Đã thêm' }); } } catch { toast({ title: 'Lỗi', variant: 'destructive' }); }
-  }, []);
+    try { const r = await fetch(`/api/recruiters?year=${dataYear}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ agentCode: 'NTD_' + Date.now(), agentName: 'Chưa nhập' }) }); if (r.ok) { const n = await r.json(); setRecruiters(p => [n, ...p]); toast({ title: 'Đã thêm' }); } } catch { toast({ title: 'Lỗi', variant: 'destructive' }); }
+  }, [dataYear]);
   const deleteRecruiter = useCallback(async (id: string) => {
     if (!confirm('Xóa?')) return; try { const r = await fetch(`/api/recruiters/${id}`, { method: 'DELETE' }); if (r.ok) { setRecruiters(p => p.filter(rc => rc.id !== id)); toast({ title: 'Đã xóa' }); } } catch {}
   }, []);
@@ -3216,8 +3223,8 @@ export default function QuanLyPage() {
     try { const r = await fetch(`/api/tuyen-ngang/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ [field]: value }) }); if (r.ok) setTuyenNgangList(p => p.map(tn => tn.id === id ? { ...tn, [field]: value } : tn)); } catch { toast({ title: 'Lỗi', variant: 'destructive' }); }
   }, []);
   const addTuyenNgang = useCallback(async () => {
-    try { const r = await fetch('/api/tuyen-ngang', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ agentCode: 'TN_' + Date.now(), agentName: 'Chưa nhập' }) }); if (r.ok) { const n = await r.json(); setTuyenNgangList(p => [n, ...p]); toast({ title: 'Đã thêm' }); } } catch { toast({ title: 'Lỗi', variant: 'destructive' }); }
-  }, []);
+    try { const r = await fetch(`/api/tuyen-ngang?year=${dataYear}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ agentCode: 'TN_' + Date.now(), agentName: 'Chưa nhập' }) }); if (r.ok) { const n = await r.json(); setTuyenNgangList(p => [n, ...p]); toast({ title: 'Đã thêm' }); } } catch { toast({ title: 'Lỗi', variant: 'destructive' }); }
+  }, [dataYear]);
   const deleteTuyenNgang = useCallback(async (id: string) => {
     if (!confirm('Xóa?')) return; try { const r = await fetch(`/api/tuyen-ngang/${id}`, { method: 'DELETE' }); if (r.ok) { setTuyenNgangList(p => p.filter(tn => tn.id !== id)); toast({ title: 'Đã xóa' }); } } catch {}
   }, []);
@@ -3225,20 +3232,20 @@ export default function QuanLyPage() {
   // ========== CRUD: Structure (4-tier) ==========
   const handleAddPhong = useCallback(async () => {
     if (!newPhong.maPhong || !newPhong.tenPhong) return;
-    try { const res = await fetch('/api/structure/phong', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newPhong) }); if (res.ok) { setAddPhongOpen(false); setNewPhong({ maPhong: '', tenPhong: '', note: '' }); fetchPhong(); toast({ title: 'Đã thêm Phòng' }); } } catch { toast({ title: 'Lỗi', variant: 'destructive' }); }
-  }, [newPhong, fetchPhong]);
+    try { const res = await fetch(`/api/structure/phong?year=${dataYear}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newPhong) }); if (res.ok) { setAddPhongOpen(false); setNewPhong({ maPhong: '', tenPhong: '', note: '' }); fetchPhong(); toast({ title: 'Đã thêm Phòng' }); } } catch { toast({ title: 'Lỗi', variant: 'destructive' }); }
+  }, [newPhong, fetchPhong, dataYear]);
   const handleAddAD = useCallback(async () => {
     if (!newAD.maAD || !newAD.tenAD) return;
-    try { const res = await fetch('/api/structure/ad', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newAD) }); if (res.ok) { setAddADOpen(false); setNewAD({ maAD: '', tenAD: '', maPhong: '', note: '' }); fetchAD(); toast({ title: 'Đã thêm AD' }); } } catch { toast({ title: 'Lỗi', variant: 'destructive' }); }
-  }, [newAD, fetchAD]);
+    try { const res = await fetch(`/api/structure/ad?year=${dataYear}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newAD) }); if (res.ok) { setAddADOpen(false); setNewAD({ maAD: '', tenAD: '', maPhong: '', note: '' }); fetchAD(); toast({ title: 'Đã thêm AD' }); } } catch { toast({ title: 'Lỗi', variant: 'destructive' }); }
+  }, [newAD, fetchAD, dataYear]);
   const handleAddBanNhom = useCallback(async () => {
     if (!newBanNhom.maBanNhom || !newBanNhom.tenBanNhom) return;
-    try { const res = await fetch('/api/structure/bannhom', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newBanNhom) }); if (res.ok) { setAddBanNhomOpen(false); setNewBanNhom({ maBanNhom: '', tenBanNhom: '', maAD: '', ngayBatDau: '', note: '' }); fetchBanNhom(); toast({ title: 'Đã thêm Ban/Nhóm' }); } } catch { toast({ title: 'Lỗi', variant: 'destructive' }); }
-  }, [newBanNhom, fetchBanNhom]);
+    try { const res = await fetch(`/api/structure/bannhom?year=${dataYear}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newBanNhom) }); if (res.ok) { setAddBanNhomOpen(false); setNewBanNhom({ maBanNhom: '', tenBanNhom: '', maAD: '', ngayBatDau: '', note: '' }); fetchBanNhom(); toast({ title: 'Đã thêm Ban/Nhóm' }); } } catch { toast({ title: 'Lỗi', variant: 'destructive' }); }
+  }, [newBanNhom, fetchBanNhom, dataYear]);
   const handleAddTvv = useCallback(async () => {
     if (!newTvv.agentCode || !newTvv.agentName) return;
-    try { const res = await fetch('/api/structure/tvv', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newTvv) }); if (res.ok) { setAddTvvOpen(false); setNewTvv({ agentCode: '', agentName: '', maBanNhom: '', chucVu: '', ngayBatDau: '', maTVVTuyendung: '', note: '', ghiChu: '' }); fetchTvvStruct(); toast({ title: 'Đã thêm TVV' }); } } catch { toast({ title: 'Lỗi', variant: 'destructive' }); }
-  }, [newTvv, fetchTvvStruct]);
+    try { const res = await fetch(`/api/structure/tvv?year=${dataYear}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newTvv) }); if (res.ok) { setAddTvvOpen(false); setNewTvv({ agentCode: '', agentName: '', maBanNhom: '', chucVu: '', ngayBatDau: '', maTVVTuyendung: '', note: '', ghiChu: '' }); fetchTvvStruct(); toast({ title: 'Đã thêm TVV' }); } } catch { toast({ title: 'Lỗi', variant: 'destructive' }); }
+  }, [newTvv, fetchTvvStruct, dataYear]);
 
   const handleDeletePhong = useCallback(async (id: string) => {
     if (!confirm('Xóa Phòng này?')) return;
@@ -3262,7 +3269,7 @@ export default function QuanLyPage() {
     const accepted = confirm(`Xóa toàn bộ ${tvvStructList.length} TVV trong DS TVV?\n\nThao tác này không thể hoàn tác. Hãy chắc chắn bạn đã có file cập nhật trước khi tiếp tục.`);
     if (!accepted) return;
     try {
-      const res = await fetch('/api/structure/tvv?deleteAll=true', { method: 'DELETE' });
+      const res = await fetch(`/api/structure/tvv?deleteAll=true&year=${dataYear}`, { method: 'DELETE' });
       const result = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(result.error || 'Không thể xóa DS TVV');
       setTvvStructList([]);
@@ -3304,7 +3311,7 @@ export default function QuanLyPage() {
       }
 
       // Gửi lên API với upsert=true
-      const res = await fetch('/api/structure/tvv?upsert=true', {
+      const res = await fetch(`/api/structure/tvv?upsert=true&year=${dataYear}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(records),
@@ -3429,7 +3436,7 @@ export default function QuanLyPage() {
       else if (importTier === 'ad') endpoint = '/api/structure/ad';
       else if (importTier === 'bannhom') endpoint = '/api/structure/bannhom';
       else if (importTier === 'tvv') endpoint = '/api/structure/tvv';
-      const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(records) });
+      const res = await fetch(`${endpoint}?year=${dataYear}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(records) });
       if (res.ok) {
         fetchPhong(); fetchAD(); fetchBanNhom(); fetchTvvStruct();
         setImportData(''); setImportTier(''); setImportFile(null); setImportPreview([]);
@@ -3561,7 +3568,7 @@ export default function QuanLyPage() {
       if (sheetName === 'leaders') {
         const rows = data.map((r: any) => ({ agentCode: String(r['Mã số'] || r['agentCode'] || ''), agentName: String(r['Họ tên'] || r['agentName'] || ''), position: String(r['Chức vụ'] || r['position'] || ''), ban: String(r['Ban'] || r['ban'] || ''), nhom: String(r['Nhóm'] || r['nhom'] || ''), maNhom: String(r['Mã nhóm'] || r['maNhom'] || ''), salary: parseFloat(String(r['Tiền/tháng'] || r['salary'] || '0').replace(/,/g, '')) || 0, phone: String(r['SĐT'] || r['phone'] || ''), email: String(r['Email'] || r['email'] || ''), note: String(r['Ghi chú'] || r['note'] || ''), startDate: parseDateValue(r['Ngày bắt đầu'] || r['startDate']) })).filter(r => r.agentCode || r.agentName);
         // Batch import - send all rows in one API call
-        const r = await fetch('/api/leaders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(rows) });
+        const r = await fetch(`/api/leaders?year=${dataYear}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(rows) });
         if (r.ok) { const result = await r.json(); successCount = result.count || rows.length; } else {
           failCount = rows.length;
           const errData = await r.json().catch(() => ({}));
@@ -3587,7 +3594,7 @@ export default function QuanLyPage() {
         }).filter(r => r.month || r.agentCode || r.agentName);
         if (rows.length === 0) { toast({ title: 'Không có dữ liệu hợp lệ', description: 'Kiểm tra lại cột Tháng, Mã TVV, Tên TVV', variant: 'destructive' }); }
         else {
-          const r = await fetch('/api/revenue', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ members: rows }) });
+          const r = await fetch(`/api/revenue?year=${dataYear}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ members: rows }) });
           if (r.ok) { const result = await r.json(); successCount = result.count || rows.length; }
           else {
             failCount = rows.length;
@@ -3678,7 +3685,7 @@ export default function QuanLyPage() {
       } else if (sheetName === 'staff') {
         const members = data.map((r: any) => ({ agentCode: String(r['Mã số'] || r['agentCode'] || ''), agentName: String(r['Họ tên'] || r['agentName'] || ''), position: String(r['Chức vụ'] || r['position'] || ''), nhom: String(r['Nhóm'] || r['nhom'] || ''), maNhom: String(r['Mã nhóm'] || r['maNhom'] || ''), startDate: parseDateValue(r['Ngày bắt đầu'] || r['startDate']) })).filter(m => m.agentCode || m.agentName);
         if (members.length) {
-          const r = await fetch('/api/staff', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ members }) });
+          const r = await fetch(`/api/staff?year=${dataYear}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ members }) });
           if (r.ok) { const result = await r.json(); successCount = result.count || members.length; } else {
             failCount = members.length;
             const errData = await r.json().catch(() => ({}));
@@ -3688,7 +3695,7 @@ export default function QuanLyPage() {
       } else if (sheetName === 'recruiters') {
         const members = data.map((r: any) => ({ nhom: String(r['Nhóm'] || r['nhom'] || ''), agentCode: String(r['Mã số'] || r['agentCode'] || ''), agentName: String(r['Họ tên'] || r['agentName'] || ''), position: String(r['Chức vụ'] || r['position'] || ''), startDate: parseDateValue(r['Ngày bắt đầu'] || r['startDate']), ngayHieuLuc: parseDateValue(r['Ngày hiệu lực chức vụ'] || r['Ngày hiệu lực CV'] || r['ngayHieuLuc']) })).filter(m => m.agentCode || m.agentName);
         if (members.length) {
-          const r = await fetch('/api/recruiters', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ members }) });
+          const r = await fetch(`/api/recruiters?year=${dataYear}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ members }) });
           if (r.ok) { const result = await r.json(); successCount = result.count || members.length; } else {
             failCount = members.length;
             const errData = await r.json().catch(() => ({}));
@@ -3757,7 +3764,7 @@ export default function QuanLyPage() {
           const sampleKeys = data[0] ? Object.keys(data[0]).join(', ') : '(empty)';
           toast({ title: 'Import thất bại', description: `Không tìm thấy cột hợp lệ. Header thực tế: ${sampleKeys}. Đảm bảo file có các cột: MÃ TVV, HỌ TÊN.`, variant: 'destructive' });
         } else {
-          const r = await fetch('/api/tuyen-ngang', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ members }) });
+          const r = await fetch(`/api/tuyen-ngang?year=${dataYear}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ members }) });
           const result = await r.json().catch(() => ({}));
           if (r.ok) {
             const realCount = (result.created || 0) + (result.updated || 0);
@@ -3864,7 +3871,7 @@ export default function QuanLyPage() {
 
   // Computed values from Contract data (file doanh thu năm)
   // Use current year contracts for all calculations
-  const currentYear = new Date().getFullYear();
+  const currentYear = dataYear;
   const yearContracts = contracts.filter(c => {
     const d = getDoanhSoMonth(c);
     return !isNaN(d.getTime()) && d.getFullYear() === currentYear;
@@ -3939,7 +3946,7 @@ export default function QuanLyPage() {
     let sum = 0;
     for (let m = 1; m <= 12; m++) {
       const mm = String(m).padStart(2, '0');
-      sum += parseFloat(onlineSettings[`nmc-kh-ad-${ad.maAD}-t${mm}`] || '0') || 0;
+      sum += parseFloat(getPlanSetting(`nmc-kh-ad-${ad.maAD}-t${mm}`) || '0') || 0;
     }
     adPlansForTarget.set(ad.maAD, sum);
   });
@@ -3951,7 +3958,7 @@ export default function QuanLyPage() {
     const month = index + 1;
     return adList.reduce((sum, ad) => {
       const mm = String(month).padStart(2, '0');
-      return sum + (parseFloat(onlineSettings[`nmc-kh-ad-${ad.maAD}-t${mm}`] || '0') || 0);
+      return sum + (parseFloat(getPlanSetting(`nmc-kh-ad-${ad.maAD}-t${mm}`) || '0') || 0);
     }, 0);
   });
 
@@ -4045,13 +4052,13 @@ export default function QuanLyPage() {
   ];
 
   // Annual revenue target (Mục doanh số năm) — shared across all overview KPIs
-  const annualRevenueTarget = parseFloat(onlineSettings['nmc-annual-revenue-target'] || '0') || 0;
+  const annualRevenueTarget = parseFloat(getPlanSetting('nmc-annual-revenue-target') || '0') || 0;
   const [editingAnnualTarget, setEditingAnnualTarget] = useState(false);
   const [annualTargetInput, setAnnualTargetInput] = useState('');
 
   const handleSaveAnnualTarget = useCallback(() => {
     const val = parseFloat(annualTargetInput) || 0;
-    saveSetting('nmc-annual-revenue-target', String(val));
+    savePlanSetting('nmc-annual-revenue-target', String(val));
     setEditingAnnualTarget(false);
     toast({ title: 'Đã lưu mục doanh số năm', description: formatCurrency(val) });
   }, [annualTargetInput, saveSetting]);
@@ -4646,7 +4653,7 @@ export default function QuanLyPage() {
     // Monthly ratio from settings (tỷ lệ % từng tháng)
     const monthlyRatios = Array.from({ length: 12 }, (_, i) => {
       const m = String(i + 1).padStart(2, '0');
-      return parseFloat(onlineSettings[`nmc-kh-ratio-${m}`] || '0') || 0;
+      return parseFloat(getPlanSetting(`nmc-kh-ratio-${m}`) || '0') || 0;
     });
 
     // ===== AD plan: 12 monthly values per AD =====
@@ -4654,7 +4661,7 @@ export default function QuanLyPage() {
     // AD annual = sum of 12 months. Phong = sum of ADs. Công ty = sum of Phòng.
     const readAdMonthlyPlan = (maAD: string, month: number): number => {
       const mm = String(month).padStart(2, '0');
-      return parseFloat(onlineSettings[`nmc-kh-ad-${maAD}-t${mm}`] || '0') || 0;
+      return parseFloat(getPlanSetting(`nmc-kh-ad-${maAD}-t${mm}`) || '0') || 0;
     };
     const readAdAnnualPlan = (maAD: string): number => {
       let sum = 0;
@@ -4677,7 +4684,7 @@ export default function QuanLyPage() {
     // AFYP plan per Nhóm (from settings — unchanged, annual scalar)
     const nhomPlans = new Map<string, number>();
     banNhomList.forEach(bn => {
-      const val = parseFloat(onlineSettings[`nmc-kh-nhom-${bn.maBanNhom}`] || '0') || 0;
+      const val = parseFloat(getPlanSetting(`nmc-kh-nhom-${bn.maBanNhom}`) || '0') || 0;
       nhomPlans.set(bn.maBanNhom, val);
     });
 
@@ -4700,17 +4707,17 @@ export default function QuanLyPage() {
     const totalRatio = monthlyRatios.reduce((s, r) => s + r, 0);
 
     const saveRatio = (m: string, val: string) => {
-      saveSetting(`nmc-kh-ratio-${m}`, val);
+      savePlanSetting(`nmc-kh-ratio-${m}`, val);
       setKhEditRatio(null);
     };
 
     const saveADPlanMonth = (maAD: string, month: number, val: number) => {
       const mm = String(month).padStart(2, '0');
-      saveSetting(`nmc-kh-ad-${maAD}-t${mm}`, String(val));
+      savePlanSetting(`nmc-kh-ad-${maAD}-t${mm}`, String(val));
     };
 
     const saveNhomPlan = (maBanNhom: string, val: number) => {
-      saveSetting(`nmc-kh-nhom-${maBanNhom}`, String(val));
+      savePlanSetting(`nmc-kh-nhom-${maBanNhom}`, String(val));
     };
 
     // Helper: format plan value — hiển thị đầy đủ đơn vị đ (theo yêu cầu user)
@@ -9261,7 +9268,7 @@ export default function QuanLyPage() {
 
   const renderRevenue = () => {
     if (revenueSub === 'carryover') return <CarryoverContractsTable rows={appData.carryoverContracts || []} snapshots={appData.carryoverSnapshots || []} onRefresh={reloadAppData} onBack={() => setRevenueSub('all')} />;
-    const currentYear = new Date().getFullYear();
+    const currentYear = dataYear;
     const monthLabel = MONTHS.find(m => m.key === revenueSub)?.label || '';
 
     // Filter contracts by selected month (based on Ngày PH, fallback Ngày HL)

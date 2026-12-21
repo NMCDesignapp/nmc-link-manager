@@ -23,11 +23,13 @@ async function ensureNgayHieuLucColumn(): Promise<void> {
 }
 
 // GET /api/recruiters - List all recruiters (NTD)
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
+    const year = Number(request.nextUrl.searchParams.get('year')) === 2027 ? 2027 : 2026;
     let recruiters;
     try {
       recruiters = await db.recruiter.findMany({
+        where: { year },
         select: {
           id: true, nhom: true, agentCode: true, agentName: true,
           position: true, startDate: true, ngayHieuLuc: true,
@@ -39,6 +41,7 @@ export async function GET() {
       console.warn('[GET /api/recruiters] First attempt failed, trying self-heal:', (err as Error)?.message);
       await ensureNgayHieuLucColumn();
       recruiters = await db.recruiter.findMany({
+        where: { year },
         select: {
           id: true, nhom: true, agentCode: true, agentName: true,
           position: true, startDate: true, ngayHieuLuc: true,
@@ -62,6 +65,7 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
+    const year = Number(request.nextUrl.searchParams.get('year') || body?.year) === 2027 ? 2027 : 2026;
     // Đảm bảo DB có cột ngayHieuLuc trước khi query/create (self-heal)
     await ensureNgayHieuLucColumn();
     const { members, csvData } = body as {
@@ -82,6 +86,7 @@ export async function POST(request: NextRequest) {
       const dataLines = lines.slice(1); // Skip header
 
       const recruiters: Array<{
+        year: number;
         nhom: string;
         agentCode: string;
         agentName: string;
@@ -114,6 +119,7 @@ export async function POST(request: NextRequest) {
         if (!agentCode || !agentName) continue;
 
         recruiters.push({
+          year,
           nhom,
           agentCode,
           agentName,
@@ -135,7 +141,7 @@ export async function POST(request: NextRequest) {
       let updated = 0;
       for (const r of recruiters) {
         try {
-          const existing = await db.recruiter.findFirst({ where: { agentCode: r.agentCode } });
+          const existing = await db.recruiter.findFirst({ where: { year, agentCode: r.agentCode } });
           if (existing) {
             await db.recruiter.update({ where: { id: existing.id }, data: r });
             updated++;
@@ -161,6 +167,7 @@ export async function POST(request: NextRequest) {
       const data = members
         .filter((m) => m.agentCode && m.agentName)
         .map((m) => ({
+          year,
           nhom: m.nhom || '',
           agentCode: m.agentCode,
           agentName: m.agentName,
@@ -178,7 +185,7 @@ export async function POST(request: NextRequest) {
       let updated = 0;
       for (const item of data) {
         try {
-          const existing = await db.recruiter.findFirst({ where: { agentCode: item.agentCode } });
+          const existing = await db.recruiter.findFirst({ where: { year, agentCode: item.agentCode } });
           if (existing) {
             await db.recruiter.update({ where: { id: existing.id }, data: item });
             updated++;
@@ -207,6 +214,7 @@ export async function POST(request: NextRequest) {
 
     const recruiter = await db.recruiter.create({
       data: {
+        year,
         nhom: nhom || '',
         agentCode,
         agentName,
@@ -224,9 +232,10 @@ export async function POST(request: NextRequest) {
 }
 
 // DELETE /api/recruiters - Delete all
-export async function DELETE() {
+export async function DELETE(request: NextRequest) {
   try {
-    await db.recruiter.deleteMany();
+    const year = Number(request.nextUrl.searchParams.get('year')) === 2027 ? 2027 : 2026;
+    await db.recruiter.deleteMany({ where: { year } });
     return NextResponse.json({ message: 'Đã xóa toàn bộ danh sách người tuyển dụng' });
   } catch (error) {
     console.error('Error deleting recruiters:', error);

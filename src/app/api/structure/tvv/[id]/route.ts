@@ -18,7 +18,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   try {
     const { id } = await params;
     const body = await req.json();
-    const existing = await db.tVVStruct.findUniqueOrThrow({ where: { id }, select: { agentCode: true } });
+    const existing = await db.tVVStruct.findUniqueOrThrow({ where: { id }, select: { agentCode: true, year: true } });
     const data: Record<string, unknown> = {};
     if (body.agentCode !== undefined) data.agentCode = body.agentCode;
     if (body.agentName !== undefined) data.agentName = body.agentName;
@@ -29,8 +29,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     if (body.note !== undefined) data.note = body.note;
     const item = await db.tVVStruct.update({ where: { id }, data });
     const nextCode = String(body.agentCode ?? existing.agentCode);
-    if (nextCode !== existing.agentCode) await removeTVVStructureNote(existing.agentCode);
-    if (body.ghiChu !== undefined) await setTVVStructureNote(nextCode, body.ghiChu);
+    if (nextCode !== existing.agentCode) await removeTVVStructureNote(existing.agentCode, existing.year);
+    if (body.ghiChu !== undefined) await setTVVStructureNote(nextCode, body.ghiChu, existing.year);
     return NextResponse.json({ ...item, ghiChu: body.ghiChu ?? '' });
   } catch (error) {
     console.error('PATCH /api/structure/tvv/[id] error:', error);
@@ -41,8 +41,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const deleted = await db.tVVStruct.delete({ where: { id }, select: { agentCode: true } });
-    await removeTVVStructureNote(deleted.agentCode);
+    const deleted = await db.tVVStruct.delete({ where: { id }, select: { agentCode: true, year: true } });
+    await removeTVVStructureNote(deleted.agentCode, deleted.year);
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error('DELETE /api/structure/tvv/[id] error:', error);

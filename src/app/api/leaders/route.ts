@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
-    const leaders = await db.leaderInfo.findMany({ orderBy: { agentName: 'asc' } });
+    const year = Number(request.nextUrl.searchParams.get('year')) === 2027 ? 2027 : 2026;
+    const leaders = await db.leaderInfo.findMany({ where: { year }, orderBy: { agentName: 'asc' } });
     return NextResponse.json(leaders);
   } catch (error) {
     console.error('GET /api/leaders error:', error);
@@ -14,6 +15,7 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
+    const year = Number(req.nextUrl.searchParams.get('year') || body?.year) === 2027 ? 2027 : 2026;
 
     // Bulk import mode (array of leaders)
     if (Array.isArray(body)) {
@@ -43,12 +45,12 @@ export async function POST(req: NextRequest) {
       for (const item of data) {
         if (!item.agentCode) continue;
         try {
-          const existing = await db.leaderInfo.findFirst({ where: { agentCode: item.agentCode } });
+          const existing = await db.leaderInfo.findFirst({ where: { year, agentCode: item.agentCode } });
           if (existing) {
             await db.leaderInfo.update({ where: { id: existing.id }, data: item });
             updated++;
           } else {
-            await db.leaderInfo.create({ data: item });
+            await db.leaderInfo.create({ data: { ...item, year } });
             created++;
           }
         } catch {
@@ -61,6 +63,7 @@ export async function POST(req: NextRequest) {
     // Single create mode
     const leader = await db.leaderInfo.create({
       data: {
+        year,
         agentCode: body.agentCode || '',
         agentName: body.agentName || '',
         position: body.position || '',

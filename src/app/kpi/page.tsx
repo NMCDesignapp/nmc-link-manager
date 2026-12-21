@@ -2758,6 +2758,9 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
   flex-direction: column;
   animation: kpiEmbedIn .22s ease-out;
 }
+@supports (padding-top: env(safe-area-inset-top)) {
+  .kpi-embed-overlay { padding-top: env(safe-area-inset-top); }
+}
 @keyframes kpiEmbedIn { from { opacity: 0; } to { opacity: 1; } }
 .kpi-embed-header {
   flex-shrink: 0;
@@ -2891,8 +2894,8 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
   background: #0a1424;
 }
 @media (max-width: 480px) {
-  .kpi-embed-header { height: 44px; padding: 0 8px; gap: 6px; }
-  .kpi-embed-back { height: 30px; padding: 0 10px 0 6px; font-size: 11px; }
+  .kpi-embed-header { height: 44px; min-height: 44px; padding: 0 8px; gap: 6px; }
+  .kpi-embed-back { height: 38px; min-width: 44px; padding: 0 10px 0 6px; font-size: 11px; }
   .kpi-embed-back span { display: none; }
   .kpi-embed-back::after { content: 'Quay lại'; font-size: 11px; font-weight: 800; }
   .kpi-embed-title { font-size: 12px; gap: 4px; }
@@ -5554,7 +5557,18 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   const CUR_YEAR = NOW.getFullYear();
   const CUR_MONTH = String(NOW.getMonth() + 1).padStart(2, '0');
   // Năm đang xem trong Kế hoạch khung — cho phép xem trước 2027, không ảnh hưởng dữ liệu 2026.
-  const [calYear, setCalYear] = useState(CUR_YEAR);
+  const [calYear, setCalYear] = useState<2026 | 2027>(() => {
+    if (typeof window === 'undefined') return CUR_YEAR === 2027 ? 2027 : 2026;
+    const requestedYear = Number(new URLSearchParams(window.location.search).get('year'));
+    return requestedYear === 2027 ? 2027 : 2026;
+  });
+  const selectYear = useCallback((year: 2026 | 2027) => {
+    setCalYear(year);
+    const url = new URL(window.location.href);
+    url.searchParams.set('year', String(year));
+    window.history.replaceState({}, '', url.toString());
+  }, []);
+  const readYearPlanSetting = useCallback((key: string) => onlineSettings[calYear === 2026 ? key : `nmc-year-${calYear}:${key}`] || '', [onlineSettings, calYear]);
 
   /* Fetch data — dùng dữ liệu đã preload từ AppDataContext (load 1 lần khi app mở).
      Trang KPI chỉ đọc context, không tự fetch lại khi mount. */
@@ -5784,11 +5798,42 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
 
   /* Structure AD/Phong/BanNhom/TVV — đọc từ context */
   useEffect(() => {
+    if (calYear !== CUR_YEAR) return;
     setAdStructList(appData.structureAd || []);
     setPhongStructList(appData.structurePhong || []);
     setBanNhomStructList(appData.structureBanNhom || []);
     setTvvStructList(appData.structureTvv || []);
-  }, [appData.structureAd, appData.structurePhong, appData.structureBanNhom, appData.structureTvv, dataVersion]);
+  }, [appData.structureAd, appData.structurePhong, appData.structureBanNhom, appData.structureTvv, dataVersion, calYear, CUR_YEAR]);
+
+  useEffect(() => {
+    let current = true;
+    const loadSelectedYear = async () => {
+      try {
+        const [allResponse, phongResponse, adResponse, banNhomResponse] = await Promise.all([
+          fetch(`/api/quan-ly/all?year=${calYear}`, { cache: 'no-store' }),
+          fetch(`/api/structure/phong?year=${calYear}`, { cache: 'no-store' }),
+          fetch(`/api/structure/ad?year=${calYear}`, { cache: 'no-store' }),
+          fetch(`/api/structure/bannhom?year=${calYear}`, { cache: 'no-store' }),
+        ]);
+        const [all, phong, ad, banNhom] = await Promise.all([
+          allResponse.ok ? allResponse.json() : null,
+          phongResponse.ok ? phongResponse.json() : [],
+          adResponse.ok ? adResponse.json() : [],
+          banNhomResponse.ok ? banNhomResponse.json() : [],
+        ]);
+        if (!current) return;
+        if (all) setRawData({ contracts: all.contracts || [], staff: all.staff || [], revenue: all.revenue || [], leaders: all.leaders || [] });
+        setTvvStructList(all?.tvvStruct || []);
+        setPhongStructList(Array.isArray(phong) ? phong : []);
+        setAdStructList(Array.isArray(ad) ? ad : []);
+        setBanNhomStructList(Array.isArray(banNhom) ? banNhom : []);
+      } catch (error) {
+        console.error('[KPI] Không tải được dữ liệu năm đã chọn', error);
+      }
+    };
+    void loadSelectedYear();
+    return () => { current = false; };
+  }, [calYear]);
 
   /* Fetch calendar events — cache theo tháng, chỉ prefetch tháng hiện tại. */
   const loadCalendarMonth = useCallback((month: string, force = false): Promise<CalendarEvent[]> => {
@@ -6126,7 +6171,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
     if (!rawData) return null;
     const { contracts, staff, revenue } = rawData;
 
-    const currentYear = CUR_YEAR;
+    const currentYear = calYear;
     // Filter contracts for current year using getDoanhSoMonth (same as quan-ly)
     const yearContracts = contracts.filter(c => {
       const d = getDoanhSoMonth(c);
@@ -6144,7 +6189,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
     // AD plan = Σ 12 monthly values (keys: nmc-kh-ad-${maAD}-t01..t12)
     const readAdMonthlyPlan = (maAD: string, month: number): number => {
       const mm = String(month).padStart(2, '0');
-      return parseFloat(onlineSettings[`nmc-kh-ad-${maAD}-t${mm}`] || '0') || 0;
+      return parseFloat(readYearPlanSetting(`nmc-kh-ad-${maAD}-t${mm}`) || '0') || 0;
     };
     const readAdAnnualPlan = (maAD: string): number => {
       let sum = 0;
@@ -6164,7 +6209,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
       let k = 0;
       periodMonths.forEach(m => {
         const mm = String(m).padStart(2, '0');
-        const ratio = parseFloat(onlineSettings[`nmc-kh-ratio-${mm}`] || '0') || 0;
+        const ratio = parseFloat(readYearPlanSetting(`nmc-kh-ratio-${mm}`) || '0') || 0;
         if (ratio > 0) k += annualKh * ratio / 100;
       });
       return k;
@@ -6385,7 +6430,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
     };
 
     return { total, phongs, periodContracts };
-  }, [rawData, overviewPeriod, onlineSettings, adStructList, phongStructList, banNhomStructList, tvvStructList]);
+  }, [rawData, overviewPeriod, onlineSettings, readYearPlanSetting, adStructList, phongStructList, banNhomStructList, tvvStructList, calYear]);
 
   /* Compute detail data */
   const detailData = useMemo(() => {
@@ -6405,7 +6450,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
     // Get period contracts using getDoanhSoMonth (same as main dashboard)
     const yearContracts = contracts.filter(c => {
       const d = getDoanhSoMonth(c);
-      return !isNaN(d.getTime()) && d.getFullYear() === CUR_YEAR;
+      return !isNaN(d.getTime()) && d.getFullYear() === calYear;
     });
     const periodContracts = yearContracts.filter(c => {
       const d = getDoanhSoMonth(c);
@@ -6415,7 +6460,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
     // Load BanNhom KH from settings (same as quan-ly)
     const nhomPlans = new Map<string, number>();
     banNhomStructList.forEach(bn => {
-      const val = parseFloat(onlineSettings[`nmc-kh-nhom-${bn.maBanNhom}`] || '0') || 0;
+      const val = parseFloat(readYearPlanSetting(`nmc-kh-nhom-${bn.maBanNhom}`) || '0') || 0;
       nhomPlans.set(bn.maBanNhom, val);
     });
 
@@ -6445,7 +6490,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
           if (annualKh > 0) {
             selectedMonths.forEach(m => {
               const mm = String(m).padStart(2, '0');
-              const ratio = parseFloat(onlineSettings[`nmc-kh-ratio-${mm}`] || '0') || 0;
+              const ratio = parseFloat(readYearPlanSetting(`nmc-kh-ratio-${mm}`) || '0') || 0;
               if (ratio > 0) periodKh += annualKh * ratio / 100;
             });
           }
@@ -6484,7 +6529,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
 
     items.sort((a, b) => b.pct - a.pct);
     return items;
-  }, [rawData, detailMonth, CUR_YEAR, banNhomStructList, adStructList, phongStructList, onlineSettings]);
+  }, [rawData, detailMonth, calYear, banNhomStructList, adStructList, phongStructList, onlineSettings, readYearPlanSetting]);
 
   /* ============= AD detail popup data ============= */
   const adPopupData = useMemo(() => {
@@ -6532,10 +6577,10 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
     const doLonHD = slHD > 0 ? afyp / slHD : 0;
 
     // KH for the same period as the card (annual KH × monthly ratios).
-    const annualKh = parseFloat(onlineSettings[`nmc-kh-nhom-${selectedBN.maBanNhom}`] || '0') || 0;
+    const annualKh = parseFloat(readYearPlanSetting(`nmc-kh-nhom-${selectedBN.maBanNhom}`) || '0') || 0;
     const periodKh = popupMonths.reduce((sum, month) => {
       const mm = String(month).padStart(2, '0');
-      const ratio = parseFloat(onlineSettings[`nmc-kh-ratio-${mm}`] || '0') || 0;
+      const ratio = parseFloat(readYearPlanSetting(`nmc-kh-ratio-${mm}`) || '0') || 0;
       return sum + (ratio > 0 ? annualKh * ratio / 100 : 0);
     }, 0);
     const tlht = periodKh > 0 ? (afyp / periodKh * 100) : 0;
@@ -6545,7 +6590,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
     const tvvMoi = allTvv.filter(t => {
       if (!t.ngayBatDau) return false;
       const d = new Date(t.ngayBatDau);
-      return !isNaN(d.getTime()) && d.getFullYear() === CUR_YEAR;
+      return !isNaN(d.getTime()) && d.getFullYear() === calYear;
     }).length;
     const tvvConLai = allTvv.length - tvvMoi;
     const tvvTtn = allTvv.filter(t => {
@@ -6586,7 +6631,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
     const IP_MONTHS_FIXED = [6, 7, 8, 9, 10, 11, 12];
     const ipYearContracts = rawData.contracts.filter(c => {
       const d = getDoanhSoMonth(c);
-      return !isNaN(d.getTime()) && d.getFullYear() === CUR_YEAR && IP_MONTHS_FIXED.includes(d.getMonth() + 1);
+      return !isNaN(d.getTime()) && d.getFullYear() === calYear && IP_MONTHS_FIXED.includes(d.getMonth() + 1);
     });
     const months37 = IP_MONTHS_FIXED;
     const tvvTable = sortedTvv.map((t, idx) => {
@@ -6633,7 +6678,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
       tvvTable,
       months37,
     };
-  }, [adPopup, adPopupNhom, dashboard, rawData, banNhomStructList, tvvStructList, onlineSettings, CUR_YEAR, view, detailMonth, overviewPeriod]);
+  }, [adPopup, adPopupNhom, dashboard, rawData, banNhomStructList, tvvStructList, onlineSettings, readYearPlanSetting, calYear, view, detailMonth, overviewPeriod]);
 
 
   /* ============= BANCA-PA detail popup data ============= */
@@ -6724,13 +6769,13 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   const chartData = useMemo(() => {
     if (!rawData) return [];
     const months: { month: number; label: string; afyp: number; kh: number }[] = [];
-    const currentYear = new Date().getFullYear();
+    const currentYear = calYear;
 
     // Use adStructList for KH calculation (same as quan-ly)
     // AD plan = Σ 12 monthly values (keys: nmc-kh-ad-${maAD}-t01..t12)
     const chartReadAdMonthlyPlan = (maAD: string, month: number): number => {
       const mm = String(month).padStart(2, '0');
-      return parseFloat(onlineSettings[`nmc-kh-ad-${maAD}-t${mm}`] || '0') || 0;
+      return parseFloat(readYearPlanSetting(`nmc-kh-ad-${maAD}-t${mm}`) || '0') || 0;
     };
     const chartReadAdAnnualPlan = (maAD: string): number => {
       let sum = 0;
@@ -6761,7 +6806,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
       months.push({ month: m, label: `T${m}`, afyp, kh });
     }
     return months;
-  }, [rawData, onlineSettings, adStructList]);
+  }, [rawData, onlineSettings, adStructList, readYearPlanSetting, calYear]);
 
   /* Format ky label */
   const formatKyLabel = (ky: string) => {
@@ -7139,7 +7184,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                 type="button"
                 className="kpi-embed-open"
                 onClick={() => {
-                  const url = kpiSheet === 'link' ? kpiLinkUrl : buildMainUrl(`/quan-ly?sheet=${kpiSheet}&admin=1&from=kpi`);
+                  const url = kpiSheet === 'link' ? kpiLinkUrl : buildMainUrl(`/quan-ly?sheet=${kpiSheet}&admin=1&from=kpi&year=${calYear}`);
                   window.open(url, '_blank', 'noopener,noreferrer');
                 }}
                 aria-label="Mở trong tab mới"
@@ -7163,7 +7208,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
             <iframe
               ref={kpiIframeRef}
               key={kpiSheet}
-              src={kpiSheet === 'link' ? kpiLinkUrl : buildMainUrl('/quan-ly?sheet=' + kpiSheet + (standalone ? '&from=kpi' : '&admin=1&from=kpi'))}
+              src={kpiSheet === 'link' ? kpiLinkUrl : buildMainUrl('/quan-ly?sheet=' + kpiSheet + (standalone ? '&from=kpi' : '&admin=1&from=kpi') + `&year=${calYear}`)}
               title={kpiSheet === 'link' ? kpiLinkTitle : kpiSheet === 'saoviet' ? 'Thi đua' : kpiSheet === 'report' ? 'Chính Sách 2026' : kpiSheet === 'cskk-2026' ? 'Chính Sách Khuyến Khích 2026' : 'CLB Sao Việt'}
               className="kpi-embed-iframe"
               loading="eager"
@@ -8330,7 +8375,9 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                 key={y}
                 type="button"
                 className={`cal-fbtn ${calYear === y ? 'on' : ''}`}
-                onClick={() => setCalYear(y)}
+                onClick={() => {
+                  selectYear(y);
+                }}
                 title={`Xem kế hoạch khung năm ${y}`}
               >
                 {y}

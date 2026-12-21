@@ -5,10 +5,11 @@ import { NextRequest, NextResponse } from 'next/server';
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
+    const year = Number(searchParams.get('year')) === 2027 ? 2027 : 2026;
     const startDate = searchParams.get('startDate');
     const endDate = searchParams.get('endDate');
 
-    const where: Record<string, unknown> = {};
+    const where: Record<string, unknown> = { year };
 
     if (startDate && endDate) {
       where.effectiveDate = {
@@ -83,6 +84,7 @@ function safeDate(v: any): Date | null {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
+    const year = Number(request.nextUrl.searchParams.get('year') || body?.year) === 2027 ? 2027 : 2026;
 
     // Bulk import mode with replace option
     // If body has { contracts: [...], replaceMonths: ["2026-04", "2026-05"] },
@@ -105,6 +107,7 @@ export async function POST(request: NextRequest) {
       const data = contractsArray
         .filter((c: any) => c.contractNumber || c.agentName)
         .map((c: any, i: number) => ({
+          year,
           stt: safeInt(c.stt),
           contractNumber: c.contractNumber || `AUTO_${String(c.agentCode || 'X')}_${String(c.effectiveDate || 'X').replace(/[^a-zA-Z0-9]/g, '')}_${safeFloat(c.pdt10DT)}_${safeFloat(c.afyp)}`,
           agentCode: String(c.agentCode || ''),
@@ -155,15 +158,16 @@ export async function POST(request: NextRequest) {
         if (replaceMonths.length > 0) {
           for (const month of replaceMonths) {
             const [yearStr, monthStr] = month.split('-');
-            const year = parseInt(yearStr);
+            const monthYear = parseInt(yearStr);
             const m = parseInt(monthStr);
-            if (isNaN(year) || isNaN(m)) continue;
+            if (isNaN(monthYear) || isNaN(m)) continue;
             
-            const startDate = new Date(Date.UTC(year, m - 1, 1));
-            const endDate = new Date(Date.UTC(year, m, 1)); // first day of next month
+            const startDate = new Date(Date.UTC(monthYear, m - 1, 1));
+            const endDate = new Date(Date.UTC(monthYear, m, 1)); // first day of next month
             
             const delResult = await tx.contract.deleteMany({
               where: {
+                year,
                 effectiveDate: {
                   gte: startDate,
                   lt: endDate,
@@ -181,7 +185,7 @@ export async function POST(request: NextRequest) {
         let errorCount = 0;
         for (let i = 0; i < data.length; i++) {
           try {
-            const existing = await tx.contract.findFirst({ where: { contractNumber: data[i].contractNumber } });
+            const existing = await tx.contract.findFirst({ where: { year, contractNumber: data[i].contractNumber } });
             if (existing) {
               await tx.contract.update({ where: { id: existing.id }, data: data[i] });
               updatedCount++;
@@ -227,6 +231,7 @@ export async function POST(request: NextRequest) {
 
     const contract = await db.contract.create({
       data: {
+        year,
         stt: safeInt(stt),
         contractNumber: contractNumber || 'HD_' + Date.now(),
         agentCode: agentCode || '',

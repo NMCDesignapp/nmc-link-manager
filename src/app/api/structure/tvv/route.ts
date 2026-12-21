@@ -47,11 +47,12 @@ function datesEqual(a: Date | null, b: Date | null): boolean {
 }
 
 // GET /api/structure/tvv
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
+    const year = Number(request.nextUrl.searchParams.get('year')) === 2027 ? 2027 : 2026;
     const [list, notes] = await Promise.all([
-      db.tVVStruct.findMany({ orderBy: { agentName: 'asc' }, select: tvvSelect }),
-      getTVVStructureNotes(),
+      db.tVVStruct.findMany({ where: { year }, orderBy: { agentName: 'asc' }, select: tvvSelect }),
+      getTVVStructureNotes(year),
     ]);
     return NextResponse.json(list.map(item => ({ ...item, ghiChu: notes[item.agentCode] || '' })));
   } catch (error) {
@@ -65,6 +66,7 @@ export async function GET() {
 // ?upsert=true → cập nhật thông minh: giữ nguyên nếu không đổi, cập nhật nếu thay đổi, thêm mới nếu chưa có, xoá nếu không còn trong DS mới
 export async function POST(request: NextRequest) {
   try {
+    const year = Number(request.nextUrl.searchParams.get('year')) === 2027 ? 2027 : 2026;
     const replaceAll = request.nextUrl.searchParams.get('replaceAll') === 'true';
     const upsertMode = request.nextUrl.searchParams.get('upsert') === 'true';
     const body = await request.json();
@@ -100,6 +102,7 @@ export async function POST(request: NextRequest) {
     // Batch mode (array) — with duplicate agentCode check
     if (Array.isArray(body)) {
       const records = body.filter((r: any) => getValFlex(r, 'agentCode', 'Mã TVV', 'ma tvv', 'ma so', 'ma dl') && getValFlex(r, 'agentName', 'Tên TVV', 'ho ten', 'ten', 'ten tvv')).map((r: any) => ({
+        year,
         agentCode: getValFlex(r, 'agentCode', 'Mã TVV', 'ma tvv', 'ma so', 'ma dl'),
         agentName: getValFlex(r, 'agentName', 'Tên TVV', 'ho ten', 'ten', 'ten tvv'),
         maBanNhom: getValFlex(r, 'maBanNhom', 'Mã Ban/Nhóm', 'Mã nhóm', 'ma ban nhom', 'ma nhom', 'ma ban/nhom') || '',
@@ -124,7 +127,7 @@ export async function POST(request: NextRequest) {
       // ═══════════════════════════════════════════
       if (upsertMode) {
         // Lấy toàn bộ TVV hiện tại trong DB
-        const existingList = await db.tVVStruct.findMany({ select: tvvSelect });
+        const existingList = await db.tVVStruct.findMany({ where: { year }, select: tvvSelect });
         const existingMap = new Map(existingList.map(t => [t.agentCode, t]));
 
         let created = 0;
@@ -144,7 +147,7 @@ export async function POST(request: NextRequest) {
         const batchSize = 500;
         for (let i = 0; i < toDeleteIds.length; i += batchSize) {
           const batchIds = toDeleteIds.slice(i, i + batchSize);
-          await db.tVVStruct.deleteMany({ where: { id: { in: batchIds } } });
+          await db.tVVStruct.deleteMany({ where: { year, id: { in: batchIds } } });
         }
 
         // Duyệt qua từng record trong DS mới
@@ -210,11 +213,11 @@ export async function POST(request: NextRequest) {
       // REPLACE ALL MODE: Xoá hết rồi nhập lại (legacy)
       // ═══════════════════════════════════════════
       if (replaceAll) {
-        await db.tVVStruct.deleteMany({});
+        await db.tVVStruct.deleteMany({ where: { year } });
       } else {
         // Check for duplicate agentCode against existing DB records
         const existingTVV = await db.tVVStruct.findMany({
-          where: { agentCode: { in: batchCodes } },
+          where: { year, agentCode: { in: batchCodes } },
           select: { agentCode: true },
         });
         if (existingTVV.length > 0) {
@@ -247,11 +250,11 @@ export async function POST(request: NextRequest) {
     if (!agentCode || !agentName) return NextResponse.json({ error: 'Vui lòng nhập mã TVV và tên TVV' }, { status: 400 });
 
     const item = await db.tVVStruct.upsert({
-      where: { agentCode },
+      where: { year_agentCode: { year, agentCode } },
       update: { agentName, maBanNhom: maBanNhom || '', chucVu: chucVu || '', ngayBatDau: safeDate(ngayBatDau), maTVVTuyendung: maTVVTuyendung || '', note: note || '' },
-      create: { agentCode, agentName, maBanNhom: maBanNhom || '', chucVu: chucVu || '', ngayBatDau: safeDate(ngayBatDau), maTVVTuyendung: maTVVTuyendung || '', note: note || '' },
+      create: { year, agentCode, agentName, maBanNhom: maBanNhom || '', chucVu: chucVu || '', ngayBatDau: safeDate(ngayBatDau), maTVVTuyendung: maTVVTuyendung || '', note: note || '' },
     });
-    await setTVVStructureNote(agentCode, ghiChu || '');
+    await setTVVStructureNote(agentCode, ghiChu || '', year);
     return NextResponse.json({ ...item, ghiChu: ghiChu || '' }, { status: 201 });
   } catch (error: any) {
     if (error?.code === 'P2002') return NextResponse.json({ error: 'Mã TVV đã tồn tại' }, { status: 409 });
@@ -262,19 +265,19 @@ export async function POST(request: NextRequest) {
 
 // DELETE /api/structure/tvv
 // ?id=xxx → xóa 1 record
-// ?deleteAll=true → xóa tất cả
+// ?deleteAll=true → xóa danh sách của năm đang chọn
 export async function DELETE(request: NextRequest) {
   try {
+    const year = Number(request.nextUrl.searchParams.get('year')) === 2027 ? 2027 : 2026;
     const deleteAll = request.nextUrl.searchParams.get('deleteAll');
     if (deleteAll === 'true') {
-      const result = await db.tVVStruct.deleteMany({});
-      await saveTVVStructureNotes({});
+      const result = await db.tVVStruct.deleteMany({ where: { year } });
       return NextResponse.json({ success: true, deleted: result.count });
     }
     const id = request.nextUrl.searchParams.get('id');
     if (!id) return NextResponse.json({ error: 'Thiếu id' }, { status: 400 });
-    const deleted = await db.tVVStruct.delete({ where: { id }, select: { agentCode: true } });
-    await removeTVVStructureNote(deleted.agentCode);
+    const deleted = await db.tVVStruct.deleteMany({ where: { id, year } });
+    if (!deleted.count) return NextResponse.json({ error: 'Không tìm thấy TVV trong năm đang chọn' }, { status: 404 });
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error('Error deleting TVV:', error);

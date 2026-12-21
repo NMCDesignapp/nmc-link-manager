@@ -14,9 +14,11 @@ function safeDate(v: any): Date | null {
 }
 
 // GET /api/staff - List all staff members
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
+    const year = Number(request.nextUrl.searchParams.get('year')) === 2027 ? 2027 : 2026;
     const staff = await db.staff.findMany({
+      where: { year },
       select: {
         id: true, nhom: true, maNhom: true, agentCode: true, agentName: true,
         position: true, startDate: true,
@@ -39,6 +41,7 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
+    const year = Number(request.nextUrl.searchParams.get('year') || body?.year) === 2027 ? 2027 : 2026;
     const { members } = body as {
       members?: Array<{
         nhom?: string;
@@ -55,6 +58,7 @@ export async function POST(request: NextRequest) {
       const staffData = members
         .filter((m) => m.agentCode && m.agentName)
         .map((m) => ({
+          year,
           nhom: m.nhom || '',
           maNhom: m.maNhom || '',
           agentCode: m.agentCode,
@@ -85,7 +89,7 @@ export async function POST(request: NextRequest) {
       // Step 2: Update existing records individually (only those that were skipped)
       const existingCodes = new Set(
         (await db.staff.findMany({
-          where: { agentCode: { in: staffData.map(d => d.agentCode) } },
+          where: { year, agentCode: { in: staffData.map(d => d.agentCode) } },
           select: { agentCode: true },
         })).map(s => s.agentCode)
       );
@@ -95,7 +99,7 @@ export async function POST(request: NextRequest) {
       for (const item of itemsToUpdate) {
         try {
           await db.staff.update({
-            where: { agentCode: item.agentCode },
+            where: { year_agentCode: { year, agentCode: item.agentCode } },
             data: { nhom: item.nhom, maNhom: item.maNhom, agentName: item.agentName, position: item.position, startDate: item.startDate },
           });
           updated++;
@@ -129,7 +133,7 @@ export async function POST(request: NextRequest) {
     }
 
     const staff = await db.staff.upsert({
-      where: { agentCode },
+      where: { year_agentCode: { year, agentCode } },
       update: {
         nhom: nhom || '',
         maNhom: maNhom || '',
@@ -138,6 +142,7 @@ export async function POST(request: NextRequest) {
         startDate: safeDate(startDate),
       },
       create: {
+        year,
         nhom: nhom || '',
         maNhom: maNhom || '',
         agentCode,
@@ -164,9 +169,10 @@ export async function POST(request: NextRequest) {
 }
 
 // DELETE /api/staff - Delete all staff
-export async function DELETE() {
+export async function DELETE(request: NextRequest) {
   try {
-    await db.staff.deleteMany();
+    const year = Number(request.nextUrl.searchParams.get('year')) === 2027 ? 2027 : 2026;
+    await db.staff.deleteMany({ where: { year } });
     return NextResponse.json({ message: 'Đã xóa toàn bộ danh sách nhân sự' });
   } catch (error) {
     console.error('Error deleting staff:', error);

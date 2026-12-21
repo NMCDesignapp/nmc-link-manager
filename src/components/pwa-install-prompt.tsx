@@ -15,21 +15,28 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 const INSTALL_STORAGE_KEY = 'nmc-pwa-installed'
+const INSTALL_PROMPT_SEEN_KEY = 'nmc-pwa-install-prompt-dismissed'
 
 export function PwaInstallPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null)
   const [showPrompt, setShowPrompt] = useState(false)
   const [isInstalled, setIsInstalled] = useState(false)
   const [showManualGuide, setShowManualGuide] = useState(false)
+  const [showFloatingInstall, setShowFloatingInstall] = useState(false)
   const { settings } = useSettings()
   const neonColor = settings.neon_color || '#00ff88'
 
   useEffect(() => {
+    const isQuickLinkPage = window.location.pathname === '/kpi' && new URLSearchParams(window.location.search).get('from') === 'link'
+    if (isQuickLinkPage) return
+
     // Check localStorage first for persistent install state
     const storedInstalled = localStorage.getItem(INSTALL_STORAGE_KEY)
+    const promptAlreadySeen = localStorage.getItem(INSTALL_PROMPT_SEEN_KEY) === 'true'
     if (storedInstalled === 'true') {
       setIsInstalled(true)
     }
+    setShowFloatingInstall(false)
 
     // Check if already running in standalone mode (installed PWA)
     if (window.matchMedia('(display-mode: standalone)').matches) {
@@ -59,8 +66,10 @@ export function PwaInstallPrompt() {
     const handler = (e: Event) => {
       e.preventDefault()
       setDeferredPrompt(e as BeforeInstallPromptEvent)
-      // Show prompt after a short delay so user sees the app first
-      setTimeout(() => setShowPrompt(true), 3000)
+      // Offer installation only on the first visit; dismissal is remembered.
+      if (localStorage.getItem(INSTALL_PROMPT_SEEN_KEY) !== 'true') {
+        setShowPrompt(true)
+      }
     }
 
     window.addEventListener('beforeinstallprompt', handler)
@@ -102,10 +111,13 @@ export function PwaInstallPrompt() {
 
   const handleDismiss = useCallback(() => {
     setShowPrompt(false)
+    localStorage.setItem(INSTALL_PROMPT_SEEN_KEY, 'true')
   }, [])
 
   const handleManualGuideDismiss = useCallback(() => {
     setShowManualGuide(false)
+    setShowFloatingInstall(false)
+    localStorage.setItem(INSTALL_PROMPT_SEEN_KEY, 'true')
   }, [])
 
   // Don't render if already installed
@@ -331,9 +343,9 @@ export function PwaInstallPrompt() {
         )}
       </AnimatePresence>
 
-      {/* Floating install button - always visible when not installed, opens manual guide on iOS */}
+      {/* Offer a manual install guide once; keep the page clear afterward. */}
       <AnimatePresence>
-        {!isInstalled && !showPrompt && !showManualGuide && (
+        {!isInstalled && showFloatingInstall && !showPrompt && !showManualGuide && (
           <motion.div
             className="fixed bottom-4 right-4 z-[80]"
             initial={{ opacity: 0, scale: 0 }}
@@ -383,7 +395,7 @@ export function PwaInstallPrompt() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 3 }}
             >
-              Cài đặt app
+              Cài đặt ứng dụng
             </motion.div>
           </motion.div>
         )}
