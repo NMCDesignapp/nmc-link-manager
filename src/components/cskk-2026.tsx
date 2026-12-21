@@ -101,8 +101,6 @@ export function Cskk2026({ contracts, leaders, tvvMembers, groups }: Props) {
     XLSX.writeFile(workbook, `${kind === 'leader' ? 'CSKK-TB-TN' : 'CSKK-TVV'}-2026.xlsx`);
   };
 
-  if (openingProgram) return <ProgramLoading message="Đang tải dữ liệu chính sách khuyến khích..." tone="teal" />;
-
   if (!kind) {
     return (
       <section className="h-full overflow-auto p-2 text-white" data-cskk-2026>
@@ -129,7 +127,8 @@ export function Cskk2026({ contracts, leaders, tvvMembers, groups }: Props) {
 
   const item = programInfo[kind];
   return (
-    <section className="flex h-full min-h-0 flex-col gap-0 bg-slate-950 p-2 text-slate-900 md:gap-2" data-cskk-2026>
+    <section className="relative flex h-full min-h-0 flex-col gap-0 bg-slate-950 p-2 text-slate-900 md:gap-2" data-cskk-2026>
+      {openingProgram && <ProgramLoading message="Đang tải dữ liệu chính sách khuyến khích..." tone="teal" overlay />}
       <div className="grid flex-shrink-0 gap-0 md:grid-cols-2 md:gap-2">
         <div className="relative flex aspect-video items-center justify-center overflow-hidden border border-slate-600 bg-slate-900 md:h-[220px] md:aspect-auto">
           {/* eslint-disable-next-line @next/next/no-img-element */}<img src={item.poster} alt={`Poster ${item.label}`} className="h-full w-full object-fill" />
