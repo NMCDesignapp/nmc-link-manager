@@ -1,15 +1,20 @@
 import type { ReactNode } from 'react'
 
 const KPI_MOBILE_HEADER_OVERRIDES = `
-/* nmc-unified-tech-background-v3 */
-/* Nền độ phân giải cao dành riêng cho KPI; giữ nguyên các surface nội dung. */
+/* nmc-unified-tech-background-v4 */
+/* Nền KPI: gradient tối phẳng, không họa tiết, để số liệu đọc rõ. */
+:root {
+  --nmc-kpi-bg-image:
+    radial-gradient(1200px 700px at 50% -14%, rgba(56, 189, 248, .10), transparent 68%),
+    radial-gradient(900px 620px at 96% 0%, rgba(45, 212, 191, .06), transparent 70%),
+    linear-gradient(180deg, #081422 0%, #071019 48%, #050b13 100%);
+}
+
 html,
 body {
   min-height: 100%;
-  background-color: #050a12;
-  background-image:
-    linear-gradient(180deg, rgba(2, 7, 15, .10), rgba(2, 7, 15, .04) 42%, rgba(2, 7, 15, .16)),
-    url('/nmc-tech-bg-v3.webp');
+  background-color: #060d18;
+  background-image: var(--nmc-kpi-bg-image);
   background-repeat: no-repeat;
   background-position: center top;
   background-size: cover;
@@ -19,10 +24,8 @@ body {
 html body .kpi-app.kpi-app {
   min-height: 100vh;
   isolation: isolate;
-  background-color: #050a12 !important;
-  background-image:
-    linear-gradient(180deg, rgba(2, 7, 15, .10), rgba(2, 7, 15, .04) 42%, rgba(2, 7, 15, .16)),
-    url('/nmc-tech-bg-v3.webp') !important;
+  background-color: #060d18 !important;
+  background-image: var(--nmc-kpi-bg-image) !important;
   background-repeat: no-repeat !important;
   background-position: center center !important;
   background-size: cover !important;
@@ -43,10 +46,8 @@ html body .kpi-app.kpi-app > .app-wrap::before {
 
 html body [aria-label="Đang tải dữ liệu KPI"],
 html body [aria-label="Tải dữ liệu gặp lỗi"] {
-  background-color: #050a12 !important;
-  background-image:
-    linear-gradient(180deg, rgba(2, 7, 15, .10), rgba(2, 7, 15, .04) 42%, rgba(2, 7, 15, .16)),
-    url('/nmc-tech-bg-v3.webp') !important;
+  background-color: #060d18 !important;
+  background-image: var(--nmc-kpi-bg-image) !important;
   background-repeat: no-repeat !important;
   background-position: center top !important;
   background-size: cover !important;
@@ -57,10 +58,8 @@ html body .kpi-app.kpi-app .kpi-embed-overlay,
 html body .kpi-app.kpi-app .kpi-embed-body,
 html body .kpi-app.kpi-app .kpi-embed-iframe,
 html body .kpi-app.kpi-app .kpi-embed-loader {
-  background-color: #050a12 !important;
-  background-image:
-    linear-gradient(180deg, rgba(2, 7, 15, .12), rgba(2, 7, 15, .05) 42%, rgba(2, 7, 15, .18)),
-    url('/nmc-tech-bg-v3.webp') !important;
+  background-color: #060d18 !important;
+  background-image: var(--nmc-kpi-bg-image) !important;
   background-repeat: no-repeat !important;
   background-position: center center !important;
   background-size: cover !important;
@@ -114,10 +113,8 @@ html body .kpi-app.kpi-app .kpi-embed-loader {
 @media (max-width: 720px) {
   html,
   body {
-    background-color: #050a12 !important;
-    background-image:
-      linear-gradient(180deg, rgba(2, 7, 15, .10), rgba(2, 7, 15, .04) 42%, rgba(2, 7, 15, .16)),
-      url('/nmc-tech-bg-v3.webp') !important;
+    background-color: #060d18 !important;
+    background-image: var(--nmc-kpi-bg-image) !important;
     background-repeat: no-repeat !important;
     background-position: center top !important;
     background-size: cover !important;
