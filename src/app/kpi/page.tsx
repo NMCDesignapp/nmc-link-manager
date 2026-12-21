@@ -4034,7 +4034,7 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
   .kpi-app .split-center > .kpi-info-section { grid-column: 1 / -1 !important; grid-row: 4 !important; height: 100% !important; min-height: 0 !important; display: flex; flex-direction: column; }
   .kpi-app .kpi-info-grid { min-height: 0; flex: 1 1 auto; grid-template-columns: minmax(0, 1fr); align-content: start; overflow: auto; gap: 8px; }
   .kpi-app .kpi-info-section .kpi-contest-notice { flex: 0 0 auto; }
-  .kpi-app .kpi-info-plan { width: 75%; margin-left: auto; flex: 0 0 auto; }
+  .kpi-app .kpi-info-plan { width: 100%; margin-left: 0; flex: 0 0 auto; }
   .kpi-app .split-center > .daily-news { grid-column: 2 !important; grid-row: 5 !important; height: 100% !important; min-height: 0 !important; margin: 0 !important; }
   .kpi-app .split-center > .daily-news .daily-news-grid { flex: 1 1 auto; align-content: start; overflow: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
