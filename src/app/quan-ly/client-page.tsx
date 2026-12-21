@@ -12669,13 +12669,39 @@ export default function QuanLyPage() {
   };
 
   const renderSheet = () => {
-    const content = renderActiveSheet();
-    if (!isLoading) return content;
+    if (!isLoading) return renderActiveSheet();
     const tone = activeSheet === 'report' ? 'emerald' : activeSheet === 'saoviet' ? 'amber' : activeSheet === 'clb-saoviet' ? 'blue' : 'teal';
     if (!isInIframe) return <ProgramLoading message={loadingMessage} tone={tone} />;
+    const policyItem = activeSheet === 'report' && policyOpen ? POLICY_ITEMS.find(item => item.key === policyOpen) : null;
+    const saovietItem = activeSheet === 'saoviet' && saovietOpen && !saovietOpen.startsWith('saved-')
+      ? SAOVIET_ITEMS.find(item => item.key === saovietOpen)
+      : null;
+    const clbItem = activeSheet === 'clb-saoviet' && clbsvOpen && !clbsvOpen.startsWith('saved-')
+      ? CLBSV_ITEMS.find(item => item.key === clbsvOpen)
+      : null;
+    const savedId = activeSheet === 'saoviet' ? saovietOpen?.replace(/^saved-/, '') : activeSheet === 'clb-saoviet' ? clbsvOpen?.replace(/^saved-/, '') : '';
+    const savedProgram = savedId ? savedContestsList.find(contest => contest.id === savedId) : null;
+    const detailTitle = policyItem?.label || saovietItem?.label || clbItem?.label || savedProgram?.title || (activeSheet === 'cskk-2026' ? 'CHÍNH SÁCH KHUYẾN KHÍCH 2026' : 'Đang mở chương trình');
+    const posterUrl = (policyItem && policyImageLinks[policyItem.key])
+      || (saovietItem && saovietPosters[saovietItem.key])
+      || (clbItem && clbsvPosters[clbItem.key])
+      || savedProgram?.posterUrl
+      || '';
     return (
-      <div className="relative min-h-full overflow-hidden">
-        <div className="min-h-full blur-[3px] opacity-70 pointer-events-none select-none" aria-hidden="true">{content}</div>
+      <div className="relative flex min-h-full flex-col gap-2 overflow-hidden bg-slate-950 p-2">
+        <div className="pointer-events-none flex min-h-full flex-1 select-none flex-col gap-2 opacity-70 blur-[3px]" aria-hidden="true">
+          <div className="relative h-[34vh] min-h-32 max-h-64 overflow-hidden rounded-lg border border-slate-500 bg-slate-900">
+            {posterUrl ? <img src={posterUrl} alt="" className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center bg-gradient-to-br from-slate-800 to-slate-950 text-sm font-black tracking-widest text-slate-400">{detailTitle}</div>}
+          </div>
+          <div className="rounded-lg border border-slate-500 bg-slate-800/90 p-2">
+            <div className="mb-2 h-4 w-44 max-w-full rounded bg-slate-500/60" />
+            <div className="grid grid-cols-2 gap-2"><div className="h-9 rounded bg-slate-600/60" /><div className="h-9 rounded bg-slate-600/60" /></div>
+          </div>
+          <div className="min-h-40 flex-1 overflow-hidden rounded-lg border border-slate-400 bg-white p-2">
+            <div className="mb-2 h-7 rounded bg-slate-200" />
+            {Array.from({ length: 7 }, (_, index) => <div key={index} className="mb-2 h-6 rounded bg-slate-100" />)}
+          </div>
+        </div>
         <ProgramLoading message={loadingMessage} tone={tone} overlay />
       </div>
     );

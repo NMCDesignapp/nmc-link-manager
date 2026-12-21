@@ -8,8 +8,9 @@ const templatePath = path.join(root, 'src', 'app', 'kpi', 'template.tsx');
 const OLD_MARKERS = [
   '/* nmc-unified-tech-background-v1 */',
   '/* nmc-unified-tech-background-v2 */',
+  '/* nmc-unified-tech-background-v3 */',
 ];
-const MARKER = '/* nmc-unified-tech-background-v3 */';
+const MARKER = '/* nmc-unified-tech-background-v4 */';
 const CONTINUITY_MARKER = '/* nmc-kpi-background-continuity-v1 */';
 
 const ROOT_BACKGROUND = `html,
@@ -18,7 +19,7 @@ body {
   background-color: #050a12;
   background-image:
     linear-gradient(180deg, rgba(2, 7, 15, .10), rgba(2, 7, 15, .04) 42%, rgba(2, 7, 15, .16)),
-    url('/nmc-tech-bg-v3.webp');
+    url('/kpi-tech-bg.webp');
   background-repeat: no-repeat;
   background-position: center top;
   background-size: cover;
@@ -26,7 +27,7 @@ body {
 }`;
 
 const CONTINUITY_RULES = `${CONTINUITY_MARKER}
-/* Loại bỏ trần/sàn vector cũ để asset v3 chạy liền mạch từ đầu đến cuối màn hình. */
+/* Loại bỏ trần/sàn vector cũ để nền xanh đen dùng liền mạch trên KPI. */
 html body .kpi-app.kpi-app::before,
 html body .kpi-app.kpi-app::after,
 html body [aria-label="Đang tải dữ liệu KPI"]::before,
@@ -38,13 +39,13 @@ html body .kpi-app.kpi-app > .app-wrap::before {
   display: none !important;
 }
 
-/* Màn khởi động dùng đúng nền v3 thay cho nền cyber/vector cũ. */
+/* Màn khởi động dùng cùng nền mạch điện xanh đen với các trang KPI. */
 html body [aria-label="Đang tải dữ liệu KPI"],
 html body [aria-label="Tải dữ liệu gặp lỗi"] {
   background-color: #050a12 !important;
   background-image:
     linear-gradient(180deg, rgba(2, 7, 15, .10), rgba(2, 7, 15, .04) 42%, rgba(2, 7, 15, .16)),
-    url('/nmc-tech-bg-v3.webp') !important;
+    url('/kpi-tech-bg.webp') !important;
   background-repeat: no-repeat !important;
   background-position: center top !important;
   background-size: cover !important;
@@ -58,7 +59,7 @@ let source = original.replace(/\r\n/g, '\n');
 
 const alreadyDesired =
   source.includes(MARKER) &&
-  source.includes("url('/nmc-tech-bg-v3.webp') !important;") &&
+  source.includes("url('/kpi-tech-bg.webp') !important;") &&
   source.includes(CONTINUITY_MARKER) &&
   source.includes('content: none !important;') &&
   source.includes('[aria-label="Đang tải dữ liệu KPI"]') &&
@@ -68,7 +69,7 @@ const alreadyDesired =
   source.includes('background-attachment: scroll !important;');
 
 if (alreadyDesired) {
-  console.log('✓ Unified background: KPI đang dùng nền v3 độ phân giải cao.');
+  console.log('✓ Unified background: KPI đang dùng nền mạch điện xanh đen thống nhất.');
 }
 
 if (!alreadyDesired && !source.includes(MARKER) && !OLD_MARKERS.some((marker) => source.includes(marker))) {
@@ -98,8 +99,9 @@ source = source.replace(
   'linear-gradient(180deg, rgba(1, 7, 17, .06), rgba(1, 8, 20, .15)),',
   'linear-gradient(180deg, rgba(2, 7, 15, .10), rgba(2, 7, 15, .04) 42%, rgba(2, 7, 15, .16)),',
 );
-source = source.replace("url('/kpi-tech-bg.webp') !important;", "url('/nmc-tech-bg-v3.webp') !important;");
-source = source.replace("url('/nmc-tech-bg-v2.webp') !important;", "url('/nmc-tech-bg-v3.webp') !important;");
+  source = source.replaceAll("url('/nmc-tech-bg-v3.webp')", "url('/kpi-tech-bg.webp')");
+  source = source.replaceAll("url('/nmc-tech-bg-v2.webp')", "url('/kpi-tech-bg.webp')");
+  source = source.replaceAll('background-position: center center !important;', 'background-position: center top !important;');
 source = source.replaceAll('\n.kpi-app {\n', '\nhtml body .kpi-app.kpi-app {\n');
 source = source.replace('background-size: 100% 100% !important;', 'background-size: cover !important;');
 source = source.replace(
@@ -123,7 +125,7 @@ source = source.replace(
   '  html body .kpi-app.kpi-app #view-detail.active > .detail-shell > .sub-header,\n  html body .kpi-app.kpi-app #view-calendar.active > .sub-header {',
 );
 
-if (!source.includes("url('/nmc-tech-bg-v3.webp') !important;")) throw new Error('Không áp dụng được asset nền KPI mới.');
+if (!source.includes("url('/kpi-tech-bg.webp') !important;")) throw new Error('Không áp dụng được nền mạch điện xanh đen cho KPI.');
 if (!source.includes('html body .kpi-app.kpi-app {')) throw new Error('Không nâng được độ ưu tiên CSS nền KPI.');
 if (!source.includes('background-size: cover !important;')) throw new Error('Không áp dụng được cover cho nền KPI.');
 if (!source.includes('background-attachment: scroll !important;')) throw new Error('Không áp dụng được nền scroll-safe trên mobile.');
@@ -131,5 +133,5 @@ if (!source.includes(CONTINUITY_MARKER)) throw new Error('Không loại bỏ đ�
 if (!source.includes(MARKER)) throw new Error('Không ghi được marker nền KPI.');
 
 fs.writeFileSync(templatePath, source.replace(/\n/g, newline), 'utf8');
-console.log('✓ Unified background: KPI dùng /nmc-tech-bg-v3.webp, cover, mobile scroll-safe.');
+console.log('✓ Unified background: KPI dùng /kpi-tech-bg.webp thống nhất desktop/mobile.');
 }
