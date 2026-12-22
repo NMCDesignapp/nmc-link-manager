@@ -338,6 +338,44 @@ body.nmc-kpi-linked-page .nmc-compact-loader-overlay {
     grid-column: 2;
     grid-row: 2;
   }
+
+  /* Keep the poster and its controls together at the top of the left column.
+     The left panel must size to its content instead of stretching to the full
+     table height, which otherwise leaves a blank block and pushes filters down. */
+  html[data-kpi-embed='1'] [data-nmc-kpi-detail-desktop] > .nmc-desktop-detail-controls,
+  [data-nmc-kpi-detail-desktop] > .nmc-desktop-detail-controls {
+    grid-row: 1 !important;
+    align-self: start !important;
+    height: auto !important;
+    min-height: 0 !important;
+    flex: 0 0 auto !important;
+  }
+
+  html[data-kpi-embed='1'] [data-nmc-kpi-detail-desktop] > .nmc-desktop-detail-controls > .nmc-desktop-detail-poster,
+  [data-nmc-kpi-detail-desktop] > .nmc-desktop-detail-controls > .nmc-desktop-detail-poster {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 1.62 / 1 !important;
+    min-height: 0 !important;
+    flex: 0 0 auto !important;
+  }
+
+  html[data-kpi-embed='1'] [data-nmc-kpi-detail-desktop] > .nmc-desktop-detail-controls > .nmc-desktop-detail-filters,
+  [data-nmc-kpi-detail-desktop] > .nmc-desktop-detail-controls > .nmc-desktop-detail-filters {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    flex: 0 0 auto !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+    padding: 12px !important;
+    overflow: visible !important;
+  }
+
+  html[data-kpi-embed='1'] [data-nmc-kpi-detail-desktop] > .nmc-desktop-detail-controls > .nmc-desktop-detail-filters > div,
+  [data-nmc-kpi-detail-desktop] > .nmc-desktop-detail-controls > .nmc-desktop-detail-filters > div {
+    flex: 0 0 auto !important;
+  }
 }
 
 /* nmc-kpi-embedded-mobile-scroll-v1
