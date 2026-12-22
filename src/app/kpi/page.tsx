@@ -3844,7 +3844,8 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
 }
 .kpi-app .region-divider.is-collapse-btn:hover { opacity: 1; }
 .kpi-app .region-divider.is-collapse-btn .region-divider-title,
-.kpi-app .region-divider.is-collapse-btn .cskk-region-btn {
+.kpi-app .region-divider.is-collapse-btn .cskk-region-btn,
+.kpi-app .nav-grid.dsk-nav > .nav-desktop-secondary {
   box-sizing: border-box;
   display: inline-flex !important;
   align-items: center;
@@ -3873,7 +3874,16 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
   border-color: #3fb0d1 !important;
   color: #edfbff !important;
 }
+.kpi-app .nav-grid.dsk-nav > .nav-desktop-secondary.nav-region-progress {
+  background: linear-gradient(135deg, #0a4663, #126b89) !important;
+  border-color: #3fb0d1 !important;
+  color: #edfbff !important;
+}
 .kpi-app .region-divider.is-collapse-btn .region-divider-title:hover {
+  background: linear-gradient(135deg, #0b5675, #1881a0) !important;
+  border-color: #8be8ff !important;
+}
+.kpi-app .nav-grid.dsk-nav > .nav-desktop-secondary.nav-region-progress:hover {
   background: linear-gradient(135deg, #0b5675, #1881a0) !important;
   border-color: #8be8ff !important;
 }
@@ -3882,7 +3892,16 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
   border-color: #2aae92 !important;
   color: #ecfff8 !important;
 }
+.kpi-app .nav-grid.dsk-nav > .nav-desktop-secondary.nav-frame-plan {
+  background: linear-gradient(135deg, #075b50, #0b7860) !important;
+  border-color: #2aae92 !important;
+  color: #ecfff8 !important;
+}
 .kpi-app .region-divider.is-collapse-btn .cskk-region-btn:hover {
+  background: linear-gradient(135deg, #08705f, #149379) !important;
+  border-color: #6ef0ca !important;
+}
+.kpi-app .nav-grid.dsk-nav > .nav-desktop-secondary.nav-frame-plan:hover {
   background: linear-gradient(135deg, #08705f, #149379) !important;
   border-color: #6ef0ca !important;
 }
@@ -4066,7 +4085,7 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
   .kpi-app .kpi-contest-notice-card,
   .kpi-app .kpi-contest-notice-state { height: 100%; min-height: 0 !important; }
   .kpi-app .split-center > .kpi-info-section { grid-column: 1 / -1 !important; grid-row: 4 !important; height: 100% !important; min-height: 0 !important; display: flex; flex-direction: column; }
-  .kpi-app .split-center > .kpi-info-section .kpi-info-grid { min-height: 0; flex: 1 1 auto; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; align-items: stretch; overflow: hidden; gap: 8px; }
+  .kpi-app .split-center > .kpi-info-section .kpi-info-grid { display: grid !important; min-height: 0; flex: 1 1 auto; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; align-items: stretch; overflow: hidden; gap: 8px; }
   .kpi-app .kpi-info-section .kpi-contest-notice { flex: 0 0 auto; }
   .kpi-app .kpi-info-grid > .kpi-contest-notice,
   .kpi-app .kpi-info-grid > .kpi-info-plan { min-width: 0; height: 100%; min-height: 0; margin: 0; }
@@ -7212,7 +7231,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   const renderKpiInformation = (visibilityClass: string) => (
     <section className={`kpi-info-section ${visibilityClass}`} aria-label="Thông tin cần biết">
       <div className="kpi-info-heading"><BookOpen size={15} /> Thông tin cần biết</div>
-      <div className="kpi-info-grid">
+      <div className="kpi-info-grid desktop-info-grid">
         <KpiContestNotice />
         <div className="kpi-info-plan">
           <div className="kpi-info-plan-title"><CalendarDays size={14} /> Kế hoạch khung</div>
