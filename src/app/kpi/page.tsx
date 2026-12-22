@@ -3989,9 +3989,12 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
   .kpi-app.kpi-app .split-center > .region-divider.is-collapse-btn .region-divider-title:hover { background: linear-gradient(135deg, #168bb5, #28bddb) !important; border-color: #b4f3ff !important; }
   .kpi-app.kpi-app .split-center > .region-divider.is-collapse-btn .cskk-region-btn { background: linear-gradient(135deg, #0e9275, #20b99a) !important; border-color: #73efd0 !important; }
   .kpi-app.kpi-app .split-center > .region-divider.is-collapse-btn .cskk-region-btn:hover { background: linear-gradient(135deg, #12a985, #2ed0ad) !important; border-color: #b5ffeb !important; }
-  .kpi-app .nav-grid.dsk-nav .nav-desktop-secondary { grid-column: span 3; min-height: 56px; background: linear-gradient(135deg, #147da4, #1ba9c8); border-color: #71def4; }
-  .kpi-app .nav-grid.dsk-nav .nav-frame-plan { background: linear-gradient(135deg, #0e9275, #20b99a); border-color: #73efd0; }
-  .kpi-app .nav-grid.dsk-nav .nav-desktop-secondary:hover { filter: brightness(1.12); }
+  .kpi-app .nav-grid.dsk-nav > .nav-desktop-secondary { grid-column: span 3; min-height: 56px; }
+  .kpi-app .nav-grid.dsk-nav > .nav-desktop-secondary.nav-region-progress { display: flex; align-items: center; justify-content: center; }
+  .kpi-app .nav-grid.dsk-nav > .nav-desktop-secondary.nav-frame-plan { display: flex; align-items: center; justify-content: center; }
+  .kpi-app .split-center > .nav-grid.dsk-nav { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
+  .kpi-app .split-center > .nav-grid.dsk-nav > .nav-btn:not(.nav-desktop-secondary) { grid-column: span 2; }
+  .kpi-app .split-center > .nav-grid.dsk-nav > .nav-desktop-secondary { grid-column: span 3; }
 }
 @keyframes dailyNewsRoll { from { transform: translateY(0); } to { transform: translateY(-50%); } }
 @media (max-width: 640px) {
@@ -4061,7 +4064,7 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
   .kpi-app .kpi-contest-notice-card,
   .kpi-app .kpi-contest-notice-state { height: 100%; min-height: 0 !important; }
   .kpi-app .split-center > .kpi-info-section { grid-column: 1 / -1 !important; grid-row: 4 !important; height: 100% !important; min-height: 0 !important; display: flex; flex-direction: column; }
-  .kpi-app .kpi-info-grid { min-height: 0; flex: 1 1 auto; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; overflow: hidden; gap: 8px; }
+  .kpi-app .split-center > .kpi-info-section .kpi-info-grid { min-height: 0; flex: 1 1 auto; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; align-items: stretch; overflow: hidden; gap: 8px; }
   .kpi-app .kpi-info-section .kpi-contest-notice { flex: 0 0 auto; }
   .kpi-app .kpi-info-grid > .kpi-contest-notice,
   .kpi-app .kpi-info-grid > .kpi-info-plan { min-width: 0; height: 100%; min-height: 0; margin: 0; }
@@ -7796,11 +7799,11 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                     <button type="button" className="nav-btn nav-race" onClick={() => openKpiSheet('saoviet')}>
                       <span className="nav-icon"><Flag size={14} /></span> Thi đua
                     </button>
-                    <button type="button" className="nav-btn nav-desktop-secondary nav-region-progress" onClick={requestKhuVucToggle} aria-expanded={!khuVucCollapsed} aria-controls="kpi-region-desktop">
-                      <span className="nav-icon"><span className="region-chevron" aria-hidden="true" /></span> TIẾN ĐỘ KHU VỰC
+                    <button type="button" className="region-divider-title nav-desktop-secondary nav-region-progress" onClick={requestKhuVucToggle} aria-expanded={!khuVucCollapsed} aria-controls="kpi-region-desktop">
+                      <span className="region-chevron" aria-hidden="true" /> TIẾN ĐỘ KHU VỰC
                     </button>
-                    <button type="button" className="nav-btn nav-desktop-secondary nav-frame-plan" onClick={(event) => { event.stopPropagation(); setView('calendar'); window.scrollTo({ top: 0, behavior: 'auto' }); }} aria-label="Mở Kế hoạch khung">
-                      <span className="nav-icon"><CalendarDays size={14} /></span> KẾ HOẠCH KHUNG
+                    <button type="button" className="cskk-region-btn nav-desktop-secondary nav-frame-plan" onClick={(event) => { event.stopPropagation(); setView('calendar'); window.scrollTo({ top: 0, behavior: 'auto' }); }} aria-label="Mở Kế hoạch khung">
+                      <CalendarDays size={14} /> KẾ HOẠCH KHUNG
                     </button>
                   </nav>
                   {/* Company strip (đã bỏ nền tổng, các ô tách biệt) */}
@@ -7830,18 +7833,6 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                         </div>
                       </div>
                     </div>
-                  </div>
-
-                  {/* Desktop: hai nút phụ nằm ngay dưới nhóm nút chính, trước biểu đồ */}
-                  <div
-                    className={`region-divider is-collapse-btn${khuVucCollapsed ? ' collapsed' : ''}`}
-                    style={{ gridColumn: '1 / -1', marginTop: 0, marginBottom: 0 }}
-                  >
-                    <button type="button" className="region-divider-title" onClick={requestKhuVucToggle} aria-expanded={!khuVucCollapsed} aria-controls="kpi-region-desktop">
-                      <span className="region-chevron" aria-hidden="true" />
-                      TIẾN ĐỘ KHU VỰC
-                    </button>
-                    {renderQuickLinks('desktop-only')}
                   </div>
 
                   {/* Biểu đồ AFYP — nằm dưới company strip ở cột trái */}
