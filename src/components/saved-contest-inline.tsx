@@ -1424,18 +1424,16 @@ export const SavedContestInline: React.FC<SavedContestInlineProps> = ({ contest 
               className="nmc-desktop-detail-filters nmc-saoviet-detail-filters flex flex-row items-end gap-1.5 p-2 overflow-visible relative z-[200] border-l-2 [&>div]:min-w-0 [&>div]:flex-1"
               style={{ backgroundColor: '#D1D5DB', width: '100%', boxShadow: 'inset 2px 0 6px rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.15)', borderColor: '#9CA3AF' }}
             >
-              <div className="relative z-[200] flex min-w-0 flex-1 flex-col">
-                <span className="block text-[9px] font-bold uppercase tracking-wider text-gray-700 mb-0.5">Nhóm KD</span>
+              <div className="relative z-[200] min-w-0 flex-1">
                 <button
                   onClick={(e) => {
                     const dd = e.currentTarget.nextElementSibling as HTMLElement;
                     if (dd) dd.classList.toggle('hidden');
                   }}
-                  className="h-8 min-h-8 w-full flex items-center justify-between px-1.5 py-1 text-[9px] font-bold"
-                  style={{ backgroundColor: '#F9FAFB', border: '1px solid #6B7280', color: '#374151', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }}
+                  className="flex h-10 min-h-10 w-full items-center justify-between gap-2 rounded border border-emerald-800 bg-white px-3 py-2 text-sm font-bold text-slate-700"
                 >
-                  <span className="truncate">{nhomFilter.length === 0 ? 'Tất cả nhóm' : nhomFilter.length === 1 ? nhomFilter[0] : `${nhomFilter.length} nhóm`}</span>
-                  <ChevronDown className="w-3 h-3 flex-shrink-0" />
+                  <span className="truncate">{nhomFilter.length === 0 ? 'Nhóm: Tất cả' : nhomFilter.length === 1 ? `Nhóm: ${nhomFilter[0]}` : `Nhóm: ${nhomFilter.length} nhóm`}</span>
+                  <ChevronDown className="h-4 w-4 flex-shrink-0" />
                 </button>
                 <div data-nmc-multi-group-menu="1" aria-multiselectable="true" className="hidden absolute top-full left-0 right-0 mt-0.5 z-[300] bg-[#1a2332] border border-emerald-500/40 max-h-[120px] overflow-y-auto rounded-[2px] shadow-2xl">
                   <button
@@ -1451,16 +1449,15 @@ export const SavedContestInline: React.FC<SavedContestInlineProps> = ({ contest 
                   ))}
                 </div>
               </div>
-              <div className="relative z-[200] flex min-w-0 flex-1 flex-col">
-                <span className="block text-[9px] font-bold uppercase tracking-wider text-gray-700 mb-0.5">Tên / Mã</span>
-                <div className="flex h-8 min-h-8 items-center gap-1 px-1.5 py-1" style={{ backgroundColor: '#F9FAFB', border: '1px solid #6B7280', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }}>
-                  <Search className="w-2.5 h-2.5 text-gray-600 flex-shrink-0" />
+              <div className="relative z-[200] min-w-0 flex-1">
+                <label className="flex h-10 min-h-10 min-w-0 w-full items-center gap-2 rounded border border-emerald-800 bg-white px-3 py-2 text-slate-600">
+                  <Search className="h-4 w-4 flex-shrink-0" />
                   <input
                     type="text"
-                    placeholder="Tìm tên / mã..."
+                    placeholder="Tìm mã số, họ tên..."
                     value={nameFilter}
                     onChange={(e) => setNameFilter(e.target.value)}
-                    className="text-[9px] bg-transparent outline-none flex-1 min-w-0 text-gray-800 placeholder:text-gray-500"
+                    className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-400"
                   />
                   {nameFilter && (
                     <button onClick={() => setNameFilter('')} className="text-gray-500 hover:text-red-600 flex-shrink-0">
