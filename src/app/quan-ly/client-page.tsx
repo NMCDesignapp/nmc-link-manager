@@ -83,7 +83,9 @@ function toggleNmcGroupFilterMenu(trigger: HTMLButtonElement) {
   const spaceAbove = triggerRect.top - reservedTop;
   menu.style.maxHeight = `${Math.max(160, viewportHeight - reservedTop - 24)}px`;
   const contentHeight = menu.scrollHeight || 160;
-  const openUp = spaceBelow < contentHeight && spaceAbove > spaceBelow;
+  // Desktop detail filters open downward whenever there is usable space.
+  // Only reverse direction when the trigger is genuinely at the bottom edge.
+  const openUp = spaceBelow < 160;
   const availableHeight = Math.max(120, Math.min(viewportHeight - reservedTop - 24, (openUp ? spaceAbove : spaceBelow) - 8));
   menu.style.maxHeight = `${availableHeight}px`;
   menu.dataset.openUp = openUp ? '1' : '0';
@@ -5696,7 +5698,9 @@ export default function QuanLyPage() {
           const contentHeight = menu.scrollHeight || 160;
           const spaceBelow = viewportHeight - triggerRect.bottom - reservedBottom;
           const spaceAbove = triggerRect.top - reservedTop;
-          const openUp = spaceBelow < contentHeight && spaceAbove > spaceBelow;
+          // Keep the list below the filter while there is room to show it;
+          // do not reverse it merely because the full list is taller than the viewport.
+          const openUp = spaceBelow < 160;
           const availableHeight = Math.max(120, Math.min(viewportHeight - reservedTop - reservedBottom, (openUp ? spaceAbove : spaceBelow) - 8));
           menu.style.maxHeight = `${availableHeight}px`;
           menu.style.top = openUp ? 'auto' : `${triggerRect.bottom + 6}px`;

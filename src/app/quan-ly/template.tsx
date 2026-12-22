@@ -206,12 +206,6 @@ body.nmc-kpi-linked-page .nmc-compact-loader-overlay {
     color: #075b59 !important;
   }
 
-  [data-nmc-kpi-detail-desktop] [data-nmc-multi-group-menu='1'][data-open-up='1'] {
-    top: auto !important;
-    bottom: calc(100% + 4px) !important;
-    margin-top: 0 !important;
-  }
-
   .nmc-desktop-detail-layout .nmc-desktop-detail-filters:has(.policy-month-trigger) > div:last-child {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
