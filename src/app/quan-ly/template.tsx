@@ -372,6 +372,79 @@ body.nmc-kpi-linked-page .nmc-compact-loader-overlay {
  * iframe cố định, rồi giao quyền cuộn cho detail content/table bên trong.
  */
 @media (max-width: 767px) {
+  [data-nmc-kpi-detail-mobile] .policy-month-popup {
+    position: relative !important;
+    flex: 1 1 0% !important;
+    min-width: 0 !important;
+    z-index: 1200 !important;
+  }
+
+  [data-nmc-kpi-detail-mobile] .policy-month-trigger {
+    width: 100% !important;
+    min-height: 34px !important;
+    padding: 6px 8px !important;
+    border: 1px solid #6B7280 !important;
+    border-radius: 6px !important;
+    background: linear-gradient(155deg, #F1F5F8, #D5E0E7 58%, #C1D0DA) !important;
+    color: #23384B !important;
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    text-align: left !important;
+  }
+
+  [data-nmc-kpi-detail-mobile] .policy-month-menu {
+    position: absolute !important;
+    top: calc(100% + 4px) !important;
+    left: 0 !important;
+    right: auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-height: 45vh !important;
+    overflow-y: auto !important;
+    z-index: 1300 !important;
+    padding: 4px !important;
+    border: 1px solid #6B8798 !important;
+    border-radius: 8px !important;
+    background: linear-gradient(155deg, #F1F5F8, #D5E0E7 58%, #C1D0DA) !important;
+    box-shadow: 0 12px 28px rgba(8, 25, 43, .34) !important;
+  }
+
+  [data-nmc-kpi-detail-mobile] .policy-month-menu button,
+  [data-nmc-kpi-detail-mobile] [data-nmc-multi-group-menu='1'] > button {
+    width: 100% !important;
+    min-height: 32px !important;
+    padding: 6px 8px !important;
+    border-bottom: 1px solid rgba(44, 68, 86, .16) !important;
+    color: #23384B !important;
+    font-size: 10px !important;
+    text-align: left !important;
+  }
+
+  [data-nmc-kpi-detail-mobile] .policy-month-menu button:hover,
+  [data-nmc-kpi-detail-mobile] .policy-month-menu button.is-selected,
+  [data-nmc-kpi-detail-mobile] [data-nmc-multi-group-menu='1'] > button:hover,
+  [data-nmc-kpi-detail-mobile] [data-nmc-multi-group-menu='1'] > button[aria-pressed='true'] {
+    border-radius: 5px !important;
+    background: rgba(20, 184, 166, .2) !important;
+    color: #075B59 !important;
+  }
+
+  [data-nmc-kpi-detail-mobile] [data-nmc-multi-group-menu='1'] {
+    position: absolute !important;
+    top: calc(100% + 4px) !important;
+    left: 0 !important;
+    right: auto !important;
+    width: 100% !important;
+    max-height: 45vh !important;
+    overflow-y: auto !important;
+    z-index: 1300 !important;
+    padding: 4px !important;
+    border: 1px solid #6B8798 !important;
+    border-radius: 8px !important;
+    background: linear-gradient(155deg, #F1F5F8, #D5E0E7 58%, #C1D0DA) !important;
+    box-shadow: 0 12px 28px rgba(8, 25, 43, .34) !important;
+  }
+
   html[data-kpi-embed='1'],
   html[data-kpi-embed='1'] body {
     height: 100% !important;
