@@ -2013,7 +2013,8 @@ export default function QuanLyPage() {
             sessionStorage.removeItem('kpi_direct_main_origin');
             sessionStorage.removeItem('kpi_from_tach');
             sessionStorage.removeItem('kpi_embed');
-            router.push('/kpi');
+            const year = new URLSearchParams(window.location.search).get('year') === '2027' ? '2027' : '2026';
+            router.push(`/kpi?year=${year}`);
             return;
           }
           // Ưu tiên 1: User đến từ KPI tách (angiang2026-nhom.vercel.app, mở tab mới)
@@ -12800,7 +12801,7 @@ export default function QuanLyPage() {
             title={((activeSheet === 'report' && policyOpen) || (activeSheet === 'saoviet' && saovietOpen) || (activeSheet === 'clb-saoviet' && clbsvOpen)) ? 'Trở về tổng quan' : (activeSheet === 'report' || activeSheet === 'saoviet' || activeSheet === 'clb-saoviet' || activeSheet === 'cskk-2026') ? 'Trở về trang KPI' : 'Trở về trang chính'}
           >
             <ArrowLeft className="w-4 h-4" />
-            <span className="hidden sm:inline">Trở về</span>
+            <span className="hidden sm:inline">{isEmbedded ? 'Quay lại' : 'Trở về'}</span>
           </Button>
         ) : !isAdmin && isInIframe ? (
           /* Trong iframe + end-user: parent (KPI overlay) có nút Quay lại riêng → ẩn nút nội bộ */
@@ -12808,8 +12809,13 @@ export default function QuanLyPage() {
         ) : (
           <BackButton onClick={handleAppBack} size={20} title="Trở về thao tác trước" />
         )}
-        <h1 className="text-sm sm:text-lg font-extrabold text-emerald-400 drop-shadow-[0_0_10px_rgba(0,255,136,0.5)] drop-shadow-[0_0_30px_rgba(0,255,136,0.2)] flex-1 text-center md:text-left truncate">{activeSheet === 'report' && policyOpen ? (POLICY_ITEMS.find(i => i.key === policyOpen)?.label || 'Chính Sách Đại Lý') : activeSheet === 'saoviet' && saovietOpen ? (saovietOpen.startsWith('saved-') ? (savedContestsList.find(c => c.id === saovietOpen.slice(6))?.title || 'Chương trình thi đua') : (SAOVIET_ITEMS.find(i => i.key === saovietOpen)?.label || 'Thi đua')) : activeSheet === 'saoviet' ? 'THI ĐUA' : activeSheet === 'clb-saoviet' && clbsvOpen ? (clbsvOpen.startsWith('saved-') ? (savedContestsList.find(c => c.id === clbsvOpen.slice(6))?.title || 'Chương trình CLB Sao Việt') : clbsvOpen === 'bung-no-sao-viet' ? 'ĐỘT PHÁ SỐ LƯỢNG – BÙNG NỔ SAO VIỆT' : SAOVIET_ITEMS.find(i => i.clbKey === clbsvOpen)?.label || CLBSV_ITEMS.find(i => i.key === clbsvOpen)?.label || 'CLB Sao Việt') : activeSheet === 'clb-saoviet' ? 'CLB SAO VIỆT' : activeSheet === 'vinh-danh' ? (VINH_DANH_SUBS.find(s => s.key === vinhdanhSub)?.label || 'TÔN VINH') : activeSheet === 'cskk-2026' ? 'CHÍNH SÁCH KHUYẾN KHÍCH 2026' : activeSheet === 'revenue' ? 'Doanh Thu' : activeSheet === 'structure' ? (STRUCTURE_SUBS.find(s => s.key === structureSub)?.label || 'Cấu trúc') : activeSheet === 'report' ? 'CHÍNH SÁCH ĐẠI LÝ' : 'Quản Lý Dữ Liệu'}</h1>
+        <h1 className="text-sm sm:text-lg font-extrabold text-emerald-400 drop-shadow-[0_0_10px_rgba(0,255,136,0.5)] drop-shadow-[0_0_30px_rgba(0,255,136,0.2)] flex-1 text-center md:text-left truncate">{isEmbedded ? <>{activeSheet === 'saoviet' ? <Flag size={16} /> : activeSheet === 'clb-saoviet' ? <Star size={16} /> : <BookOpen size={16} />}<span>{activeSheet === 'report' ? 'Chính Sách 2026' : activeSheet === 'saoviet' ? 'Thi đua' : activeSheet === 'clb-saoviet' ? 'CLB Sao Việt' : 'Chính Sách Khuyến Khích 2026'}</span></> : activeSheet === 'report' && policyOpen ? (POLICY_ITEMS.find(i => i.key === policyOpen)?.label || 'Chính Sách Đại Lý') : activeSheet === 'saoviet' && saovietOpen ? (saovietOpen.startsWith('saved-') ? (savedContestsList.find(c => c.id === saovietOpen.slice(6))?.title || 'Chương trình thi đua') : (SAOVIET_ITEMS.find(i => i.key === saovietOpen)?.label || 'Thi đua')) : activeSheet === 'saoviet' ? 'THI ĐUA' : activeSheet === 'clb-saoviet' && clbsvOpen ? (clbsvOpen.startsWith('saved-') ? (savedContestsList.find(c => c.id === clbsvOpen.slice(6))?.title || 'Chương trình CLB Sao Việt') : clbsvOpen === 'bung-no-sao-viet' ? 'ĐỘT PHÁ SỐ LƯỢNG – BÙNG NỔ SAO VIỆT' : SAOVIET_ITEMS.find(i => i.clbKey === clbsvOpen)?.label || CLBSV_ITEMS.find(i => i.key === clbsvOpen)?.label || 'CLB Sao Việt') : activeSheet === 'clb-saoviet' ? 'CLB SAO VIỆT' : activeSheet === 'vinh-danh' ? (VINH_DANH_SUBS.find(s => s.key === vinhdanhSub)?.label || 'TÔN VINH') : activeSheet === 'cskk-2026' ? 'CHÍNH SÁCH KHUYẾN KHÍCH 2026' : activeSheet === 'revenue' ? 'Doanh Thu' : activeSheet === 'structure' ? (STRUCTURE_SUBS.find(s => s.key === structureSub)?.label || 'Cấu trúc') : activeSheet === 'report' ? 'CHÍNH SÁCH ĐẠI LÝ' : 'Quản Lý Dữ Liệu'}</h1>
         <div className="flex items-center gap-1.5 sm:gap-2">
+          {isEmbedded ? (
+            <button type="button" className="kpi-direct-open" onClick={() => window.open(`/quan-ly?sheet=${activeSheet}&from=kpi&direct=1&year=${dataYear}`, '_blank', 'noopener,noreferrer')} aria-label="Mở trong tab mới" title="Mở trong tab mới">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /><polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" /></svg>
+            </button>
+          ) : <>
           {isAdmin && !isEmbedded && (
             <label className="flex items-center gap-1 text-[10px] font-bold text-emerald-200" title="Năm dữ liệu đang xem">
               <span className="hidden sm:inline">Năm</span>
@@ -12846,6 +12852,7 @@ export default function QuanLyPage() {
           {isAdmin && !isEmbedded && (
             <Button variant="ghost" onClick={() => setSettingsDialogOpen(true)} className="hidden md:inline-flex text-emerald-400/70 hover:text-emerald-300 hover:bg-emerald-500/10 h-8 w-8 p-0" title="Cài đặt"><Settings className="w-4 h-4" /></Button>
           )}
+          </>}
         </div>
       </header>
       )}
