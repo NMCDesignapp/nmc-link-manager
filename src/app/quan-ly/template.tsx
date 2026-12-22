@@ -287,13 +287,16 @@ body.nmc-kpi-linked-page .nmc-compact-loader-overlay {
     height: 100% !important;
     min-height: 0 !important;
     overflow: hidden !important;
+    overscroll-behavior: none !important;
   }
 
   html[data-kpi-embed='1'] .nmc-management-content {
     flex: 1 1 0% !important;
-    height: 100% !important;
+    height: 0 !important;
     min-height: 0 !important;
+    overflow: hidden !important;
     padding: 8px !important;
+    box-sizing: border-box !important;
   }
 
   html[data-kpi-embed='1'] .nmc-management-content[data-nmc-linked-program-list='1'] {
@@ -302,7 +305,36 @@ body.nmc-kpi-linked-page .nmc-compact-loader-overlay {
     overscroll-behavior: contain !important;
   }
 
-  html[data-kpi-embed='1'] [data-nmc-kpi-detail-shell] > div { height: 100% !important; min-height: 0 !important; }
+  html[data-kpi-embed='1'] [data-nmc-kpi-detail-shell] {
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  html[data-kpi-embed='1'] [data-nmc-kpi-detail-shell] > div {
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  html[data-kpi-embed='1'] [data-nmc-kpi-detail-desktop] {
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  html[data-kpi-embed='1'] [data-nmc-kpi-detail-desktop] > .policy-detail-table-wrapper,
+  html[data-kpi-embed='1'] [data-nmc-kpi-detail-desktop] > .saoviet-detail-table-wrapper,
+  html[data-kpi-embed='1'] [data-nmc-kpi-detail-desktop] > .clbsv-detail-table-wrapper {
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow-y: auto !important;
+    overflow-x: auto !important;
+    overscroll-behavior: contain !important;
+    scrollbar-gutter: stable !important;
+  }
+
   html[data-kpi-embed='1'] [data-nmc-kpi-detail-mobile] { display: none !important; }
 }
 /* nmc-kpi-embedded-mobile-scroll-v1
