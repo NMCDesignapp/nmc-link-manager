@@ -11,13 +11,6 @@ for (const kpiPagePath of kpiPagePaths) {
 
   let source = fs.readFileSync(kpiPagePath, 'utf8');
 
-  // The four KPI destinations now use top-level navigation to the existing
-  // Management sheet. The parent iframe loader no longer applies to them.
-  if (source.includes('router.push(buildMainUrl(`/quan-ly?sheet=${sheet}&from=kpi&direct=1&year=${calYear}`))')) {
-    console.log(`✓ KPI linked pages: dùng điều hướng trực tiếp, bỏ loader iframe cấp trang (${path.relative(path.resolve(__dirname, '..'), kpiPagePath)}).`);
-    continue;
-  }
-
   // The Render app passes from=kpi so /quan-ly knows it is embedded and can suppress its own initial loading layers.
   const oldMainIframe = ': `/quan-ly?sheet=${kpiSheet}&admin=1`';
   const newMainIframe = ': `/quan-ly?sheet=${kpiSheet}&admin=1&from=kpi`';

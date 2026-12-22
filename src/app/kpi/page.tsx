@@ -4637,6 +4637,18 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   // việc tắt loading thực tế do tín hiệu embedded-ready quyết định.
   const kpiEmbedStartedAtRef = useRef(0);
 
+  // KPI tách hoạt động như một app độc lập: mỗi màn hình nhúng có một history entry riêng.
+  const openKpiSheet = useCallback((sheet: 'saoviet' | 'report' | 'clb-saoviet' | 'cskk-2026') => {
+    setKpiEmbeddedCanGoBack(false);
+    setKpiEmbedLoading(true);
+    kpiEmbedStartedAtRef.current = Date.now();
+    setKpiSheet(sheet);
+    if (typeof window !== 'undefined') {
+      window.history.pushState({ ...(window.history.state || {}), nmcKpiSheet: sheet }, '', window.location.href);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, []);
+
   const closeKpiSheet = useCallback(() => {
     if (kpiEmbeddedCanGoBack) {
       kpiIframeRef.current?.contentWindow?.postMessage({ type: 'nmc:kpi-embedded-back' }, '*');
@@ -5601,13 +5613,6 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
     const requestedYear = Number(new URLSearchParams(window.location.search).get('year'));
     return requestedYear === 2027 ? 2027 : 2026;
   });
-  // Open the existing Management sheet as the top-level route. The `from=kpi`
-  // mode retains the current sheet/detail presentation while removing the iframe
-  // and its parent loading layer from the interaction.
-  const openKpiSheet = useCallback((sheet: 'saoviet' | 'report' | 'clb-saoviet' | 'cskk-2026') => {
-    try { sessionStorage.setItem('kpi_direct_main_origin', '1'); } catch {}
-    router.push(buildMainUrl(`/quan-ly?sheet=${sheet}&from=kpi&direct=1&year=${calYear}`));
-  }, [router, calYear, buildMainUrl]);
   const selectYear = useCallback((year: 2026 | 2027) => {
     setCalYear(year);
     const url = new URL(window.location.href);

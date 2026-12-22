@@ -24,7 +24,7 @@ function loadKpiDashboard(relativePage) {
   const code = ts.transpileModule(`${helpers.join('\n')}\nreturn (${dashboard})();`, {
     compilerOptions: { target: ts.ScriptTarget.ES2022 },
   }).outputText;
-  return new Function('rawData', 'phongStructList', 'adStructList', 'banNhomStructList', 'tvvStructList', 'overviewPeriod', 'CUR_YEAR', 'calYear', 'onlineSettings', 'readYearPlanSetting', code);
+  return new Function('rawData', 'phongStructList', 'adStructList', 'banNhomStructList', 'tvvStructList', 'overviewPeriod', 'CUR_YEAR', 'onlineSettings', code);
 }
 
 module.exports = { loadKpiDashboard };
