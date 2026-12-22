@@ -292,6 +292,13 @@ body.nmc-kpi-linked-page .nmc-compact-loader-overlay {
     box-sizing: border-box !important;
   }
 
+  html[data-kpi-embed='1'] .kpi-app {
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+  }
+
   html[data-kpi-embed='1'] body:has([data-nmc-kpi-detail-shell]) {
     position: fixed !important;
     inset: 0 !important;
