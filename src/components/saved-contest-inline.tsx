@@ -1417,13 +1417,13 @@ export const SavedContestInline: React.FC<SavedContestInlineProps> = ({ contest 
                   <span className="text-[8px] italic text-gray-500">Chưa có poster</span>
                 </div>
               )}
+              <div className="absolute right-2 top-2 z-10">{exportActions()}</div>
             </div>
             {/* Right: filter nhóm + search tên TVV */}
             <div
               className="nmc-desktop-detail-filters nmc-saoviet-detail-filters flex flex-row items-end gap-1.5 p-2 overflow-visible relative z-[200] border-l-2"
               style={{ backgroundColor: '#D1D5DB', width: '100%', boxShadow: 'inset 2px 0 6px rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.15)', borderColor: '#9CA3AF' }}
             >
-              <div className="absolute right-2 top-2">{exportActions()}</div>
               <div className="relative z-[200]">
                 <span className="block text-[9px] font-bold uppercase tracking-wider text-gray-700 mb-0.5">Nhóm KD</span>
                 <button
