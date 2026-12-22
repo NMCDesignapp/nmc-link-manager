@@ -9,7 +9,7 @@ for (const page of ['src/app/kpi/page.tsx']) {
   const ads = [{ maAD: 'AD_TEST', tenAD: 'Test Manager', maPhong: 'REG' }];
   const groups = [{ maBanNhom: 'TEST_GROUP', maAD: 'AD_TEST' }];
   const contract = (fields = {}) => ({ id: 'synthetic', issueDate: '2026-08-15', effectiveDate: '2026-07-15', afyp: 10_000_000, pdt10DT: 8_000_000, tinhLuot3tr: 12_000_000, ...fields });
-  const run = (contracts, period = 'month-8') => calculate({ contracts, leaders: [], staff: [], revenue: [] }, rooms, ads, groups, [], period, 2026, {});
+  const run = (contracts, period = 'month-8', year = 2026) => calculate({ contracts, leaders: [], staff: [], revenue: [] }, rooms, ads, groups, [], period, year, year, {}, () => '');
 
   test(`${page}: all Banca/PA markers survive normalization and count once`, () => {
     const cases = [
