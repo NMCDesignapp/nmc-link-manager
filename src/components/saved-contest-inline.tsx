@@ -1407,7 +1407,7 @@ export const SavedContestInline: React.FC<SavedContestInlineProps> = ({ contest 
             style={{ height: '160px', backgroundColor: '#C0C0C0', boxShadow: '0 4px 14px rgba(0,0,0,0.4)' }}
           >
             {/* Left: poster */}
-            <div ref={exportPosterRef} className="relative w-1/2 overflow-hidden flex-shrink-0" style={{ backgroundColor: '#0F1729' }} data-contest-export-poster>
+            <div ref={exportPosterRef} className="relative overflow-hidden flex-shrink-0" style={{ backgroundColor: '#0F1729', width: '100%' }} data-contest-export-poster>
               {(posterUrl || config.posterUrl) ? (
                 <img src={posterUrl || config.posterUrl} alt={config.title} loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'fill' }} />
               ) : (
@@ -1420,8 +1420,8 @@ export const SavedContestInline: React.FC<SavedContestInlineProps> = ({ contest 
             </div>
             {/* Right: filter nhóm + search tên TVV */}
             <div
-              className="w-1/2 flex flex-col justify-center gap-1.5 p-2 overflow-visible relative z-[200] border-l-2"
-              style={{ backgroundColor: '#D1D5DB', boxShadow: 'inset 2px 0 6px rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.15)', borderColor: '#9CA3AF' }}
+              className="nmc-desktop-detail-filters nmc-saoviet-detail-filters flex flex-row items-end gap-1.5 p-2 overflow-visible relative z-[200] border-l-2"
+              style={{ backgroundColor: '#D1D5DB', width: '100%', boxShadow: 'inset 2px 0 6px rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.15)', borderColor: '#9CA3AF' }}
             >
               <div className="absolute right-2 top-2">{exportActions()}</div>
               <div className="relative z-[200]">
