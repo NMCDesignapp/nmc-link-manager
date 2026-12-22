@@ -11370,7 +11370,7 @@ export default function QuanLyPage() {
           {/* ====== DESKTOP LAYOUT: poster trái + bộ lọc phải -> bảng -> footer ====== */}
           <div className="hidden md:flex flex-col flex-1 min-h-0 nmc-desktop-detail-layout" data-nmc-kpi-detail-desktop>
             <div className="nmc-desktop-detail-controls flex flex-shrink-0 border mb-1.5" style={{ height: '160px', backgroundColor: '#C0C0C0', borderColor: '#1E40AF', boxShadow: '0 4px 14px rgba(0,0,0,0.4)' }}>
-              <div className="nmc-desktop-detail-poster relative w-1/2 overflow-hidden flex-shrink-0" style={{ backgroundColor: '#0F1729' }}>
+              <div className="nmc-desktop-detail-poster relative overflow-hidden flex-shrink-0" style={{ backgroundColor: '#0F1729', width: '100%' }}>
                 {posterUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={posterUrl} alt={item.label} loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'fill' }} />
@@ -11390,12 +11390,12 @@ export default function QuanLyPage() {
                   <FileDown className="w-4 h-4 text-white" />
                 </button>
               </div>
-              <div className="nmc-desktop-detail-filters w-1/2 flex flex-col justify-center gap-1.5 p-2 overflow-visible relative z-[200] border-l-2" style={{ backgroundColor: '#BFDBFE', borderColor: '#1E40AF' }}>
+              <div className="nmc-desktop-detail-filters flex flex-col justify-start gap-1.5 p-2 overflow-visible relative z-[200] border-l-2" style={{ backgroundColor: '#BFDBFE', borderColor: '#1E40AF', width: '100%' }}>
                 <div className="flex items-center justify-between gap-2 text-[10px] font-black uppercase text-blue-950">
                   <span className="flex items-center gap-1"><Award className="w-3.5 h-3.5" />{item.label}</span>
                   <span className="flex items-center gap-1 whitespace-nowrap"><Calendar className="w-3 h-3" />Chỉ tiêu {clbsvThresholdMonthLabel}</span>
                 </div>
-                <div className="flex flex-col gap-1.5">{filterRowJsx}</div>
+                <div className="nmc-saoviet-detail-filters flex flex-row items-start gap-1.5">{filterRowJsx}</div>
               </div>
             </div>
 

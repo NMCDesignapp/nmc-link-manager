@@ -121,6 +121,21 @@ body.nmc-kpi-linked-page .nmc-compact-loader-overlay {
     overflow-y: auto !important;
   }
 
+  [data-nmc-kpi-detail-desktop] > .nmc-desktop-detail-controls > .nmc-desktop-detail-filters > .nmc-saoviet-detail-filters {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+    width: 100% !important;
+  }
+
+  [data-nmc-kpi-detail-desktop] > .nmc-desktop-detail-controls > .nmc-desktop-detail-filters > .nmc-saoviet-detail-filters > div {
+    width: 50% !important;
+    min-width: 0 !important;
+    flex: 0 0 50% !important;
+    height: fit-content !important;
+  }
+
   [data-nmc-kpi-detail-desktop] > .nmc-desktop-detail-controls > .nmc-desktop-detail-filters::before {
     content: 'BỘ LỌC VÀ TỔNG HỢP';
     display: block;
@@ -147,6 +162,13 @@ body.nmc-kpi-linked-page .nmc-compact-loader-overlay {
     outline: 0 !important;
     box-shadow: none !important;
     border-radius: 0 !important;
+  }
+
+  [data-nmc-kpi-detail-desktop] > .clbsv-detail-table-wrapper {
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: auto !important;
+    overscroll-behavior: contain !important;
   }
 
   .nmc-desktop-detail-layout > .policy-detail-table-wrapper + .flex-shrink-0,
