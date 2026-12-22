@@ -1464,7 +1464,7 @@ export const SavedContestInline: React.FC<SavedContestInlineProps> = ({ contest 
                       <X className="w-2.5 h-2.5" />
                     </button>
                   )}
-                </div>
+                </label>
               </div>
             </div>
           </div>
