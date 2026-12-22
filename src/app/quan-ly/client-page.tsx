@@ -8898,8 +8898,8 @@ export default function QuanLyPage() {
     if (!policyOpen) {
       // Tổng hợp chính sách — grid 2 cột, mỗi ô 1 chương trình (ảnh 16:9 + tên) — SELECTION ONLY
       return (
-        <div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="h-full min-h-0 flex flex-col">
+          <div className="nmc-linked-program-grid flex-1 min-h-0 overflow-y-auto overflow-x-hidden grid grid-cols-1 sm:grid-cols-3 gap-4">
             {POLICY_ITEMS.map(item => {
               const currentImage = policyImageLinks[item.key] || '';
               const IIcon = item.icon;
@@ -13107,11 +13107,7 @@ export default function QuanLyPage() {
               </span>
             </div>
           )}
-          {isInIframe && activeSheet === 'report' && !policyOpen ? (
-            <div className="nmc-linked-program-scroll h-full min-h-0 overflow-y-auto overflow-x-hidden">
-              {renderSheet()}
-            </div>
-          ) : renderSheet()}
+          {renderSheet()}
         </main>
       </div>
 
