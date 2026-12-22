@@ -2,6 +2,65 @@ import type { ReactNode } from 'react';
 import { CompactSyncStatus } from './sync-status-compact';
 
 const KPI_EMBED_LOADER_OVERRIDES = `
+/* Direct KPI entry replaces the old parent iframe bar with the same compact
+   navigation chrome. The sheet body and its detail tables remain the existing
+   components and keep the data-kpi-embed rules below. */
+.kpi-direct-entry {
+  padding-top: env(safe-area-inset-top) !important;
+  height: 100dvh !important;
+}
+.kpi-direct-entry .nmc-section-header {
+  flex: 0 0 48px !important;
+  min-height: 48px !important;
+  height: 48px !important;
+  padding: 0 10px !important;
+  gap: 8px !important;
+  background: linear-gradient(135deg, #0f2040, #15264a) !important;
+  border-bottom: 1px solid #2a5a8a !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,.4) !important;
+}
+.kpi-direct-entry .nmc-section-header h1 {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  color: #e0f4ff !important;
+  font-size: 13px !important;
+  letter-spacing: .04em !important;
+  text-shadow: none !important;
+  text-transform: uppercase !important;
+}
+.kpi-direct-entry .nmc-section-header h1 svg { flex: 0 0 auto; color: #ffd76b; }
+.kpi-direct-entry .nmc-section-header > button:first-of-type {
+  height: 34px !important;
+  min-width: 44px !important;
+  padding: 0 12px 0 8px !important;
+  border: 1px solid #2a5a8a !important;
+  border-radius: 8px !important;
+  color: #6cc78a !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+}
+.kpi-direct-entry .kpi-direct-open {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #2a5a8a;
+  border-radius: 8px;
+  background: rgba(108,168,232,.08);
+  color: #6ca8e8;
+}
+@media (max-width: 480px) {
+  .kpi-direct-entry .nmc-section-header { height: 44px !important; min-height: 44px !important; flex-basis: 44px !important; padding: 0 8px !important; gap: 6px !important; }
+  .kpi-direct-entry .nmc-section-header h1 { font-size: 12px !important; }
+  .kpi-direct-entry .nmc-section-header > button:first-of-type { height: 38px !important; min-width: 44px !important; padding: 0 10px 0 6px !important; font-size: 11px !important; }
+  .kpi-direct-entry .nmc-section-header > button:first-of-type span { display: none !important; }
+  .kpi-direct-entry .nmc-section-header > button:first-of-type::after { content: 'Quay lại'; font-size: 11px; font-weight: 800; }
+  .kpi-direct-entry .kpi-direct-open { width: 30px; height: 30px; flex-basis: 30px; }
+}
+
 /*
  * Khi /quan-ly chạy trong iframe của KPI, parent KPI đã có popup loading ngang.
  * Ẩn hai loader nội bộ (mounted guard + sheet data guard) để tránh nhiều lớp loading
