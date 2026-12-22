@@ -4620,15 +4620,40 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   const tamthuDetailRowsRef = useRef<TamthuDetailRow[]>([]);
   const tamthuDetailFetchedAtRef = useRef(0);
   const tamthuDetailRequestRef = useRef<Promise<TamthuDetailRow[]> | null>(null);
-  // The four KPI sections navigate to their existing Management page directly.
-  // Keep this small iframe overlay only for configurable external quick links.
-  const [kpiSheet, setKpiSheet] = useState<'home' | 'link'>('home');
+  // ===== KPI EMBEDDED SHEET =====
+  // Khi user bấm 1 trong 3 nút (Thi đua / Chính sách / CLB Sao Việt) — nội dung
+  // sẽ được mở NGAY TRONG KPI app bằng iframe overlay đến /quan-ly?sheet=xxx&from=kpi.
+  // /quan-ly đã có logic ẩn sidebar + nút Cài đặt khi from=kpi → user chỉ xem đúng sheet đó.
+  // State default 'home' để tránh hydration mismatch (SSR cũng render 'home').
+  const [kpiSheet, setKpiSheet] = useState<'home' | 'saoviet' | 'report' | 'clb-saoviet' | 'cskk-2026' | 'link'>('home');
   const [kpiLinkUrl, setKpiLinkUrl] = useState('');
   const [kpiLinkTitle, setKpiLinkTitle] = useState('Liên kết');
+  // Cache-buster timestamp — mỗi lần mở sheet sẽ sinh timestamp mới để iframe
+  // luôn fetch HTML mới nhất, tránh bị SW cache hoặc HTTP cache serving stale content.
   const kpiIframeRef = useRef<HTMLIFrameElement>(null);
+  const [kpiEmbeddedCanGoBack, setKpiEmbeddedCanGoBack] = useState(false);
   const [kpiEmbedLoading, setKpiEmbedLoading] = useState(false);
+  // Giữ mốc thời điểm mở sheet để tương thích bộ kiểm tra build cũ;
+  // việc tắt loading thực tế do tín hiệu embedded-ready quyết định.
+  const kpiEmbedStartedAtRef = useRef(0);
+
+  // KPI tách hoạt động như một app độc lập: mỗi màn hình nhúng có một history entry riêng.
+  const openKpiSheet = useCallback((sheet: 'saoviet' | 'report' | 'clb-saoviet' | 'cskk-2026') => {
+    setKpiEmbeddedCanGoBack(false);
+    setKpiEmbedLoading(true);
+    kpiEmbedStartedAtRef.current = Date.now();
+    setKpiSheet(sheet);
+    if (typeof window !== 'undefined') {
+      window.history.pushState({ ...(window.history.state || {}), nmcKpiSheet: sheet }, '', window.location.href);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, []);
 
   const closeKpiSheet = useCallback(() => {
+    if (kpiEmbeddedCanGoBack) {
+      kpiIframeRef.current?.contentWindow?.postMessage({ type: 'nmc:kpi-embedded-back' }, '*');
+      return;
+    }
     if (typeof window !== 'undefined' && window.history.state?.nmcKpiSheet) {
       window.history.back();
       return;
@@ -4636,7 +4661,21 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
     setKpiEmbedLoading(false);
     setKpiSheet('home');
     if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'auto' });
-  }, []);
+  }, [kpiEmbeddedCanGoBack]);
+
+  // Ưu tiên tín hiệu hoàn tất từ /quan-ly; có timeout dự phòng để iframe
+  // không bị che vô thời hạn nếu Render khởi động chậm hoặc tín hiệu bị lỡ.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handleEmbeddedReady = (event: MessageEvent) => {
+      if (event.source !== kpiIframeRef.current?.contentWindow) return;
+      if (event.data?.type !== 'nmc:kpi-embedded-ready') return;
+      if (kpiSheet === 'link' || event.data?.sheet !== kpiSheet) return;
+      setKpiEmbedLoading(false);
+    };
+    window.addEventListener('message', handleEmbeddedReady);
+    return () => window.removeEventListener('message', handleEmbeddedReady);
+  }, [kpiSheet]);
 
   // Phản hồi tải chậm: báo rõ trạng thái sau 8 giây, không để người dùng
   // tưởng app đứng. Timeout 60 giây vẫn là giới hạn tránh lớp che vô hạn.
@@ -4710,6 +4749,15 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
     return () => { stopped = true; clearInterval(interval); document.removeEventListener('visibilitychange', onVisible); window.removeEventListener('focus', onVisible); };
   }, []);
 
+  useEffect(() => {
+    const handleEmbeddedNavigation = (event: MessageEvent) => {
+      if (event.source !== kpiIframeRef.current?.contentWindow) return;
+      if (event.data?.type !== 'nmc:kpi-embedded-navigation') return;
+      setKpiEmbeddedCanGoBack(event.data.canGoBack === true);
+    };
+    window.addEventListener('message', handleEmbeddedNavigation);
+    return () => window.removeEventListener('message', handleEmbeddedNavigation);
+  }, []);
   const [selectedKy, setSelectedKy] = useState('');
   const [kyDropdownOpen, setKyDropdownOpen] = useState(false);
   const [detailMonth, setDetailMonth] = useState(String(new Date().getMonth() + 1).padStart(2, '0'));
@@ -5565,14 +5613,6 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
     const requestedYear = Number(new URLSearchParams(window.location.search).get('year'));
     return requestedYear === 2027 ? 2027 : 2026;
   });
-  // Open the existing Management sheet as the top-level route. The `from=kpi`
-  // mode retains the current sheet/detail presentation while removing the iframe
-  // and its parent loading layer from the interaction.
-  const openKpiSheet = useCallback((sheet: 'saoviet' | 'report' | 'clb-saoviet' | 'cskk-2026') => {
-    try { sessionStorage.setItem('kpi_direct_main_origin', '1'); } catch {}
-    const returnTo = standalone ? 'kpi-standalone' : 'kpi';
-    router.push(buildMainUrl(`/quan-ly?sheet=${sheet}&from=kpi&direct=1&return=${returnTo}&year=${calYear}`));
-  }, [router, calYear, buildMainUrl]);
   const selectYear = useCallback((year: 2026 | 2027) => {
     setCalYear(year);
     const url = new URL(window.location.href);
@@ -7174,9 +7214,13 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
           Áp dụng cho cả main app (/kpi, /kpi-standalone) và kpi-app standalone (angiang2026-nhom.vercel.app). */}
       <AppLoader variant="kpi" show={appDataLoading || !kpiDataReady} error={loadError} onRetry={reload} />
 
-      {/* External quick-link viewer. The four built-in Management destinations
-          navigate to their existing pages and do not render this overlay. */}
-      {kpiSheet === 'link' && (
+      {/* ===== KPI EMBEDDED SHEET OVERLAY =====
+          Khi user bấm 1 trong 3 nút (Thi đua / Chính sách / CLB Sao Việt),
+          nội dung sẽ được mở NGAY TRONG KPI app bằng iframe đến /quan-ly?sheet=xxx&from=kpi.
+          - /quan-ly đã có logic ẩn sidebar + Cài đặt khi from=kpi → user chỉ xem đúng sheet đó.
+          - Nếu đang ở standalone domain (không phải /kpi path), fallback mở tab mới.
+          - Có nút Back để quay về dashboard KPI. */}
+      {kpiSheet !== 'home' && (
         <div className="kpi-embed-overlay" role="dialog" aria-modal="true">
           <div className="kpi-embed-header">
             <button
@@ -7189,7 +7233,11 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
               <span>Quay lại</span>
             </button>
             <div className="kpi-embed-title">
-              <><span aria-hidden="true">↗</span> <span>{kpiLinkTitle}</span></>
+              {kpiSheet === 'saoviet' && (<><Flag size={16} /> <span>Thi đua</span></>)}
+              {kpiSheet === 'report' && (<><BookOpen size={16} /> <span>Chính Sách 2026</span></>)}
+               {kpiSheet === 'cskk-2026' && (<><BookOpen size={16} /> <span>Chính Sách Khuyến Khích 2026</span></>)}
+              {kpiSheet === 'clb-saoviet' && (<><Star size={16} /> <span>CLB Sao Việt</span></>)}
+              {kpiSheet === 'link' && (<><span aria-hidden="true">↗</span> <span>{kpiLinkTitle}</span></>)}
             </div>
             {/* Nút "Mở trong tab mới": chỉ hiện ở KPI0 (admin).
                 KPI tách (standalone) ẩn vì user không được mở /quan-ly trực tiếp. */}
@@ -7198,7 +7246,8 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                 type="button"
                 className="kpi-embed-open"
                 onClick={() => {
-                  window.open(kpiLinkUrl, '_blank', 'noopener,noreferrer');
+                  const url = kpiSheet === 'link' ? kpiLinkUrl : buildMainUrl(`/quan-ly?sheet=${kpiSheet}&admin=1&from=kpi&year=${calYear}`);
+                  window.open(url, '_blank', 'noopener,noreferrer');
                 }}
                 aria-label="Mở trong tab mới"
                 title="Mở trong tab mới"
@@ -7221,19 +7270,18 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
             <iframe
               ref={kpiIframeRef}
               key={kpiSheet}
-              src={kpiLinkUrl}
-              title={kpiLinkTitle}
+              src={kpiSheet === 'link' ? kpiLinkUrl : buildMainUrl('/quan-ly?sheet=' + kpiSheet + (standalone ? '&from=kpi' : '&admin=1&from=kpi') + `&year=${calYear}`)}
+              title={kpiSheet === 'link' ? kpiLinkTitle : kpiSheet === 'saoviet' ? 'Thi đua' : kpiSheet === 'report' ? 'Chính Sách 2026' : kpiSheet === 'cskk-2026' ? 'Chính Sách Khuyến Khích 2026' : 'CLB Sao Việt'}
               className="kpi-embed-iframe"
               loading="eager"
               allow="fullscreen"
               onLoad={() => {
                 // KPI_LINKED_MIN_VISIBLE_MS chỉ còn là mốc tương thích build;
                 // không được dùng để ẩn loading trước khi sheet báo sẵn sàng.
-                setKpiEmbedLoading(false);
+                if (kpiSheet === 'link') setKpiEmbedLoading(false);
               }}
-              // External quick-link overlay: reveal the requested page after its
-              // iframe document has loaded. The four Management sections no
-              // longer use this overlay or its iframe.
+              // /quan-ly tự gửi nmc:kpi-embedded-ready sau khi dữ liệu và nội dung
+              // chương trình đã render xong; không ẩn loading chỉ vì iframe đã load HTML.
               style={{
                 visibility: kpiEmbedLoading ? 'hidden' : 'visible',
                 opacity: kpiEmbedLoading ? 0 : 1,
