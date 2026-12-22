@@ -155,54 +155,47 @@ body.nmc-kpi-linked-page .nmc-compact-loader-overlay {
 
   [data-nmc-kpi-detail-desktop] [data-nmc-multi-group-menu='1'] {
     z-index: 1000 !important;
-    left: 0 !important;
-    right: 0 !important;
-    max-height: calc(100vh - 120px) !important;
     overflow-y: auto !important;
     overscroll-behavior: contain !important;
-    background: linear-gradient(155deg, #10283d, #09192b) !important;
-    border: 1px solid #36cbb7 !important;
+    background: linear-gradient(155deg, #f1f5f8, #d5e0e7 58%, #c1d0da) !important;
+    border: 1px solid #6b8798 !important;
     border-radius: 10px !important;
-    box-shadow: 0 16px 38px rgba(0,0,0,.62) !important;
+    box-shadow: 0 14px 32px rgba(8, 25, 43, .34) !important;
     padding: 5px !important;
   }
 
   [data-nmc-kpi-detail-desktop] [data-nmc-multi-group-menu='1'] > button {
     min-height: 36px !important;
     padding: 7px 10px !important;
-    border-bottom: 1px solid rgba(148, 163, 184, .16) !important;
-    color: #e2edf5 !important;
+    border-bottom: 1px solid rgba(44, 68, 86, .16) !important;
+    color: #23384b !important;
     font-size: 13px !important;
   }
 
   [data-nmc-kpi-detail-desktop] [data-nmc-multi-group-menu='1'] > button:hover,
   [data-nmc-kpi-detail-desktop] [data-nmc-multi-group-menu='1'] > button[aria-pressed='true'] {
-    background: rgba(20, 184, 166, .22) !important;
-    color: #a7f3e4 !important;
+    background: rgba(20, 184, 166, .2) !important;
+    color: #075b59 !important;
     border-radius: 5px !important;
   }
 
   .nmc-desktop-detail-layout .policy-month-menu {
-    top: calc(100% + 8px) !important;
-    left: 0 !important;
-    right: 0 !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    max-height: calc(100vh - 120px) !important;
     overflow-y: auto !important;
     overscroll-behavior: contain !important;
+    pointer-events: auto !important;
+    z-index: 1200 !important;
     border: 1px solid #36cbb7 !important;
     border-radius: 10px !important;
-    background: linear-gradient(155deg, #10283d, #09192b) !important;
-    box-shadow: 0 16px 38px rgba(0,0,0,.62) !important;
+    background: linear-gradient(155deg, #f1f5f8, #d5e0e7 58%, #c1d0da) !important;
+    box-shadow: 0 14px 32px rgba(8, 25, 43, .34) !important;
     padding: 5px !important;
   }
 
   .nmc-desktop-detail-layout .policy-month-menu button {
     min-height: 36px !important;
     padding: 7px 10px !important;
-    border-bottom: 1px solid rgba(148, 163, 184, .16) !important;
-    color: #e2edf5 !important;
+    border-bottom: 1px solid rgba(44, 68, 86, .16) !important;
+    color: #23384b !important;
     font-size: 13px !important;
   }
 
@@ -210,7 +203,7 @@ body.nmc-kpi-linked-page .nmc-compact-loader-overlay {
   .nmc-desktop-detail-layout .policy-month-menu button.is-selected {
     border-radius: 5px !important;
     background: rgba(20, 184, 166, .28) !important;
-    color: #a7f3e4 !important;
+    color: #075b59 !important;
   }
 
   [data-nmc-kpi-detail-desktop] [data-nmc-multi-group-menu='1'][data-open-up='1'] {
@@ -220,19 +213,25 @@ body.nmc-kpi-linked-page .nmc-compact-loader-overlay {
   }
 
   .nmc-desktop-detail-layout .nmc-desktop-detail-filters:has(.policy-month-trigger) > div:last-child {
-    display: flex !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     align-items: stretch !important;
+    gap: 10px !important;
     width: 100% !important;
     padding: 0 !important;
   }
 
   .nmc-desktop-detail-layout .nmc-desktop-detail-filters:has(.policy-month-trigger) > div:last-child > .relative {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    align-items: stretch !important;
-    gap: 8px !important;
+    display: block !important;
+    width: auto !important;
+    min-width: 0 !important;
+    flex: 0 0 auto !important;
+  }
+
+  .nmc-desktop-detail-layout .nmc-desktop-detail-filters:has(.policy-month-trigger) > div:last-child > .relative > .policy-month-popup {
     width: 100% !important;
     min-width: 0 !important;
+    z-index: 1200 !important;
   }
 
   .nmc-desktop-detail-layout .nmc-desktop-detail-filters:has(.policy-month-trigger) > div:last-child > .relative > .policy-month-popup,
@@ -297,6 +296,12 @@ body.nmc-kpi-linked-page .nmc-compact-loader-overlay {
     overflow: hidden !important;
     padding: 8px !important;
     box-sizing: border-box !important;
+  }
+
+  html[data-kpi-embed='1'] body {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
   }
 
   html[data-kpi-embed='1'] .nmc-management-content[data-nmc-linked-program-list='1'] {
