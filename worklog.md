@@ -1408,3 +1408,21 @@ Stage Summary:
 - Hai domain được yêu cầu đã redirect sang `https://nmc-link-manager.onrender.com`; path và query string được bảo toàn.
 - Cách làm: mở Vercel project đúng team/project → lấy deployment hiện hành → gọi Vercel API `assign_alias` cho từng alias, truyền `requestBody: { alias: "<domain-cũ>", redirect: "nmc-link-manager.onrender.com" }` → gọi `get_alias` xác nhận thuộc tính redirect → kiểm tra URL thật có path/query bằng trình duyệt.
 - Đây là redirect ở cấp alias/domain trên Vercel, không phải sửa `vercel.json`, không cần redeploy app và không cần Bulk Redirects.
+
+
+---
+Task ID: align-competition-and-clb-filters-2026-12-22
+Agent: ChatGPT
+Task: Đồng nhất thiết kế và kích thước hai bộ lọc Nhóm và Tìm tên trên trang Thi đua và CLB Sao Việt
+
+Work Log:
+- Kiểm tra hai component `src/components/cskk-2026.tsx` (Thi đua) và `src/components/saved-contest-inline.tsx` (CLB Sao Việt).
+- Chuẩn hóa bộ lọc CLB Sao Việt theo bộ lọc Thi đua: hai ô chia đều chiều rộng trong hàng 2 cột; chiều cao 40px; cùng nền trắng, viền emerald, bo góc, padding, cỡ chữ và icon.
+- Đồng bộ placeholder tìm kiếm thành “Tìm mã số, họ tên...”; nhãn nhóm hiển thị “Nhóm: ...”.
+- Giữ nguyên logic lọc hiện có và các thành phần khác của trang.
+- Kiểm tra source sau commit: hai trang cùng dùng class kích thước và kiểu dáng cho nút Nhóm và ô Tìm tên.
+- Commit GitHub: `e8bb394774da5f42b17eede6f40aabf3445bff17`.
+- Vercel production deployment `dpl_BKN4MedwLCFotbh8xdrgNKMMNNN1` đã được tạo và đang BUILDING tại thời điểm ghi log; cần đợi trạng thái READY rồi kiểm tra giao diện live.
+
+Stage Summary:
+- Source đã cập nhật trên nhánh `main`; chờ Vercel hoàn tất build và xác nhận production.
