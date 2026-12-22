@@ -10406,7 +10406,7 @@ export default function QuanLyPage() {
   const renderSaoVietList = () => (
     <div>
       {/* Chỉ các chương trình tạo từ Trang Thi Đua. Ba chương trình toàn chặng đã chuyển sang CLB Sao Việt. */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="nmc-linked-program-grid grid grid-cols-1 sm:grid-cols-3 gap-4 p-1.5">
         {/* ===== Saved contests từ Trang Thi Đua — tự động hiện thành card thứ 4, 5... =====
             Mỗi contest đã lưu (qua /api/contests POST trên Trang Thi Đua) sẽ xuất hiện ở đây.
             Click → mở sub-page 'saved-<id>' render kết quả chi tiết inline.
@@ -12238,7 +12238,7 @@ export default function QuanLyPage() {
         <h3 className="mb-2 text-[11px] font-extrabold uppercase tracking-[0.14em] text-amber-300">
           Sao Việt toàn chặng
         </h3>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="nmc-linked-program-grid grid grid-cols-1 sm:grid-cols-3 gap-4 p-1.5">
           {SAOVIET_ITEMS.map(item => {
             const IIcon = item.icon;
             const posterUrl = saovietPosters[item.key] || '';
@@ -12290,7 +12290,7 @@ export default function QuanLyPage() {
       <h3 className="mb-2 text-[11px] font-extrabold uppercase tracking-[0.14em] text-blue-200">
         Chương trình CLB Sao Việt
       </h3>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="nmc-linked-program-grid grid grid-cols-1 sm:grid-cols-3 gap-4 p-1.5">
         {(isEmbedded ? visibleClbSaoVietItems.filter((item) => item.key !== 'tien-do') : CLBSV_ITEMS).map(item => {
           const IIcon = item.icon;
           const posterUrl = clbsvPosters[item.key] || '';
