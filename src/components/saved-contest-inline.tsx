@@ -1421,17 +1421,17 @@ export const SavedContestInline: React.FC<SavedContestInlineProps> = ({ contest 
             </div>
             {/* Right: filter nhóm + search tên TVV */}
             <div
-              className="nmc-desktop-detail-filters nmc-saoviet-detail-filters flex flex-row items-end gap-1.5 p-2 overflow-visible relative z-[200] border-l-2"
+              className="nmc-desktop-detail-filters nmc-saoviet-detail-filters flex flex-row items-end gap-1.5 p-2 overflow-visible relative z-[200] border-l-2 [&>div]:min-w-0 [&>div]:flex-1"
               style={{ backgroundColor: '#D1D5DB', width: '100%', boxShadow: 'inset 2px 0 6px rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.15)', borderColor: '#9CA3AF' }}
             >
-              <div className="relative z-[200]">
+              <div className="relative z-[200] flex min-w-0 flex-1 flex-col">
                 <span className="block text-[9px] font-bold uppercase tracking-wider text-gray-700 mb-0.5">Nhóm KD</span>
                 <button
                   onClick={(e) => {
                     const dd = e.currentTarget.nextElementSibling as HTMLElement;
                     if (dd) dd.classList.toggle('hidden');
                   }}
-                  className="w-full flex items-center justify-between px-1.5 py-1 text-[9px] font-bold"
+                  className="h-8 min-h-8 w-full flex items-center justify-between px-1.5 py-1 text-[9px] font-bold"
                   style={{ backgroundColor: '#F9FAFB', border: '1px solid #6B7280', color: '#374151', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }}
                 >
                   <span className="truncate">{nhomFilter.length === 0 ? 'Tất cả nhóm' : nhomFilter.length === 1 ? nhomFilter[0] : `${nhomFilter.length} nhóm`}</span>
@@ -1451,9 +1451,9 @@ export const SavedContestInline: React.FC<SavedContestInlineProps> = ({ contest 
                   ))}
                 </div>
               </div>
-              <div className="relative z-[200]">
+              <div className="relative z-[200] flex min-w-0 flex-1 flex-col">
                 <span className="block text-[9px] font-bold uppercase tracking-wider text-gray-700 mb-0.5">Tên / Mã</span>
-                <div className="flex items-center gap-1 px-1.5 py-1" style={{ backgroundColor: '#F9FAFB', border: '1px solid #6B7280', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }}>
+                <div className="flex h-8 min-h-8 items-center gap-1 px-1.5 py-1" style={{ backgroundColor: '#F9FAFB', border: '1px solid #6B7280', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }}>
                   <Search className="w-2.5 h-2.5 text-gray-600 flex-shrink-0" />
                   <input
                     type="text"
