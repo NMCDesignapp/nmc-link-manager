@@ -15,6 +15,7 @@ import { useRegisteredFyp } from '@/hooks/use-registered-fyp';
 import { fetchContestApprovals } from '@/hooks/use-contest-approvals';
 import { RegisteredTargetSetup, RegisteredTargetResults, exportRegisteredTargets } from '@/components/registered-target-contest';
 import { defaultRegisteredProgram, decodeRegisteredProgram, type RegisteredProgram } from '@/lib/contest-registered-targets';
+import { resolveContestSubjectSelection } from '@/lib/contest-subject-selection';
 import { computeRegisteredResults, registeredExportRows } from '@/lib/contest-registered-results';
 import { findContestDataWarnings, type ContestDataWarning } from '@/lib/contest-data-warnings';
 import React, { useState, useEffect, useCallback, useRef, useMemo, useTransition, Suspense } from 'react';
@@ -1444,10 +1445,18 @@ function ThiDuaPageInner() {
 
   // Display contracts with subject filter applied
   // LOGIC: Dùng DS nguồn (Staff/Recruiter) làm chuẩn, ánh xạ HĐ vào
+  const activeSubjectSelection = useMemo(() => resolveContestSubjectSelection(
+    JSON.stringify(Array.from(selectedSubjectTypes)),
+    subjectLists,
+    { targetType, participants: subjectCodes },
+  ), [selectedSubjectTypes, subjectLists, targetType, subjectCodes]);
+  const effectiveTargetType = registeredProgram ? targetType : activeSubjectSelection.targetType;
+  const effectiveSubjectCodes = registeredProgram ? subjectCodes : activeSubjectSelection.participants;
+
   const displayContracts = useMemo(() => filterDisplayContracts(filteredContracts, parseContestConfig({
-    conditionType, targetType, groupLeaderScope, participants: JSON.stringify(subjectCodes), includeIndividualNTD, recruitedAgentScope, recruitedAgentEffectiveDateFrom, filterByEffectiveDate,
+    conditionType, targetType: effectiveTargetType, groupLeaderScope, participants: JSON.stringify(effectiveSubjectCodes), includeIndividualNTD, recruitedAgentScope, recruitedAgentEffectiveDateFrom, filterByEffectiveDate,
   }), staffList, ntdCandidates, tvvStructList, leadersList),
-  [filteredContracts, subjectCodes, conditionType, targetType, groupLeaderScope, staffList, leadersList, ntdCandidates, filterByEffectiveDate, tvvStructList, includeIndividualNTD, recruitedAgentScope, recruitedAgentEffectiveDateFrom]);
+  [filteredContracts, effectiveSubjectCodes, conditionType, effectiveTargetType, groupLeaderScope, staffList, leadersList, ntdCandidates, filterByEffectiveDate, tvvStructList, includeIndividualNTD, recruitedAgentScope, recruitedAgentEffectiveDateFrom]);
 
   // Several contest summaries need every contract for the same agent. Build the
   // index once instead of scanning the full contract list again for every row.
