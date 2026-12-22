@@ -4642,6 +4642,11 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   const kpiIframeRef = useRef<HTMLIFrameElement>(null);
   const [kpiEmbeddedCanGoBack, setKpiEmbeddedCanGoBack] = useState(false);
   const [kpiEmbedLoading, setKpiEmbedLoading] = useState(false);
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    if (kpiSheet !== 'home') document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, [kpiSheet]);
   // Giữ mốc thời điểm mở sheet để tương thích bộ kiểm tra build cũ;
   // việc tắt loading thực tế do tín hiệu embedded-ready quyết định.
   const kpiEmbedStartedAtRef = useRef(0);

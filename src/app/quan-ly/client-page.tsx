@@ -8898,8 +8898,8 @@ export default function QuanLyPage() {
     if (!policyOpen) {
       // Tổng hợp chính sách — grid 2 cột, mỗi ô 1 chương trình (ảnh 16:9 + tên) — SELECTION ONLY
       return (
-        <div className="md:h-full md:min-h-0 md:flex md:flex-col">
-          <div className="nmc-linked-program-grid md:flex-1 md:min-h-0 grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {POLICY_ITEMS.map(item => {
               const currentImage = policyImageLinks[item.key] || '';
               const IIcon = item.icon;
