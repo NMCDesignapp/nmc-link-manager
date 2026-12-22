@@ -1,6 +1,13 @@
 import path from "node:path";
 import type { NextConfig } from "next";
 
+// Base44 preview: Next chặn HMR/_next/* khi Origin không nằm trong allowedDevOrigins.
+// Chỉ áp dụng khi chạy trong sandbox preview; production không đổi hành vi.
+const previewDevOrigins =
+  process.env.BASE44_PREVIEW_MODE === "1" && process.env.BASE44_PUBLIC_HOST_SUFFIX
+    ? [`3000-${process.env.BASE44_PUBLIC_HOST_SUFFIX}`]
+    : [];
+
 const nextConfig: NextConfig = {
   output: process.env.NEXT_OUTPUT_STANDALONE === "1" ? "standalone" : undefined,
   typescript: {
@@ -31,6 +38,7 @@ const nextConfig: NextConfig = {
     "http://21.0.4.40:3099",
     "http://21.0.13.29:3000",
     "http://localhost:3000",
+    ...previewDevOrigins,
   ],
 };
 
