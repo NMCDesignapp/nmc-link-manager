@@ -3595,7 +3595,7 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
     width: 100%;
     align-self: stretch;
     justify-self: stretch;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
     gap: 8px;
     margin: 0 !important;
     padding: 10px;
@@ -3606,6 +3606,8 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
     padding: 9px 10px;
     font-size: 10px;
   }
+  .kpi-app .split-center > .nav-grid.dsk-nav > .nav-btn:not(.nav-desktop-secondary) { grid-column: span 2; }
+  .kpi-app .split-center > .nav-grid.dsk-nav > .nav-desktop-secondary { grid-column: span 3; }
 
   /* Công ty và 8 chỉ số dùng cùng một hàng, bớt chiều cao nhưng vẫn dễ đọc. */
   .kpi-app .split-center > .dsk-company {
