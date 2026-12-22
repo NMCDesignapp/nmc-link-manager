@@ -5675,7 +5675,34 @@ export default function QuanLyPage() {
   }, [policyMonth, policyMonthLoading]);
   const renderPolicyMonthPicker = (compact = false) => (
     <div className={`policy-month-popup ${compact ? 'compact' : ''}`}>
-      <button type="button" className="policy-month-trigger" onClick={() => setPolicyMonthPopupOpen((open) => !open)} aria-haspopup="listbox" aria-expanded={policyMonthPopupOpen}>
+      <button type="button" className="policy-month-trigger" onClick={(event) => {
+        const nextOpen = !policyMonthPopupOpen;
+        const trigger = event.currentTarget;
+        setPolicyMonthPopupOpen(nextOpen);
+        if (!nextOpen || !compact) return;
+        window.requestAnimationFrame(() => {
+          const menu = trigger.parentElement?.querySelector<HTMLElement>('.policy-month-menu');
+          if (!menu) return;
+          const triggerRect = trigger.getBoundingClientRect();
+          const viewportHeight = document.documentElement.clientHeight;
+          const reservedTop = Math.min(96, Math.round(viewportHeight * 0.1));
+          const reservedBottom = 24;
+          menu.style.position = 'fixed';
+          menu.style.left = `${triggerRect.left}px`;
+          menu.style.right = 'auto';
+          menu.style.width = `${triggerRect.width}px`;
+          menu.style.zIndex = '1200';
+          menu.style.maxHeight = `${Math.max(160, viewportHeight - reservedTop - reservedBottom)}px`;
+          const contentHeight = menu.scrollHeight || 160;
+          const spaceBelow = viewportHeight - triggerRect.bottom - reservedBottom;
+          const spaceAbove = triggerRect.top - reservedTop;
+          const openUp = spaceBelow < contentHeight && spaceAbove > spaceBelow;
+          const availableHeight = Math.max(120, Math.min(viewportHeight - reservedTop - reservedBottom, (openUp ? spaceAbove : spaceBelow) - 8));
+          menu.style.maxHeight = `${availableHeight}px`;
+          menu.style.top = openUp ? 'auto' : `${triggerRect.bottom + 6}px`;
+          menu.style.bottom = openUp ? `${viewportHeight - triggerRect.top + 6}px` : 'auto';
+        });
+      }} aria-haspopup="listbox" aria-expanded={policyMonthPopupOpen}>
         T{policyMonth}/{policyYear} <span>▾</span>
       </button>
       {policyMonthPopupOpen && <div className="policy-month-menu" role="listbox">
