@@ -296,6 +296,21 @@ body.nmc-kpi-linked-page .nmc-compact-loader-overlay {
     position: fixed !important;
     inset: 0 !important;
     width: 100% !important;
+    overflow: hidden !important;
+    overscroll-behavior: none !important;
+  }
+
+  /* The embedded page itself must be a fixed viewport. The detail table is
+     the only descendant allowed to scroll vertically. */
+  html[data-kpi-embed='1'] body > .kpi-app {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+    overscroll-behavior: none !important;
   }
 
   html[data-kpi-embed='1'] .nmc-management-content[data-nmc-linked-program-list='1'] {
