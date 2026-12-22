@@ -10666,7 +10666,7 @@ export default function QuanLyPage() {
           <div className="hidden md:flex flex-col flex-1 min-h-0 nmc-desktop-detail-layout" data-nmc-kpi-detail-desktop>
             <div className="nmc-desktop-detail-controls flex flex-shrink-0 border mb-1.5" style={{ height: '160px', backgroundColor: '#C0C0C0', boxShadow: '0 4px 14px rgba(0,0,0,0.4)' }}>
               {/* Left: poster + Excel button overlay */}
-              <div className="nmc-desktop-detail-poster relative w-1/2 overflow-hidden flex-shrink-0" style={{ backgroundColor: '#0F1729' }}>
+              <div className="nmc-desktop-detail-poster relative overflow-hidden flex-shrink-0" style={{ backgroundColor: '#0F1729', width: '100%' }}>
                 {posterUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={posterUrl} alt={item.label} loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'fill' }} />
@@ -10688,7 +10688,7 @@ export default function QuanLyPage() {
                 </button>
               </div>
               {/* Right: filter nhóm + search tên TVV */}
-              <div className="nmc-desktop-detail-filters nmc-saoviet-detail-filters w-1/2 flex flex-row items-end gap-1.5 p-2 overflow-visible relative z-[200] border-l-2" style={{ backgroundColor: '#D1D5DB', boxShadow: 'inset 2px 0 6px rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.15)', borderColor: '#9CA3AF' }}>
+              <div className="nmc-desktop-detail-filters nmc-saoviet-detail-filters flex flex-row items-end gap-1.5 p-2 overflow-visible relative z-[200] border-l-2" style={{ backgroundColor: '#D1D5DB', boxShadow: 'inset 2px 0 6px rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.15)', borderColor: '#9CA3AF', width: '100%' }}>
                 <div className="relative z-[200] flex-1 min-w-0">
                   <span className="block text-[9px] font-bold uppercase tracking-wider text-gray-700 mb-0.5">Nhóm KD</span>
                   <button
