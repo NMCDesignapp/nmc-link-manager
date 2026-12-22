@@ -292,7 +292,7 @@ body.nmc-kpi-linked-page .nmc-compact-loader-overlay {
     box-sizing: border-box !important;
   }
 
-  html[data-kpi-embed='1'] body {
+  html[data-kpi-embed='1'] body:has([data-nmc-kpi-detail-shell]) {
     position: fixed !important;
     inset: 0 !important;
     width: 100% !important;
@@ -302,7 +302,7 @@ body.nmc-kpi-linked-page .nmc-compact-loader-overlay {
 
   /* The embedded page itself must be a fixed viewport. The detail table is
      the only descendant allowed to scroll vertically. */
-  html[data-kpi-embed='1'] body > .kpi-app {
+  html[data-kpi-embed='1'] body:has([data-nmc-kpi-detail-shell]) > .kpi-app {
     position: fixed !important;
     inset: 0 !important;
     width: 100% !important;
