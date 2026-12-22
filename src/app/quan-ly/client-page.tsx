@@ -10688,8 +10688,8 @@ export default function QuanLyPage() {
                 </button>
               </div>
               {/* Right: filter nhóm + search tên TVV */}
-              <div className="nmc-desktop-detail-filters nmc-saoviet-detail-filters w-1/2 flex flex-col justify-center gap-1.5 p-2 overflow-visible relative z-[200] border-l-2" style={{ backgroundColor: '#D1D5DB', boxShadow: 'inset 2px 0 6px rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.15)', borderColor: '#9CA3AF' }}>
-                <div className="relative z-[200]">
+              <div className="nmc-desktop-detail-filters nmc-saoviet-detail-filters w-1/2 flex flex-row items-end gap-1.5 p-2 overflow-visible relative z-[200] border-l-2" style={{ backgroundColor: '#D1D5DB', boxShadow: 'inset 2px 0 6px rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.15)', borderColor: '#9CA3AF' }}>
+                <div className="relative z-[200] flex-1 min-w-0">
                   <span className="block text-[9px] font-bold uppercase tracking-wider text-gray-700 mb-0.5">Nhóm KD</span>
                   <button
                     onClick={(e) => {
@@ -10715,7 +10715,7 @@ export default function QuanLyPage() {
                     ))}
                   </div>
                 </div>
-                <div className="relative z-[200]">
+                <div className="relative z-[200] flex-1 min-w-0">
                   <span className="block text-[9px] font-bold uppercase tracking-wider text-gray-700 mb-0.5">Tên / Mã</span>
                   <div className="flex items-center gap-1 px-1.5 py-1" style={{ backgroundColor: '#F9FAFB', border: '1px solid #6B7280', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }}>
                     <Search className="w-2.5 h-2.5 text-gray-600 flex-shrink-0" />
