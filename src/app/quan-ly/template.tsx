@@ -292,7 +292,7 @@ body.nmc-kpi-linked-page .nmc-compact-loader-overlay {
 
   html[data-kpi-embed='1'] .nmc-management-content {
     flex: 1 1 0% !important;
-    height: 0 !important;
+    height: auto !important;
     min-height: 0 !important;
     overflow: hidden !important;
     padding: 8px !important;
