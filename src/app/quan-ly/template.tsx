@@ -92,6 +92,19 @@ body.nmc-kpi-linked-page .nmc-compact-loader-overlay {
     flex: 0 0 auto !important;
   }
 
+  /* Thi đua dùng cùng bố cục bộ lọc của Chính sách: hai bộ lọc cùng một hàng. */
+  [data-nmc-kpi-detail-desktop] > .nmc-desktop-detail-controls > .nmc-saoviet-detail-filters {
+    flex-direction: row !important;
+    align-items: flex-end !important;
+    gap: 10px !important;
+  }
+
+  [data-nmc-kpi-detail-desktop] > .nmc-desktop-detail-controls > .nmc-saoviet-detail-filters > div {
+    width: 50% !important;
+    min-width: 0 !important;
+    flex: 1 1 0 !important;
+  }
+
   [data-nmc-kpi-detail-desktop] > .nmc-desktop-detail-controls > .nmc-desktop-detail-filters::before {
     content: 'BỘ LỌC VÀ TỔNG HỢP';
     display: block;
