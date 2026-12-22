@@ -4088,7 +4088,7 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
   .kpi-app .split-center > .kpi-info-section .kpi-info-grid { display: grid !important; min-height: 0; flex: 1 1 auto; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; align-items: stretch; overflow: hidden; gap: 8px; }
   .kpi-app .kpi-info-section .kpi-contest-notice { flex: 0 0 auto; }
   .kpi-app .kpi-info-grid > .kpi-contest-notice,
-  .kpi-app .kpi-info-grid > .kpi-info-plan { min-width: 0; height: 100%; min-height: 0; margin: 0; }
+  .kpi-app .kpi-info-grid > .kpi-info-plan { min-width: 0; height: 100%; min-height: 0; margin: 0 !important; }
   .kpi-app .kpi-info-grid > .kpi-contest-notice { display: flex; flex-direction: column; overflow: hidden; }
   .kpi-app .kpi-info-grid > .kpi-info-plan { width: auto; flex: 1 1 auto; overflow: hidden; }
   .kpi-app .kpi-info-plan .daily-news-ticker { height: 160px; }

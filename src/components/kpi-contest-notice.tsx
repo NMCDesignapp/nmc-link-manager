@@ -335,7 +335,6 @@ export function KpiContestNotice() {
           background: linear-gradient(145deg, rgba(8, 31, 51, .96), rgba(5, 19, 35, .96));
           box-shadow: 0 10px 26px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255,255,255,.05);
           overflow: hidden;
-          grid-column: 1 / -1;
         }
         .kpi-contest-notice-card {
           width: 100%;
