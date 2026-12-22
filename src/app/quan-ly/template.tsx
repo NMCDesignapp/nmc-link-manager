@@ -106,6 +106,21 @@ body.nmc-kpi-linked-page .nmc-compact-loader-overlay {
     height: fit-content !important;
   }
 
+  [data-nmc-kpi-detail-desktop] > .nmc-desktop-detail-controls > .nmc-saoviet-detail-filters {
+    box-sizing: border-box !important;
+    padding: 12px !important;
+  }
+
+  [data-nmc-kpi-detail-desktop] > .nmc-desktop-detail-controls > .nmc-saoviet-detail-filters::before {
+    display: none !important;
+  }
+
+  [data-nmc-kpi-detail-desktop] > .nmc-desktop-detail-controls > .nmc-saoviet-detail-filters [data-nmc-multi-group-menu='1'] {
+    width: 100% !important;
+    max-height: min(420px, calc(100vh - 220px)) !important;
+    overflow-y: auto !important;
+  }
+
   [data-nmc-kpi-detail-desktop] > .nmc-desktop-detail-controls > .nmc-desktop-detail-filters::before {
     content: 'BỘ LỌC VÀ TỔNG HỢP';
     display: block;
