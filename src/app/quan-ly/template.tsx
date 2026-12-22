@@ -221,6 +221,11 @@ body.nmc-kpi-linked-page .nmc-compact-loader-overlay {
     overflow-y: auto !important;
     box-shadow: 0 14px 32px rgba(0,0,0,.55) !important;
   }
+  [data-nmc-kpi-detail-desktop] [data-nmc-multi-group-menu='1'][data-open-up='1'] {
+    top: auto !important;
+    bottom: calc(100% + 4px) !important;
+    margin-top: 0 !important;
+  }
   .nmc-desktop-detail-layout .nmc-desktop-detail-filters:has(.policy-month-trigger) > div:last-child {
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;

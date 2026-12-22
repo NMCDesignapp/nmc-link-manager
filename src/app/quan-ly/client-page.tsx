@@ -56,6 +56,31 @@ const isSaoVietTrackingContest = (contest: any) => {
 // Move only the identified program; retain its placement if its title is edited.
 const isClbTransferredContest = (contest: { id?: string }) => contest.id === 'fda994a2-6433-4ff5-8281-c862d30e8f9b';
 
+function toggleNmcGroupFilterMenu(trigger: HTMLButtonElement) {
+  const menu = trigger.nextElementSibling as HTMLElement | null;
+  if (!menu) return;
+  if (!trigger.closest('[data-nmc-kpi-detail-desktop]')) {
+    menu.classList.toggle('hidden');
+    return;
+  }
+  if (!menu.classList.contains('hidden')) {
+    menu.classList.add('hidden');
+    return;
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-nmc-kpi-detail-desktop] [data-nmc-multi-group-menu="1"]').forEach((openMenu) => {
+    openMenu.classList.add('hidden');
+    openMenu.removeAttribute('data-open-up');
+  });
+  const triggerRect = trigger.getBoundingClientRect();
+  const viewportHeight = document.documentElement.clientHeight;
+  const menuHeight = Math.min(menu.scrollHeight || 160, 240, Math.round(viewportHeight * 0.32));
+  const spaceBelow = viewportHeight - triggerRect.bottom;
+  const spaceAbove = triggerRect.top;
+  menu.dataset.openUp = spaceBelow < menuHeight + 12 && spaceAbove > spaceBelow ? '1' : '0';
+  menu.classList.remove('hidden');
+}
+
 // nmc-multi-group-filter-v1
 // ==================== TYPES ====================
 interface LeaderInfo {
@@ -8995,8 +9020,7 @@ export default function QuanLyPage() {
               <div className="relative z-[200] flex-1 min-w-0">
                 <button
                   onClick={(e) => {
-                    const dd = e.currentTarget.nextElementSibling as HTMLElement;
-                    if (dd) dd.classList.toggle('hidden');
+                    toggleNmcGroupFilterMenu(e.currentTarget);
                   }}
                   className="w-full flex items-center justify-between px-2 py-1 text-[10px] font-bold"
                   style={{ backgroundColor: '#FFFFFF', border: '1px solid #065F46', color: '#374151' }}
@@ -9182,8 +9206,7 @@ export default function QuanLyPage() {
                     {renderPolicyMonthPicker(true)}
                     <button
                       onClick={(e) => {
-                        const dd = e.currentTarget.nextElementSibling as HTMLElement;
-                        if (dd) dd.classList.toggle('hidden');
+                        toggleNmcGroupFilterMenu(e.currentTarget);
                       }}
                       className="flex-1 min-w-0 flex items-center justify-between px-1.5 py-1 text-[9px] font-bold"
                       style={{ backgroundColor: '#F9FAFB', border: '1px solid #6B7280', color: '#374151', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }}
@@ -10436,8 +10459,7 @@ export default function QuanLyPage() {
         <div className="relative z-[200] flex-1 min-w-0">
           <button
             onClick={(e) => {
-              const dd = e.currentTarget.nextElementSibling as HTMLElement;
-              if (dd) dd.classList.toggle('hidden');
+              toggleNmcGroupFilterMenu(e.currentTarget);
             }}
             className="w-full flex items-center justify-between px-2 py-1 text-[10px] font-bold"
             style={{ backgroundColor: '#FFFFFF', border: '1px solid #92400E', color: '#374151' }}
@@ -10629,8 +10651,7 @@ export default function QuanLyPage() {
                   <span className="block text-[9px] font-bold uppercase tracking-wider text-gray-700 mb-0.5">Nhóm KD</span>
                   <button
                     onClick={(e) => {
-                      const dd = e.currentTarget.nextElementSibling as HTMLElement;
-                      if (dd) dd.classList.toggle('hidden');
+                      toggleNmcGroupFilterMenu(e.currentTarget);
                     }}
                     className="w-full flex items-center justify-between px-1.5 py-1 text-[9px] font-bold"
                     style={{ backgroundColor: '#F9FAFB', border: '1px solid #6B7280', color: '#374151', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }}
@@ -11151,8 +11172,7 @@ export default function QuanLyPage() {
         <div className="relative z-[200] flex-1 min-w-0">
           <button
             onClick={(e) => {
-              const dd = e.currentTarget.nextElementSibling as HTMLElement;
-              if (dd) dd.classList.toggle('hidden');
+              toggleNmcGroupFilterMenu(e.currentTarget);
             }}
             className="w-full flex items-center justify-between px-2 py-1 text-[10px] font-bold"
             style={{ backgroundColor: '#FFFFFF', border: '1px solid #1E3A8A', color: '#1E3A8A' }}
