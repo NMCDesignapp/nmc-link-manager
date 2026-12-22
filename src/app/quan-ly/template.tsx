@@ -36,20 +36,20 @@ body.nmc-kpi-linked-page .nmc-compact-loader-overlay {
     height: 100% !important;
     min-height: 0 !important;
     overflow: hidden !important;
-    align-items: start !important;
+    align-items: stretch !important;
   }
 
   [data-nmc-kpi-detail-desktop] > .nmc-desktop-detail-controls {
     grid-column: 1 !important;
-    grid-row: 1 !important;
+    grid-row: 1 / span 2 !important;
     display: flex !important;
     flex-direction: column !important;
-    align-self: start !important;
+    align-self: stretch !important;
     width: 100% !important;
-    height: auto !important;
+    height: 100% !important;
     min-height: 0 !important;
     margin: 0 !important;
-    flex: 0 0 auto !important;
+    flex: 1 1 auto !important;
     overflow: visible !important;
     position: relative !important;
     z-index: 50 !important;
@@ -67,7 +67,7 @@ body.nmc-kpi-linked-page .nmc-compact-loader-overlay {
 
   [data-nmc-kpi-detail-desktop] > .nmc-desktop-detail-controls > .nmc-desktop-detail-filters {
     display: flex !important;
-    flex: 0 0 auto !important;
+    flex: 1 1 auto !important;
     flex-direction: column !important;
     justify-content: flex-start !important;
     align-items: stretch !important;
@@ -109,7 +109,7 @@ body.nmc-kpi-linked-page .nmc-compact-loader-overlay {
     grid-row: 1 !important;
     min-width: 0 !important;
     min-height: 0 !important;
-    height: auto !important;
+    height: 100% !important;
     max-height: none !important;
     overflow: auto !important;
     overscroll-behavior: contain !important;
@@ -169,11 +169,27 @@ body.nmc-kpi-linked-page .nmc-compact-loader-overlay {
   }
 
   .nmc-desktop-detail-layout .nmc-desktop-detail-filters:has(.policy-month-trigger) > div:last-child {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
-    align-items: end !important;
-    gap: 10px !important;
+    display: flex !important;
+    align-items: stretch !important;
+    width: 100% !important;
     padding: 0 !important;
+  }
+
+  .nmc-desktop-detail-layout .nmc-desktop-detail-filters:has(.policy-month-trigger) > div:last-child > .relative {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .nmc-desktop-detail-layout .nmc-desktop-detail-filters:has(.policy-month-trigger) > div:last-child > .relative > .policy-month-popup,
+  .nmc-desktop-detail-layout .nmc-desktop-detail-filters:has(.policy-month-trigger) > div:last-child > .relative > .policy-month-popup > .policy-month-trigger,
+  .nmc-desktop-detail-layout .nmc-desktop-detail-filters:has(.policy-month-trigger) > div:last-child > .relative > button {
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
   }
 
   .nmc-desktop-detail-layout .nmc-desktop-detail-filters:has(.policy-month-trigger) > div:last-child::before {
