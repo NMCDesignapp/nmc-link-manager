@@ -13107,7 +13107,11 @@ export default function QuanLyPage() {
               </span>
             </div>
           )}
-          {renderSheet()}
+          {isInIframe && activeSheet === 'report' && !policyOpen ? (
+            <div className="nmc-linked-program-scroll h-full min-h-0 overflow-y-auto overflow-x-hidden">
+              {renderSheet()}
+            </div>
+          ) : renderSheet()}
         </main>
       </div>
 

@@ -314,6 +314,14 @@ body.nmc-kpi-linked-page .nmc-compact-loader-overlay {
   }
 
   html[data-kpi-embed='1'] .nmc-management-content[data-nmc-linked-program-list='1'] {
+    overflow: hidden !important;
+    overflow-x: hidden !important;
+    overscroll-behavior: none !important;
+  }
+
+  html[data-kpi-embed='1'] .nmc-linked-program-scroll {
+    height: 100% !important;
+    min-height: 0 !important;
     overflow-y: auto !important;
     overflow-x: hidden !important;
     overscroll-behavior: contain !important;
