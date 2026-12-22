@@ -71,14 +71,23 @@ function toggleNmcGroupFilterMenu(trigger: HTMLButtonElement) {
   document.querySelectorAll<HTMLElement>('[data-nmc-kpi-detail-desktop] [data-nmc-multi-group-menu="1"]').forEach((openMenu) => {
     openMenu.classList.add('hidden');
     openMenu.removeAttribute('data-open-up');
+    openMenu.style.maxHeight = '';
+    openMenu.style.visibility = '';
   });
+  menu.classList.remove('hidden');
+  menu.style.visibility = 'hidden';
   const triggerRect = trigger.getBoundingClientRect();
   const viewportHeight = document.documentElement.clientHeight;
-  const menuHeight = Math.min(menu.scrollHeight || 160, 240, Math.round(viewportHeight * 0.32));
-  const spaceBelow = viewportHeight - triggerRect.bottom;
-  const spaceAbove = triggerRect.top;
-  menu.dataset.openUp = spaceBelow < menuHeight + 12 && spaceAbove > spaceBelow ? '1' : '0';
-  menu.classList.remove('hidden');
+  const reservedTop = Math.min(96, Math.round(viewportHeight * 0.1));
+  const spaceBelow = viewportHeight - triggerRect.bottom - 24;
+  const spaceAbove = triggerRect.top - reservedTop;
+  menu.style.maxHeight = `${Math.max(160, viewportHeight - reservedTop - 24)}px`;
+  const contentHeight = menu.scrollHeight || 160;
+  const openUp = spaceBelow < contentHeight && spaceAbove > spaceBelow;
+  const availableHeight = Math.max(120, Math.min(viewportHeight - reservedTop - 24, (openUp ? spaceAbove : spaceBelow) - 8));
+  menu.style.maxHeight = `${availableHeight}px`;
+  menu.dataset.openUp = openUp ? '1' : '0';
+  menu.style.visibility = '';
 }
 
 // nmc-multi-group-filter-v1
@@ -9201,20 +9210,22 @@ export default function QuanLyPage() {
               {/* Bộ lọc tháng + nhóm dùng chung cho các chính sách — nằm gọn trong cột phải,
                   cạnh poster, căn đối với ô tổng hợp phía trên (bỏ lớp đè -mt-5 cũ) */}
               {true && (
-                <div className="flex flex-1 items-center gap-1 relative z-[950] rounded-md border border-emerald-400/70 bg-slate-900/95 p-1 shadow-lg">
-                  <div className="relative flex-1 min-h-0 z-[200] flex items-center gap-1">
+                <div className="flex flex-1 items-center gap-2 relative z-[950] rounded-md border border-emerald-400/70 bg-slate-900/95 p-1 shadow-lg">
+                  <div className="relative flex-1 min-w-0 z-[200]">
                     {renderPolicyMonthPicker(true)}
+                  </div>
+                  <div className="relative flex-1 min-w-0 z-[200]">
                     <button
                       onClick={(e) => {
                         toggleNmcGroupFilterMenu(e.currentTarget);
                       }}
-                      className="flex-1 min-w-0 flex items-center justify-between px-1.5 py-1 text-[9px] font-bold"
+                      className="w-full min-w-0 flex items-center justify-between px-1.5 py-1 text-[9px] font-bold"
                       style={{ backgroundColor: '#F9FAFB', border: '1px solid #6B7280', color: '#374151', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }}
                     >
                       <span className="truncate">{nhomFilter.length === 0 ? 'Tất cả nhóm' : nhomFilter.length === 1 ? nhomFilter[0] : `${nhomFilter.length} nhóm`}</span>
                       <ChevronDown className="w-3 h-3 flex-shrink-0" />
                     </button>
-                    <div data-nmc-multi-group-menu="1" aria-multiselectable="true" className="hidden absolute top-full left-0 right-0 mt-0.5 z-[300] bg-[#1a2332] border border-emerald-500/40 max-h-[120px] overflow-y-auto rounded-[2px] shadow-2xl">
+                    <div data-nmc-multi-group-menu="1" aria-multiselectable="true" className="hidden absolute top-full left-0 right-0 mt-1 z-[300] overflow-y-auto rounded-md shadow-2xl">
                       <button onClick={(e) => { setNhomFilter([]); e.currentTarget.closest('.relative')?.querySelector('.absolute')?.classList.add('hidden'); }} className={`w-full flex items-center justify-between gap-2 text-left px-2 py-0.5 text-[9px] hover:bg-emerald-500/20 ${nhomFilter.length === 0 ? 'text-emerald-300 font-bold' : 'text-emerald-200/70'}`}>Tất cả nhóm</button>
                       {uniqueNhomList.map(n => (
                         <button key={n} aria-pressed={nhomFilter.includes(n)} onClick={(e) => { setNhomFilter(prev => prev.includes(n) ? prev.filter(value => value !== n) : [...prev, n]); }} className={`w-full flex items-center justify-between gap-2 text-left px-2 py-0.5 text-[9px] hover:bg-emerald-500/20 ${nhomFilter.includes(n) ? 'text-emerald-300 font-bold' : 'text-emerald-200/70'}`}><span className="flex-1 truncate">{n}</span>{nhomFilter.includes(n) && <span aria-hidden="true" className="ml-2 flex-shrink-0 text-[11px] font-black leading-none">✓</span>}</button>
@@ -13035,7 +13046,7 @@ export default function QuanLyPage() {
         )}
 
         {/* Main content */}
-        <main className={`nmc-management-content flex-1 min-h-0 ${isInIframe ? 'overflow-hidden p-0 md:p-2' : 'overflow-y-auto p-3 sm:p-4'} relative`}>
+        <main data-nmc-linked-program-list={isInIframe && activeSheet === 'report' && !policyOpen ? '1' : undefined} className={`nmc-management-content flex-1 min-h-0 ${isInIframe ? 'overflow-hidden p-0 md:p-2' : 'overflow-y-auto p-3 sm:p-4'} relative`}>
           {['revenue', 'structure', 'saoviet', 'leaders', 'recruiters', 'tuyen-ngang'].includes(activeSheet) && (
             <div
               className={`mb-2 min-h-7 px-2.5 py-1 rounded-md border flex items-center gap-2 text-[10px] sm:text-[11px] ${

@@ -157,9 +157,60 @@ body.nmc-kpi-linked-page .nmc-compact-loader-overlay {
     z-index: 1000 !important;
     left: 0 !important;
     right: 0 !important;
-    max-height: min(240px, 32vh) !important;
+    max-height: calc(100vh - 120px) !important;
     overflow-y: auto !important;
-    box-shadow: 0 14px 32px rgba(0,0,0,.55) !important;
+    overscroll-behavior: contain !important;
+    background: linear-gradient(155deg, #10283d, #09192b) !important;
+    border: 1px solid #36cbb7 !important;
+    border-radius: 10px !important;
+    box-shadow: 0 16px 38px rgba(0,0,0,.62) !important;
+    padding: 5px !important;
+  }
+
+  [data-nmc-kpi-detail-desktop] [data-nmc-multi-group-menu='1'] > button {
+    min-height: 36px !important;
+    padding: 7px 10px !important;
+    border-bottom: 1px solid rgba(148, 163, 184, .16) !important;
+    color: #e2edf5 !important;
+    font-size: 13px !important;
+  }
+
+  [data-nmc-kpi-detail-desktop] [data-nmc-multi-group-menu='1'] > button:hover,
+  [data-nmc-kpi-detail-desktop] [data-nmc-multi-group-menu='1'] > button[aria-pressed='true'] {
+    background: rgba(20, 184, 166, .22) !important;
+    color: #a7f3e4 !important;
+    border-radius: 5px !important;
+  }
+
+  .nmc-desktop-detail-layout .policy-month-menu {
+    top: calc(100% + 8px) !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-height: calc(100vh - 120px) !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    border: 1px solid #36cbb7 !important;
+    border-radius: 10px !important;
+    background: linear-gradient(155deg, #10283d, #09192b) !important;
+    box-shadow: 0 16px 38px rgba(0,0,0,.62) !important;
+    padding: 5px !important;
+  }
+
+  .nmc-desktop-detail-layout .policy-month-menu button {
+    min-height: 36px !important;
+    padding: 7px 10px !important;
+    border-bottom: 1px solid rgba(148, 163, 184, .16) !important;
+    color: #e2edf5 !important;
+    font-size: 13px !important;
+  }
+
+  .nmc-desktop-detail-layout .policy-month-menu button:hover,
+  .nmc-desktop-detail-layout .policy-month-menu button.is-selected {
+    border-radius: 5px !important;
+    background: rgba(20, 184, 166, .28) !important;
+    color: #a7f3e4 !important;
   }
 
   [data-nmc-kpi-detail-desktop] [data-nmc-multi-group-menu='1'][data-open-up='1'] {
@@ -242,8 +293,13 @@ body.nmc-kpi-linked-page .nmc-compact-loader-overlay {
     flex: 1 1 0% !important;
     height: 100% !important;
     min-height: 0 !important;
-    overflow: hidden !important;
     padding: 8px !important;
+  }
+
+  html[data-kpi-embed='1'] .nmc-management-content[data-nmc-linked-program-list='1'] {
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior: contain !important;
   }
 
   html[data-kpi-embed='1'] [data-nmc-kpi-detail-shell] > div { height: 100% !important; min-height: 0 !important; }
