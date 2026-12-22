@@ -9254,23 +9254,6 @@ export default function QuanLyPage() {
                 color: #92400E !important;
                 font-weight: 700 !important;
               }
-              @media (min-width: 768px) {
-                .nmc-desktop-detail-layout { min-height: 0; }
-                .nmc-desktop-detail-layout .nmc-desktop-detail-controls { height: 220px !important; }
-                .nmc-desktop-detail-layout .nmc-desktop-detail-filters { gap: 8px !important; padding: 12px !important; }
-                .nmc-desktop-detail-layout .nmc-desktop-detail-filters::before { content: 'BỘ LỌC VÀ TỔNG HỢP'; display: block; color: #1f2937; font-size: 15px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
-                .nmc-desktop-detail-layout .nmc-desktop-detail-filters > div:first-child { min-height: 62px; gap: 8px !important; }
-                .nmc-desktop-detail-layout .nmc-desktop-detail-filters > div:first-child p:first-child { font-size: 11px !important; }
-                .nmc-desktop-detail-layout .nmc-desktop-detail-filters > div:first-child p:last-child { font-size: 22px !important; }
-                .nmc-desktop-detail-layout .nmc-desktop-detail-filters > div:last-child { min-height: 82px; padding: 10px !important; gap: 8px !important; flex-wrap: wrap; }
-                .nmc-desktop-detail-layout .nmc-desktop-detail-filters > div:last-child::before { content: 'THỜI GIAN VÀ NHÓM'; display: block; flex: 0 0 100%; color: #d1fae5; font-size: 12px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
-                .nmc-desktop-detail-layout .policy-month-trigger,
-                .nmc-desktop-detail-layout .nmc-desktop-detail-filters > div:last-child > .relative button { min-height: 42px !important; font-size: 14px !important; padding: 8px 12px !important; }
-                .nmc-desktop-detail-layout .nmc-desktop-detail-filters > div:last-child > .policy-month-popup,
-                .nmc-desktop-detail-layout .nmc-desktop-detail-filters > div:last-child > .relative { flex: 1 1 calc(50% - 8px); }
-                .nmc-desktop-detail-layout .nmc-desktop-detail-filters [data-nmc-multi-group-menu] { left: 50% !important; right: 0 !important; }
-                .nmc-desktop-detail-layout .policy-detail-table-wrapper { flex: 1 1 auto; min-height: 0; }
-              }
             `}} />
             {renderPolicyContent(policyOpen)}
           </div>
@@ -10552,16 +10535,6 @@ export default function QuanLyPage() {
             color: #7C2D12 !important;
             font-weight: 700 !important;
           }
-          @media (min-width: 768px) {
-            .nmc-desktop-detail-layout { min-height: 0; }
-            .nmc-desktop-detail-layout .nmc-desktop-detail-controls { height: 220px !important; }
-            .nmc-desktop-detail-layout .nmc-desktop-detail-filters { justify-content: flex-start !important; gap: 12px !important; padding: 16px !important; }
-            .nmc-desktop-detail-layout .nmc-desktop-detail-filters::before { content: 'BỘ LỌC'; display: block; color: #451a03; font-size: 15px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
-            .nmc-desktop-detail-layout .nmc-desktop-detail-filters > div > span { font-size: 12px !important; margin-bottom: 5px !important; }
-            .nmc-desktop-detail-layout .nmc-desktop-detail-filters > div > button,
-            .nmc-desktop-detail-layout .nmc-desktop-detail-filters input { min-height: 42px !important; font-size: 14px !important; padding: 8px 12px !important; }
-            .nmc-desktop-detail-layout .saoviet-detail-table-wrapper { flex: 1 1 auto; min-height: 0; }
-          }
         `}} />
         {tableJsx}
       </div>
@@ -11265,15 +11238,6 @@ export default function QuanLyPage() {
             font-style: italic !important;
             font-weight: 400 !important;
           }
-          @media (min-width: 768px) {
-            [data-nmc-kpi-detail-desktop] { min-height: 0; }
-            [data-nmc-kpi-detail-desktop] > div:first-child { height: 220px !important; }
-            [data-nmc-kpi-detail-desktop] > div:first-child > div:last-child { justify-content: flex-start !important; gap: 12px !important; padding: 16px !important; }
-            [data-nmc-kpi-detail-desktop] > div:first-child > div:last-child::before { content: 'BỘ LỌC'; display: block; color: #172554; font-size: 15px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
-            [data-nmc-kpi-detail-desktop] > div:first-child > div:last-child > div > button,
-            [data-nmc-kpi-detail-desktop] > div:first-child > div:last-child input { min-height: 42px !important; font-size: 14px !important; padding: 8px 12px !important; }
-            [data-nmc-kpi-detail-desktop] .clbsv-detail-table-wrapper { flex: 1 1 auto; min-height: 0; }
-          }
         `}} />
         {tableJsx}
       </div>
@@ -11342,9 +11306,9 @@ export default function QuanLyPage() {
           </div>
 
           {/* ====== DESKTOP LAYOUT: poster trái + bộ lọc phải -> bảng -> footer ====== */}
-          <div className="hidden md:flex flex-col flex-1 min-h-0" data-nmc-kpi-detail-desktop>
-            <div className="flex flex-shrink-0 border mb-1.5" style={{ height: '160px', backgroundColor: '#C0C0C0', borderColor: '#1E40AF', boxShadow: '0 4px 14px rgba(0,0,0,0.4)' }}>
-              <div className="relative w-1/2 overflow-hidden flex-shrink-0" style={{ backgroundColor: '#0F1729' }}>
+          <div className="hidden md:flex flex-col flex-1 min-h-0 nmc-desktop-detail-layout" data-nmc-kpi-detail-desktop>
+            <div className="nmc-desktop-detail-controls flex flex-shrink-0 border mb-1.5" style={{ height: '160px', backgroundColor: '#C0C0C0', borderColor: '#1E40AF', boxShadow: '0 4px 14px rgba(0,0,0,0.4)' }}>
+              <div className="nmc-desktop-detail-poster relative w-1/2 overflow-hidden flex-shrink-0" style={{ backgroundColor: '#0F1729' }}>
                 {posterUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={posterUrl} alt={item.label} loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'fill' }} />
@@ -11364,7 +11328,7 @@ export default function QuanLyPage() {
                   <FileDown className="w-4 h-4 text-white" />
                 </button>
               </div>
-              <div className="w-1/2 flex flex-col justify-center gap-1.5 p-2 overflow-visible relative z-[200] border-l-2" style={{ backgroundColor: '#BFDBFE', borderColor: '#1E40AF' }}>
+              <div className="nmc-desktop-detail-filters w-1/2 flex flex-col justify-center gap-1.5 p-2 overflow-visible relative z-[200] border-l-2" style={{ backgroundColor: '#BFDBFE', borderColor: '#1E40AF' }}>
                 <div className="flex items-center justify-between gap-2 text-[10px] font-black uppercase text-blue-950">
                   <span className="flex items-center gap-1"><Award className="w-3.5 h-3.5" />{item.label}</span>
                   <span className="flex items-center gap-1 whitespace-nowrap"><Calendar className="w-3 h-3" />Chỉ tiêu {clbsvThresholdMonthLabel}</span>
