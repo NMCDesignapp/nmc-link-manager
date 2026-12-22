@@ -386,28 +386,30 @@
 /* Hai nút rộng dưới khối công ty: đưa về cùng ngôn ngữ kính với 6 nút điều hướng.
    Bản gốc đặt nền đặc bằng !important nên cần selector 5 lớp mới thắng. */
 .kpi-app.kpi-app .region-divider.is-collapse-btn .region-divider-title {
-  background: rgba(56, 189, 248, 0.12) !important;
-  border-color: rgba(125, 211, 252, 0.32) !important;
+  background: linear-gradient(135deg, #2aa6e0 0%, #55d5f5 100%) !important;
+  border-color: #c2f2ff !important;
   border-radius: 999px !important;
-  color: #e6f7ff !important;
-  text-shadow: none !important;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 10px 24px rgba(2, 10, 22, 0.32) !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 4px rgba(0, 46, 70, 0.45) !important;
+  box-shadow: 0 8px 20px rgba(85, 213, 245, 0.34), 0 1px 0 rgba(255, 255, 255, 0.5) inset !important;
 }
 .kpi-app.kpi-app .region-divider.is-collapse-btn .region-divider-title:hover {
-  background: rgba(56, 189, 248, 0.2) !important;
-  border-color: rgba(125, 211, 252, 0.55) !important;
+  background: linear-gradient(135deg, #35b8ee 0%, #74e3ff 100%) !important;
+  border-color: #e6fcff !important;
+  box-shadow: 0 10px 24px rgba(116, 227, 255, 0.44), 0 1px 0 rgba(255, 255, 255, 0.6) inset !important;
 }
 .kpi-app.kpi-app .region-divider.is-collapse-btn .cskk-region-btn {
-  background: rgba(16, 185, 129, 0.12) !important;
-  border-color: rgba(110, 231, 183, 0.32) !important;
+  background: linear-gradient(135deg, #10ab80 0%, #38dda8 100%) !important;
+  border-color: #bcffe6 !important;
   border-radius: 999px !important;
-  color: #d7ffee !important;
-  text-shadow: none !important;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 10px 24px rgba(2, 10, 22, 0.32) !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 4px rgba(0, 52, 36, 0.45) !important;
+  box-shadow: 0 8px 20px rgba(56, 221, 168, 0.32), 0 1px 0 rgba(255, 255, 255, 0.5) inset !important;
 }
 .kpi-app.kpi-app .region-divider.is-collapse-btn .cskk-region-btn:hover {
-  background: rgba(16, 185, 129, 0.2) !important;
-  border-color: rgba(110, 231, 183, 0.55) !important;
+  background: linear-gradient(135deg, #14c092 0%, #52eebb 100%) !important;
+  border-color: #dcfff4 !important;
+  box-shadow: 0 10px 24px rgba(82, 238, 187, 0.42), 0 1px 0 rgba(255, 255, 255, 0.6) inset !important;
 }
 
 /* ---------- Thẻ khu vực trên mobile ---------- */
