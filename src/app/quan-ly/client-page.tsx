@@ -3044,6 +3044,13 @@ export default function QuanLyPage() {
   fetchAllDataRef.current = fetchAllData;
 
   useEffect(() => {
+    // KPI nhúng đã có AppDataProvider ở cùng origin và provider đã preload
+    // toàn bộ dữ liệu dùng cho các sheet này. Không gọi lại 11 endpoint ở đây:
+    // trước đây iframe vừa khởi tạo context vừa chạy batch fetch riêng, làm
+    // bốn nút trên KPI phải chờ các request trùng nhau và request chậm nhất.
+    const openedFromKpi = typeof window !== 'undefined'
+      && new URLSearchParams(window.location.search).get('from') === 'kpi';
+    if (openedFromKpi) return;
     void Promise.all([fetchAllData(), fetchLeaders(), fetchRevenue(), fetchContracts(), fetchStaff(), fetchRecruiters(), fetchTuyenNgang(), fetchPhong(), fetchAD(), fetchBanNhom(), fetchTvvStruct()]);
   }, [dataYear, fetchAllData, fetchLeaders, fetchRevenue, fetchContracts, fetchStaff, fetchRecruiters, fetchTuyenNgang, fetchPhong, fetchAD, fetchBanNhom, fetchTvvStruct]);
 
