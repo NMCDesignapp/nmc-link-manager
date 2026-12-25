@@ -18,9 +18,9 @@ for (const kpiPagePath of kpiPagePaths) {
     source = source.replace(oldMainIframe, newMainIframe);
   } else if (
     !source.includes(newMainIframe) &&
-    // The canonical Render URL is now composed through buildMainUrl().
-    // Accept that explicit form instead of requiring the former relative URL.
-    !(source.includes("buildMainUrl('/quan-ly?sheet='") && source.includes("&from=kpi"))
+    // The canonical URL is composed through buildSheetUrl(): cùng origin với ứng dụng
+    // chính (chỉ bản KPI tách mới dùng buildMainUrl tuyệt đối) và luôn kèm from=kpi.
+    !((source.includes("buildSheetUrl('/quan-ly?sheet='") || source.includes("buildMainUrl('/quan-ly?sheet='")) && source.includes('&from=kpi'))
   ) {
     throw new Error(`[KPI linked loader] Không tìm thấy URL iframe hợp lệ (cần from=kpi) trong ${kpiPagePath}`);
   }

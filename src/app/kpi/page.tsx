@@ -21,6 +21,11 @@ import './kpi-modern-ui.css';
 // In main app (standalone=false), unused — iframe src uses relative '/quan-ly?sheet=xxx&admin=1'.
 const MAIN_APP_URL = 'https://angiang2026.vercel.app';
 const buildMainUrl = (path: string) => MAIN_APP_URL.endsWith('/') ? MAIN_APP_URL + path.replace(/^\//, '') : MAIN_APP_URL + path;
+// Sheet liên kết phải mở CÙNG origin với ứng dụng chính để iframe dùng lại HTTP cache
+// (JS/CSS đã tải) và sessionStorage cache dữ liệu mà KPI vừa nạp. Trỏ tuyệt đối sang
+// domain khác buộc iframe tải lại toàn bộ bundle + gọi lại /api/quan-ly/all (2MB) nên
+// mỗi lần bấm nút phải chờ rất lâu. Chỉ bản KPI tách (domain phụ) mới cần URL tuyệt đối.
+const buildSheetUrl = (path: string, standalone: boolean) => standalone ? buildMainUrl(path) : path;
 
 // Kỳ đăng ký mục tiêu đang mở. Giữ đồng bộ với ACTIVE_TARGET_MONTH trong
 // /api/kpi-target-registrations để tiêu đề, dữ liệu và file Excel cùng một tháng.
@@ -4850,6 +4855,17 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
     } catch {}
   }, [standalone]);
 
+  // Iframe sheet dùng chung sessionStorage với KPI (cùng origin), và /quan-ly tự đặt
+  // `kpi_embed`/`kpi_from_tach` khi mở ở chế độ nhúng. Xoá chúng khi overlay đã đóng để
+  // mở /quan-ly ở tab mới sau đó vẫn là chế độ quản trị bình thường.
+  useEffect(() => {
+    if (kpiSheet !== 'home' || typeof window === 'undefined') return;
+    try {
+      sessionStorage.removeItem('kpi_embed');
+      sessionStorage.removeItem('kpi_from_tach');
+    } catch {}
+  }, [kpiSheet]);
+
   // Browser/mobile back đóng màn hình đang nhúng trước, thay vì thoát khỏi KPI.
   useEffect(() => {
     const handlePopState = () => {
@@ -7290,7 +7306,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                 type="button"
                 className="kpi-embed-open"
                 onClick={() => {
-                  const url = kpiSheet === 'link' ? kpiLinkUrl : buildMainUrl(`/quan-ly?sheet=${kpiSheet}&admin=1&from=kpi&year=${calYear}`);
+                  const url = kpiSheet === 'link' ? kpiLinkUrl : buildSheetUrl(`/quan-ly?sheet=${kpiSheet}&admin=1&from=kpi&year=${calYear}`, standalone);
                   window.open(url, '_blank', 'noopener,noreferrer');
                 }}
                 aria-label="Mở trong tab mới"
@@ -7314,7 +7330,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
             <iframe
               ref={kpiIframeRef}
               key={kpiSheet}
-              src={kpiSheet === 'link' ? kpiLinkUrl : buildMainUrl('/quan-ly?sheet=' + kpiSheet + (standalone ? '&from=kpi' : '&admin=1&from=kpi') + `&year=${calYear}`)}
+              src={kpiSheet === 'link' ? kpiLinkUrl : buildSheetUrl('/quan-ly?sheet=' + kpiSheet + (standalone ? '&from=kpi' : '&admin=1&from=kpi') + `&year=${calYear}`, standalone)}
               title={kpiSheet === 'link' ? kpiLinkTitle : kpiSheet === 'saoviet' ? 'Thi đua' : kpiSheet === 'report' ? 'Chính Sách 2026' : kpiSheet === 'cskk-2026' ? 'Chính Sách Khuyến Khích 2026' : 'CLB Sao Việt'}
               className="kpi-embed-iframe"
               loading="eager"

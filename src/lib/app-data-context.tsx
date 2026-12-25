@@ -129,11 +129,27 @@ const syncPrimaryGoogleSources = async (settings: Record<string, string> | null)
   await Promise.allSettled(tasks)
 }
 
-const readSessionCache = (): AppData | null => {
+/**
+ * Sheet liên kết mở từ KPI (?from=kpi) nằm cùng origin với trang KPI nên đọc được
+ * đúng bản cache dữ liệu KPI vừa nạp. Chấp nhận cả cache cũ hơn TTL để không phải
+ * tải lại toàn bộ /api/quan-ly/all (khoảng 2MB) mỗi lần bấm nút; dữ liệu vẫn được
+ * làm mới nền theo chu kỳ của context và của từng bảng chương trình.
+ */
+const isEmbeddedKpiSheet = (): boolean => {
+  if (typeof window === 'undefined') return false
+  try {
+    return new URLSearchParams(window.location.search).get('from') === 'kpi'
+  } catch {
+    return false
+  }
+}
+
+const readSessionCache = (allowStale = false): AppData | null => {
   if (typeof window === 'undefined') return null
   try {
     const cached = JSON.parse(sessionStorage.getItem(APP_DATA_CACHE_KEY) || 'null')
-    if (!cached || Date.now() - cached.savedAt > APP_DATA_CACHE_TTL_MS) return null
+    if (!cached) return null
+    if (!allowStale && Date.now() - cached.savedAt > APP_DATA_CACHE_TTL_MS) return null
     return cached.data as AppData
   } catch {
     return null
@@ -150,6 +166,12 @@ const writeSessionCache = (data: AppData) => {
 }
 
 export function AppDataProvider({ children }: { children: React.ReactNode }) {
+  // Đọc ngay lúc render: effect của trang con (sheet KPI) xoá `from=kpi` khỏi URL
+  // trước khi provider kịp nạp dữ liệu, nên không thể kiểm tra lại trong loadAll.
+  const embeddedSheetViewRef = useRef<boolean | null>(null)
+  if (embeddedSheetViewRef.current === null && typeof window !== 'undefined') {
+    embeddedSheetViewRef.current = isEmbeddedKpiSheet()
+  }
   const [data, setData] = useState<AppData>(initialData)
   const [isLoading, setIsLoading] = useState(true)
   const [isReloading, setIsReloading] = useState(false)
@@ -162,7 +184,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
   const loadAll = useCallback(async (force = false): Promise<void> => {
     if (inflight.current) return inflight.current
     if (!force) {
-      const cached = readSessionCache()
+      const cached = readSessionCache(embeddedSheetViewRef.current === true)
       if (cached) {
         setData(cached)
         setLastSync(new Date())

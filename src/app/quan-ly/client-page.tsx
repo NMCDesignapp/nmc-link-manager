@@ -1765,6 +1765,17 @@ function VinhDanhTable({
 // ==================== MAIN PAGE ====================
 export default function QuanLyPage() {
   const router = useRouter();
+  // Cờ "mở từ KPI" phải đọc ngay trong render đầu tiên: effect mount bên dưới xoá
+  // `from=kpi` khỏi URL, nên effect nạp dữ liệu chạy sau đó không còn thấy cờ này và
+  // gọi trùng cả 11 endpoint (kể cả /api/quan-ly/all ~2MB) dù KPI đã có sẵn dữ liệu.
+  const openedFromKpiRef = useRef<boolean | null>(null);
+  if (openedFromKpiRef.current === null && typeof window !== 'undefined') {
+    try {
+      openedFromKpiRef.current = new URLSearchParams(window.location.search).get('from') === 'kpi';
+    } catch {
+      openedFromKpiRef.current = false;
+    }
+  }
   // Lazy init from URL ?sheet=xxx — tránh render 'overview' trước rồi mới switch (causing flash)
   const [activeSheet, setActiveSheet] = useState<SheetKey>(() => {
     if (typeof window === 'undefined') return 'overview';
@@ -3048,9 +3059,7 @@ export default function QuanLyPage() {
     // toàn bộ dữ liệu dùng cho các sheet này. Không gọi lại 11 endpoint ở đây:
     // trước đây iframe vừa khởi tạo context vừa chạy batch fetch riêng, làm
     // bốn nút trên KPI phải chờ các request trùng nhau và request chậm nhất.
-    const openedFromKpi = typeof window !== 'undefined'
-      && new URLSearchParams(window.location.search).get('from') === 'kpi';
-    if (openedFromKpi) return;
+    if (openedFromKpiRef.current) return;
     void Promise.all([fetchAllData(), fetchLeaders(), fetchRevenue(), fetchContracts(), fetchStaff(), fetchRecruiters(), fetchTuyenNgang(), fetchPhong(), fetchAD(), fetchBanNhom(), fetchTvvStruct()]);
   }, [dataYear, fetchAllData, fetchLeaders, fetchRevenue, fetchContracts, fetchStaff, fetchRecruiters, fetchTuyenNgang, fetchPhong, fetchAD, fetchBanNhom, fetchTvvStruct]);
 
