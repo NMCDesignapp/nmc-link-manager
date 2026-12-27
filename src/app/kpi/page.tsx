@@ -413,7 +413,7 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
   background: linear-gradient(180deg, rgba(255,255,255,.5) 0%, rgba(255,255,255,0) 100%);
 }
 .kpi-app .rg-ad-table tbody td:first-child { text-align: left; padding-left: 10px; }
-.kpi-app .rg-ad-main-cell { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.kpi-app .rg-ad-main-cell { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; min-width: 0; padding-top: 4px; }
 .kpi-app .rg-ad-avatar {
   position: relative; flex: 0 0 auto; width: 42px; height: 42px;
   border-radius: 50%; display: grid; place-items: center;
@@ -481,9 +481,9 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
 .kpi-app .rg-ad-table tbody tr.rg-ad-glow .rg-ad-afyp { color: #166534 !important; }
 
 /* AD name cell: name + small KH under */
-.kpi-app .rg-ad-name-cell { display: flex; flex-direction: column; gap: 0; line-height: 1.2; }
+.kpi-app .rg-ad-name-cell { display: flex; flex-direction: column; align-items: center; gap: 0; line-height: 1.1; max-width: 100%; }
 .kpi-app .rg-ad-name-line { display: flex; align-items: baseline; gap: 3px; min-width: 0; }
-.kpi-app .rg-ad-name { font-weight: 900; color: #1a3a5e; }
+.kpi-app .rg-ad-name { font-weight: 900; color: #1a3a5e; font-size: .9em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .kpi-app .rg-ad-name-pct { flex: 0 0 auto; font-size: 8px; font-weight: 900; }
 .kpi-app .rg-ad-name-pct.green { color: #16a34a; }
 .kpi-app .rg-ad-name-pct.gold { color: #d97706; }
@@ -491,6 +491,8 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
 .kpi-app .rg-ad-sub { font-size: 7px; color: #9aa8be; font-weight: 600; white-space: nowrap; opacity: 0.85; }
 .kpi-app .rg-ad-afyp { color: #1a4a7a; font-weight: 900; white-space: nowrap; }
 .kpi-app .rg-ad-afyp-unit { font-size: 0.7em; color: #6a8aaa; font-weight: 700; margin-left: 2px; }
+.kpi-app .rg-ad-afyp-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.05; }
+.kpi-app .rg-ad-afyp-plan { color: #dc2626; font-size: .72em; font-style: italic; font-weight: 700; white-space: nowrap; }
 
 /* %KH on progress bar (overlay) */
 .kpi-app .rg-ad-prog-wrap { position: relative; width: 100%; min-width: 50px; }
@@ -7693,11 +7695,10 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                                           <span className="rg-ad-name">{ad.ten}</span>
                                           <span className={`rg-ad-name-pct ${aPctCls}`}>({Math.round(aPct)}%)</span>
                                         </span>
-                                        {ad.kh > 0 && <span className="rg-ad-sub">KH: {fmt(ad.kh)}đ</span>}
                                       </div>
                                       </div>
                                     </td>
-                                    <td><span className="rg-ad-afyp">{fmt(ad.afyp)}<span className="rg-ad-afyp-unit">đ</span></span></td>
+                                    <td><div className="rg-ad-afyp-cell"><span className="rg-ad-afyp">{fmt(ad.afyp)}<span className="rg-ad-afyp-unit">đ</span></span>{ad.kh > 0 && <span className="rg-ad-afyp-plan">KH: {fmt(ad.kh)}đ</span>}</div></td>
                                     <td className="rg-ad-val lhd">{ad.lhd}</td>
                                     <td className="rg-ad-val td">{ad.td}</td>
                                     <td className="rg-ad-val hdc">{ad.hdChuan}</td>
@@ -8163,11 +8164,10 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                                                   <span className="rg-ad-name">{ad.ten}</span>
                                                   <span className={`rg-ad-name-pct ${aPctCls}`}>({Math.round(aPct)}%)</span>
                                                 </span>
-                                                {ad.kh > 0 && <span className="rg-ad-sub">KH: {fmt(ad.kh)}đ</span>}
                                               </span>
                                             </div>
                                           </td>
-                                          <td><span className="rg-ad-afyp">{fmt(ad.afyp)}<span className="rg-ad-afyp-unit">đ</span></span></td>
+                                          <td><div className="rg-ad-afyp-cell"><span className="rg-ad-afyp">{fmt(ad.afyp)}<span className="rg-ad-afyp-unit">đ</span></span>{ad.kh > 0 && <span className="rg-ad-afyp-plan">KH: {fmt(ad.kh)}đ</span>}</div></td>
                                           <td className="rg-ad-val lhd">{ad.lhd}</td>
                                           <td className="rg-ad-val td">{ad.td}</td>
                                           <td className="rg-ad-val hdc">{ad.hdChuan}</td>
