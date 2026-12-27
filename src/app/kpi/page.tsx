@@ -3970,12 +3970,12 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
 .kpi-app .daily-news-ticker-item { display: grid; grid-template-columns: 30px 78px minmax(0,1fr); gap: 7px; align-items: center; padding: 8px 0; border-bottom: 1px solid #ffffff2b; color: #eef7ff; font-size: 12px; line-height: 1.3; }
 .kpi-app .daily-news-ticker-date { color: #ffd76b; font-weight: 900; white-space: nowrap; }
 .kpi-app .daily-news-empty { padding: 10px; color: #94aec8; font-size: 10px; text-align: center; }
-.kpi-app .kpi-info-section { min-width: 0; overflow: hidden; border: 1px solid rgba(65, 168, 202, .38); border-radius: 12px; background: linear-gradient(145deg, #102642, #0b1b30); box-shadow: 0 12px 28px #00000042, inset 0 1px 0 #ffffff0b; }
-.kpi-app .kpi-info-heading { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #69c5e533; color: #c9f2ff; font-size: 13px; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; }
+.kpi-app .kpi-info-section { min-width: 0; overflow: hidden; border: 1px solid #d8dde3; border-radius: 12px; background: linear-gradient(145deg, #eef1f4 0%, #c9ced4 48%, #f7f8f9 100%); box-shadow: 0 12px 28px #00000042, inset 0 1px 0 #ffffff; }
+.kpi-app .kpi-info-heading { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #aab2bb; color: #162536; background: linear-gradient(180deg, #ffffff 0%, #d8dde2 48%, #b7bec6 100%); font-size: 13px; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; }
 .kpi-app .kpi-info-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; padding: 7px 10px 10px; }
 .kpi-app .kpi-info-section .kpi-contest-notice { min-height: 0; margin: 0; }
-.kpi-app .kpi-info-plan { min-width: 0; overflow: hidden; padding: 9px 10px 6px; border: 1px solid #d8a93b55; border-radius: 9px; background: linear-gradient(145deg, #172b42, #0d1d31); }
-.kpi-app .kpi-info-plan-title { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; color: #ffe08a; font-size: 11px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; }
+.kpi-app .kpi-info-plan { min-width: 0; overflow: hidden; padding: 9px 10px 6px; border: 0; border-radius: 9px; background: #173352; }
+.kpi-app .kpi-info-plan-title { display: flex; align-items: center; gap: 8px; margin: -9px -10px 4px; padding: 9px 10px; color: #202832; background: linear-gradient(180deg, #ffffff 0%, #d8dde2 48%, #b7bec6 100%); border-bottom: 1px solid #aab2bb; font-size: 11px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; }
 .kpi-app .kpi-info-plan .daily-news-ticker { height: 96px; }
 .kpi-app .kpi-info-plan .daily-news-empty { padding: 8px 3px; }
 .kpi-app .kpi-quick-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; margin: 0; }
