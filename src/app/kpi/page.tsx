@@ -387,17 +387,17 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
     0 1px 2px rgba(20, 50, 90, .08);
 }
 .kpi-app .rg-ad-table thead th {
-  background: linear-gradient(135deg, #3a7cc8 0%, #2a6ab8 100%);
+  background: #1559a4;
   color: #ffffff;
   font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em;
-  padding: 7px 4px; text-align: center; white-space: nowrap;
+  padding: 7px 4px; text-align: center; white-space: nowrap; border-right: 0;
   border-bottom: 1.5px solid #1a4a7a;
   text-shadow: 0 1px 0 rgba(0,0,0,.25);
 }
-.kpi-app .rg-ad-table thead th:first-child { text-align: left; padding-left: 10px; }
-.kpi-app .rg-ad-table thead th:nth-child(1) { width: 21%; }
-.kpi-app .rg-ad-table thead th:nth-child(2) { width: 26%; }
-.kpi-app .rg-ad-table thead th:nth-child(n+3) { width: 10.6%; white-space: normal; line-height: 1.05; }
+.kpi-app .rg-ad-table thead th:first-child { text-align: center; padding-left: 4px; }
+.kpi-app .rg-ad-table thead th:nth-child(1) { width: 20%; }
+.kpi-app .rg-ad-table thead th:nth-child(2) { width: 28%; }
+.kpi-app .rg-ad-table thead th:nth-child(n+3) { width: 10.4%; white-space: normal; line-height: 1.05; }
 .kpi-app .rg-ad-table tbody tr { transition: background .15s, box-shadow .15s; }
 .kpi-app .rg-ad-table tbody tr.rg-ad-data-row { transition: background .4s ease; }
 .kpi-app .rg-ad-table tbody tr.rg-ad-data-row > td { background: transparent; }
@@ -976,9 +976,9 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
   .kpi-app .rg-sum-label { font-size: 8px; }
   .kpi-app .rg-summary { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
   .kpi-app .rg-summary.rg-summary-banca { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
-  .kpi-app .rg-ad-table thead th:nth-child(1) { width: 25%; }
-  .kpi-app .rg-ad-table thead th:nth-child(2) { width: 27%; }
-  .kpi-app .rg-ad-table thead th:nth-child(n+3) { width: 9.6%; }
+  .kpi-app .rg-ad-table thead th:nth-child(1) { width: 20%; text-align: center; padding-left: 2px; }
+  .kpi-app .rg-ad-table thead th:nth-child(2) { width: 28%; }
+  .kpi-app .rg-ad-table thead th:nth-child(n+3) { width: 10.4%; }
   .kpi-app .rg-ad-table thead th { font-size: 8px; padding: 5px 2px; }
   .kpi-app .rg-ad-table tbody td { font-size: 9px; padding: 6px 1px; }
   .kpi-app .rg-ad-table tbody td:first-child { padding-left: 5px; }
