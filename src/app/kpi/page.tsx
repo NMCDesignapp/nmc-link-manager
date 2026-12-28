@@ -88,6 +88,7 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
 .kpi-app .ctrl-select:hover { background: rgba(255,255,255,.1); border-color: #3a7cc8; color: #c8e0ff; }
 .kpi-app .ctrl-select .ctrl-icon { display: inline-flex; color: #60b0f0; }
 .kpi-app .ctrl-select-period { padding: 0 14px; min-width: 44px; }
+.kpi-app .ctrl-select-period.carryover-active { min-width: 150px; white-space: nowrap; }
 .kpi-app .ctrl-select-period .ctrl-period-label {
   font-size: 13px; font-weight: 900; letter-spacing: .02em;
   background: linear-gradient(135deg, #60b0f0 0%, #a0d8ff 100%);
@@ -103,6 +104,7 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
 .kpi-app .desktop-period-filter { display: none; }
 .kpi-app .ctrl-select-wrap.open .ctrl-select-popup { display: grid; }
 .kpi-app .ctrl-select-opt { min-height: 34px; border-radius: 8px; border: 1px solid #2a4a70; background: #132a4a; color: #c0d8f0; font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; transition: all .2s; }
+.kpi-app .ctrl-select-opt.carryover-option { grid-column: span 2; white-space: nowrap; }
 .kpi-app .ctrl-select-opt:hover { background: #1a3a5e; color: #fff; border-color: #3a7cc8; }
 .kpi-app .ctrl-select-opt.on { background: linear-gradient(135deg, #3a7cc8, #2a6ab8); color: #fff; border-color: #5090d8; box-shadow: 0 4px 12px #3a7cc844; }
 .kpi-app .sync-status { position: relative; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #0a2a3a; border: 1.5px solid #1a5a3a; flex-shrink: 0; }
@@ -3530,8 +3532,8 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
   background: #ffffff; color: #183548; padding: 0 10px; font: inherit; font-size: 11px; outline: none;
 }
 .kpi-app .tamthu-detail-filters input { width: 210px; }
-.kpi-app .tamthu-month-popup { position: relative; width: 31%; min-width: 0; }
-.kpi-app .tamthu-month-trigger { width: 100%; height: 32px; border: 1px solid #83c9a8; border-radius: 6px; background: #fff; color: #183548; padding: 0 8px; font: inherit; font-size: 11px; font-weight: 800; text-align: left; }
+.kpi-app .tamthu-month-popup { position: relative; width: 150px; min-width: 150px; }
+.kpi-app .tamthu-month-trigger { width: 100%; height: 32px; border: 1px solid #83c9a8; border-radius: 6px; background: #fff; color: #183548; padding: 0 8px; font: inherit; font-size: 11px; font-weight: 800; text-align: left; white-space: nowrap; }
 .kpi-app .tamthu-month-trigger.is-current, .kpi-app .tamthu-month-menu button.is-current { color: #dc2626; }
 .kpi-app .tamthu-month-trigger span { float: right; }
 .kpi-app .tamthu-month-menu { position: absolute; top: calc(100% + 3px); left: 0; z-index: 1000; min-width: 150px; max-height: 220px; overflow: auto; padding: 3px; border: 1px solid #83c9a8; border-radius: 6px; background: #0f2830; box-shadow: 0 10px 22px #0008; }
@@ -3563,7 +3565,7 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
   .kpi-app .tamthu-detail-toolbar { align-items: stretch; flex-direction: column; padding: 12px; }
   .kpi-app .tamthu-detail-filters { width: 100%; }
   .kpi-app .tamthu-detail-filters { gap: 4px; flex-wrap: nowrap; }
-  .kpi-app .tamthu-month-popup { width: 31%; }
+  .kpi-app .tamthu-month-popup { width: 150px; min-width: 150px; }
   .kpi-app .tamthu-detail-filters input { min-width: 0; width: 38%; padding-left: 5px; padding-right: 5px; }
   .kpi-app .tamthu-table-wrap { height: calc(100vh - 230px); min-height: 300px; max-height: none; }
   .kpi-app .tamthu-table { min-width: 920px; font-size: 10px; }
@@ -4506,7 +4508,10 @@ function getPeriodMonths(period: string): number[] {
   return [1,2,3,4,5,6,7,8,9,10,11,12];
 }
 function getPeriodLabel(period: string): string {
-  if (period === 'carryover') return 'Tồn tháng trước';
+  if (period === 'carryover') {
+    const currentMonth = Number(bangkokMonth().slice(5));
+    return `HĐ tồn tháng ${currentMonth === 1 ? 12 : currentMonth - 1}`;
+  }
   if (period.startsWith('month-')) return `T${period.split('-')[1]}`;
   if (period.startsWith('q')) return period.replace('q', 'Q').toUpperCase();
   if (period === 'h1') return 'H1';
@@ -7398,9 +7403,9 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
             </div>
              <div className={`ctrl-bar${noticeEnabled && noticeContent ? ' has-notice' : ''}`}>
               <div className={`ctrl-select-wrap desktop-period-filter ${periodDropdownOpen ? 'open' : ''}`}>
-                <button type="button" className="ctrl-select ctrl-select-period" aria-label="Chọn kỳ xem" onClick={() => setPeriodDropdownOpen(!periodDropdownOpen)}>
+                <button type="button" className={`ctrl-select ctrl-select-period${overviewPeriod === 'carryover' ? ' carryover-active' : ''}`} aria-label="Chọn kỳ xem" onClick={() => setPeriodDropdownOpen(!periodDropdownOpen)}>
                   <CalendarDays size={14} className="ctrl-icon" />
-                  <span className="ctrl-period-label">{overviewPeriod === 'carryover' ? 'Tồn tháng trước' : overviewPeriod.startsWith('month-') ? `T${overviewPeriod.split('-')[1]}` : overviewPeriod.startsWith('q') ? overviewPeriod.replace('q', 'Q').toUpperCase() : overviewPeriod === 'h1' ? 'H1' : overviewPeriod === 'h2' ? 'H2' : overviewPeriod === 'year' ? 'Năm' : 'T?'}</span>
+                  <span className="ctrl-period-label">{overviewPeriod === 'carryover' ? `HĐ tồn tháng ${carryoverMonthNumber}` : overviewPeriod.startsWith('month-') ? `T${overviewPeriod.split('-')[1]}` : overviewPeriod.startsWith('q') ? overviewPeriod.replace('q', 'Q').toUpperCase() : overviewPeriod === 'h1' ? 'H1' : overviewPeriod === 'h2' ? 'H2' : overviewPeriod === 'year' ? 'Năm' : 'T?'}</span>
                 </button>
                 <div className="ctrl-select-popup" role="listbox">
                   <p style={{ gridColumn: '1/-1', fontSize: '10px', fontWeight: 800, color: '#9db3d2', textTransform: 'uppercase', letterSpacing: '0.1em', padding: '2px 0' }}>Tháng</p>
@@ -7411,7 +7416,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                   <button className={`ctrl-select-opt ${overviewPeriod === 'h1' ? 'on' : ''}`} onClick={() => { setOverviewPeriod('h1'); setPeriodDropdownOpen(false); }}>H1</button>
                   <button className={`ctrl-select-opt ${overviewPeriod === 'h2' ? 'on' : ''}`} onClick={() => { setOverviewPeriod('h2'); setPeriodDropdownOpen(false); }}>H2</button>
                   <button className={`ctrl-select-opt ${overviewPeriod === 'year' ? 'on' : ''}`} onClick={() => { setOverviewPeriod('year'); setPeriodDropdownOpen(false); }}>Cả năm</button>
-                  <button className={`ctrl-select-opt ${overviewPeriod === 'carryover' ? 'on' : ''}`} onClick={() => { setOverviewPeriod('carryover'); setPeriodDropdownOpen(false); }}>Tồn tháng trước</button>
+                  <button className={`ctrl-select-opt carryover-option ${overviewPeriod === 'carryover' ? 'on' : ''}`} onClick={() => { setOverviewPeriod('carryover'); setPeriodDropdownOpen(false); }}>HĐ tồn tháng {carryoverMonthNumber}</button>
                 </div>
               </div>
               {noticeEnabled && noticeContent && (
@@ -7450,7 +7455,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                   <div className={`ctrl-select-wrap company-period-pin ${periodDropdownOpen ? 'open' : ''}`}>
                        <button type="button" className="ctrl-select" aria-label="Chọn kỳ xem" onClick={() => setPeriodDropdownOpen(!periodDropdownOpen)}>
                          <CalendarDays size={13} className="ctrl-icon" />
-                         <span className="ctrl-period-label">{overviewPeriod === 'carryover' ? 'Tồn tháng trước' : overviewPeriod.startsWith('month-') ? `T${overviewPeriod.split('-')[1]}` : overviewPeriod.startsWith('q') ? overviewPeriod.replace('q', 'Q').toUpperCase() : overviewPeriod === 'h1' ? 'H1' : overviewPeriod === 'h2' ? 'H2' : overviewPeriod === 'year' ? 'Năm' : 'T?'}</span>
+                         <span className="ctrl-period-label">{overviewPeriod === 'carryover' ? `HĐ tồn tháng ${carryoverMonthNumber}` : overviewPeriod.startsWith('month-') ? `T${overviewPeriod.split('-')[1]}` : overviewPeriod.startsWith('q') ? overviewPeriod.replace('q', 'Q').toUpperCase() : overviewPeriod === 'h1' ? 'H1' : overviewPeriod === 'h2' ? 'H2' : overviewPeriod === 'year' ? 'Năm' : 'T?'}</span>
                        </button>
                        <div className="ctrl-select-popup" role="listbox">
                          <p style={{ gridColumn: '1/-1', fontSize: '10px', fontWeight: 800, color: '#9db3d2', textTransform: 'uppercase', letterSpacing: '0.1em', padding: '2px 0' }}>Tháng</p>
@@ -7461,7 +7466,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                          <button className={`ctrl-select-opt ${overviewPeriod === 'h1' ? 'on' : ''}`} onClick={() => { setOverviewPeriod('h1'); setPeriodDropdownOpen(false); }}>H1</button>
                          <button className={`ctrl-select-opt ${overviewPeriod === 'h2' ? 'on' : ''}`} onClick={() => { setOverviewPeriod('h2'); setPeriodDropdownOpen(false); }}>H2</button>
                          <button className={`ctrl-select-opt ${overviewPeriod === 'year' ? 'on' : ''}`} onClick={() => { setOverviewPeriod('year'); setPeriodDropdownOpen(false); }}>Cả năm</button>
-                         <button className={`ctrl-select-opt ${overviewPeriod === 'carryover' ? 'on' : ''}`} onClick={() => { setOverviewPeriod('carryover'); setPeriodDropdownOpen(false); }}>Tồn tháng trước</button>
+                         <button className={`ctrl-select-opt carryover-option ${overviewPeriod === 'carryover' ? 'on' : ''}`} onClick={() => { setOverviewPeriod('carryover'); setPeriodDropdownOpen(false); }}>HĐ tồn tháng {carryoverMonthNumber}</button>
                        </div>
                   </div>
                   <div className="cty-inner">
