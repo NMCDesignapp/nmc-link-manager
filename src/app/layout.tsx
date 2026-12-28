@@ -66,6 +66,7 @@ export default function RootLayout({
         <link rel="stylesheet" href="/main-management-mobile-fixes-v1.css?v=20260903-1" />
         <link rel="stylesheet" href="/kpi-embedded-detail-tables-v1.css?v=20260829-5" />
         <link rel="stylesheet" href="/kpi-embedded-fullbleed-v1.css?v=20260830-1" />
+        <link rel="stylesheet" href="/kpi-embedded-header-v1.css?v=20261228-1" />
         <link rel="stylesheet" href="/kpi-table-zebra-soft-v1.css?v=20260829-1" />
         <link rel="stylesheet" href="/kpi-embedded-sync-inline-v1.css?v=20260829-1" />
         <link rel="stylesheet" href="/kpi-native-sticky-v1.css?v=20260904-1" />

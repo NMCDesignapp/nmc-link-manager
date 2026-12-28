@@ -1,0 +1,80 @@
+.kpi-embed-header {
+  flex-shrink: 0;
+  height: calc(48px + env(safe-area-inset-top, 0px));
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: env(safe-area-inset-top, 0px) 10px 0;
+  background: linear-gradient(135deg, #0f2040, #15264a);
+  border-bottom: 1px solid #2a5a8a;
+  box-shadow: 0 2px 8px rgba(0,0,0,.4);
+}
+.kpi-embed-back {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 12px 0 8px;
+  border-radius: 8px;
+  border: 1px solid #2a5a8a;
+  background: rgba(108,199,138,.08);
+  color: #6cc78a;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all .15s;
+}
+.kpi-embed-back:hover {
+  background: rgba(108,199,138,.18);
+  border-color: #6cc78a;
+  color: #8ee0a8;
+}
+.kpi-embed-back:active { transform: scale(.96); }
+.kpi-embed-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 900;
+  color: #e0f4ff;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kpi-embed-title svg { color: #ffd76b; flex-shrink: 0; }
+.kpi-embed-open {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid #2a5a8a;
+  background: rgba(108,168,232,.08);
+  color: #6ca8e8;
+  cursor: pointer;
+  transition: all .15s;
+}
+.kpi-embed-open:hover {
+  background: rgba(108,168,232,.18);
+  border-color: #6ca8e8;
+  color: #8ec0f0;
+}
+.kpi-embed-open:active { transform: scale(.96); }
+
+@media (max-width: 480px) {
+  .kpi-embed-header { height: calc(44px + env(safe-area-inset-top, 0px)); min-height: calc(44px + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) 8px 0; gap: 6px; }
+  .kpi-embed-back { height: 38px; min-width: 44px; padding: 0 10px 0 6px; font-size: 11px; }
+  .kpi-embed-back span { display: none; }
+  .kpi-embed-back::after { content: 'Quay lại'; font-size: 11px; font-weight: 800; }
+  .kpi-embed-title { font-size: 12px; gap: 4px; }
+  .kpi-embed-open { width: 30px; height: 30px; }
+}

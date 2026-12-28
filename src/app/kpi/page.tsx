@@ -12,16 +12,18 @@ import {
 import { BackButton } from '@/components/back-button';
 import { AppLoader } from '@/components/app-loader';
 import { KpiContestNotice } from '@/components/kpi-contest-notice';
+import { KpiEmbeddedHeader } from '@/components/kpi-embedded-header';
 import { useAppData } from '@/lib/app-data-context';
 import { bangkokMonth } from '@/lib/carryover-contracts';
 // nmc-kpi-modern-ui-v1: lớp giao diện hiện đại, chỉ đổi trình bày, không đổi dữ liệu/logic.
 import './kpi-modern-ui.css';
 
-// === KPI standalone app: link back to main NMC Link Manager app ===
-// Used by the secondary domain to open /quan-ly sheets in an iframe overlay.
-// In main app (standalone=false), unused — iframe src uses relative '/quan-ly?sheet=xxx&admin=1'.
+// Keep embedded sheets same-origin so they can reuse the app's session cache.
 const MAIN_APP_URL = 'https://angiang2026.vercel.app';
-const buildMainUrl = (path: string) => MAIN_APP_URL.endsWith('/') ? MAIN_APP_URL + path.replace(/^\//, '') : MAIN_APP_URL + path;
+const buildMainUrl = (path: string, standalone: boolean) => {
+  const normalizedPath = `/${path.replace(/^\/+/, '')}`;
+  return standalone ? `${MAIN_APP_URL}${normalizedPath}` : normalizedPath;
+};
 
 // Kỳ đăng ký mục tiêu đang mở. Giữ đồng bộ với ACTIVE_TARGET_MONTH trong
 // /api/kpi-target-registrations để tiêu đề, dữ liệu và file Excel cùng một tháng.
@@ -2765,80 +2767,7 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
   flex-direction: column;
   animation: kpiEmbedIn .22s ease-out;
 }
-@supports (padding-top: env(safe-area-inset-top)) {
-  .kpi-embed-overlay { padding-top: env(safe-area-inset-top); }
-}
 @keyframes kpiEmbedIn { from { opacity: 0; } to { opacity: 1; } }
-.kpi-embed-header {
-  flex-shrink: 0;
-  height: 48px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 10px;
-  background: linear-gradient(135deg, #0f2040, #15264a);
-  border-bottom: 1px solid #2a5a8a;
-  box-shadow: 0 2px 8px rgba(0,0,0,.4);
-}
-.kpi-embed-back {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 34px;
-  padding: 0 12px 0 8px;
-  border-radius: 8px;
-  border: 1px solid #2a5a8a;
-  background: rgba(108,199,138,.08);
-  color: #6cc78a;
-  font-family: inherit;
-  font-weight: 800;
-  font-size: 12px;
-  cursor: pointer;
-  transition: all .15s;
-}
-.kpi-embed-back:hover {
-  background: rgba(108,199,138,.18);
-  border-color: #6cc78a;
-  color: #8ee0a8;
-}
-.kpi-embed-back:active { transform: scale(.96); }
-.kpi-embed-title {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 900;
-  color: #e0f4ff;
-  text-transform: uppercase;
-  letter-spacing: .04em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.kpi-embed-title svg { color: #ffd76b; flex-shrink: 0; }
-.kpi-embed-open {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  border: 1px solid #2a5a8a;
-  background: rgba(108,168,232,.08);
-  color: #6ca8e8;
-  cursor: pointer;
-  transition: all .15s;
-}
-.kpi-embed-open:hover {
-  background: rgba(108,168,232,.18);
-  border-color: #6ca8e8;
-  color: #8ec0f0;
-}
-.kpi-embed-open:active { transform: scale(.96); }
 .kpi-embed-body {
   flex: 1;
   min-height: 0;
@@ -2900,16 +2829,6 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
   border: 0;
   background: #0a1424;
 }
-@media (max-width: 480px) {
-  .kpi-embed-header { height: 44px; min-height: 44px; padding: 0 8px; gap: 6px; }
-  .kpi-embed-back { height: 38px; min-width: 44px; padding: 0 10px 0 6px; font-size: 11px; }
-  .kpi-embed-back span { display: none; }
-  .kpi-embed-back::after { content: 'Quay lại'; font-size: 11px; font-weight: 800; }
-  .kpi-embed-title { font-size: 12px; gap: 4px; }
-  .kpi-embed-open { width: 30px; height: 30px; }
-}
-
-
 /* ============= TIÊU ĐỀ VINH DANH TRÊN VIỀN KHUNG ============= */
 .kpi-app .banca-imgs-section,
 .kpi-app .desktop-honour-layout .banca-imgs-section {
@@ -7285,40 +7204,16 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
           - Có nút Back để quay về dashboard KPI. */}
       {kpiSheet !== 'home' && (
         <div className="kpi-embed-overlay" role="dialog" aria-modal="true">
-          <div className="kpi-embed-header">
-            <button
-              type="button"
-              className="kpi-embed-back"
-              onClick={closeKpiSheet}
-              aria-label="Quay lại KPI"
-            >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
-              <span>Quay lại</span>
-            </button>
-            <div className="kpi-embed-title">
-              {kpiSheet === 'saoviet' && (<><Flag size={16} /> <span>Thi đua</span></>)}
-              {kpiSheet === 'report' && (<><BookOpen size={16} /> <span>Chính Sách 2026</span></>)}
-               {kpiSheet === 'cskk-2026' && (<><BookOpen size={16} /> <span>Chính Sách Khuyến Khích 2026</span></>)}
-              {kpiSheet === 'clb-saoviet' && (<><Star size={16} /> <span>CLB Sao Việt</span></>)}
-              {kpiSheet === 'link' && (<><span aria-hidden="true">↗</span> <span>{kpiLinkTitle}</span></>)}
-            </div>
-            {/* Nút "Mở trong tab mới": chỉ hiện ở KPI0 (admin).
-                KPI tách (standalone) ẩn vì user không được mở /quan-ly trực tiếp. */}
-            {!standalone && (
-              <button
-                type="button"
-                className="kpi-embed-open"
-                onClick={() => {
-                  const url = kpiSheet === 'link' ? kpiLinkUrl : buildMainUrl(`/quan-ly?sheet=${kpiSheet}&admin=1&from=kpi&year=${calYear}`);
-                  window.open(url, '_blank', 'noopener,noreferrer');
-                }}
-                aria-label="Mở trong tab mới"
-                title="Mở trong tab mới"
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /><polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" /></svg>
-              </button>
-            )}
-          </div>
+          <KpiEmbeddedHeader
+            title={kpiSheet === 'saoviet' ? 'Thi đua' : kpiSheet === 'report' ? 'Chính Sách 2026' : kpiSheet === 'cskk-2026' ? 'Chính Sách Khuyến Khích 2026' : kpiSheet === 'clb-saoviet' ? 'CLB Sao Việt' : kpiLinkTitle}
+            icon={kpiSheet === 'saoviet' ? <Flag size={16} /> : kpiSheet === 'report' || kpiSheet === 'cskk-2026' ? <BookOpen size={16} /> : kpiSheet === 'clb-saoviet' ? <Star size={16} /> : <span aria-hidden="true">↗</span>}
+            onBack={closeKpiSheet}
+            showOpenButton={!standalone}
+            onOpenNewTab={() => {
+              const url = kpiSheet === 'link' ? kpiLinkUrl : buildMainUrl(`/quan-ly?sheet=${kpiSheet}&admin=1&from=kpi&year=${calYear}`, standalone);
+              window.open(url, '_blank', 'noopener,noreferrer');
+            }}
+          />
           <div className="kpi-embed-body">
             {kpiEmbedLoading && (
               <div className="kpi-embed-loader" role="status" aria-live="polite" aria-label="Đang tải nội dung">
@@ -7333,7 +7228,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
             <iframe
               ref={kpiIframeRef}
               key={kpiSheet}
-              src={kpiSheet === 'link' ? kpiLinkUrl : buildMainUrl('/quan-ly?sheet=' + kpiSheet + (standalone ? '&from=kpi' : '&admin=1&from=kpi') + `&year=${calYear}`)}
+              src={kpiSheet === 'link' ? kpiLinkUrl : buildMainUrl('/quan-ly?sheet=' + kpiSheet + (standalone ? '&from=kpi' : '&admin=1&from=kpi') + `&year=${calYear}`, standalone)}
               title={kpiSheet === 'link' ? kpiLinkTitle : kpiSheet === 'saoviet' ? 'Thi đua' : kpiSheet === 'report' ? 'Chính Sách 2026' : kpiSheet === 'cskk-2026' ? 'Chính Sách Khuyến Khích 2026' : 'CLB Sao Việt'}
               className="kpi-embed-iframe"
               loading="eager"

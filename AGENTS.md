@@ -9,7 +9,7 @@ Trước khi sửa mã:
 1. Đọc `docs/CODEX_HANDOFF.md` và `docs/CODEX_OPERATIONS.md`.
 2. Chạy `git status`, xác định branch hiện tại và kiểm tra thay đổi chưa commit.
 3. Đọc đúng file đang điều khiển tính năng; không suy đoán từ README cũ.
-4. Xác định thay đổi có ảnh hưởng ứng dụng Render, module KPI /kpi, Data Hub hay dữ liệu production hay không.
+4. Xác định thay đổi có ảnh hưởng ứng dụng production trên Vercel (`https://angiang2026.vercel.app`), module KPI /kpi, Data Hub hay dữ liệu production hay không.
 5. Với yêu cầu giao diện, giữ nguyên logic dữ liệu trừ khi người dùng yêu cầu thay đổi logic.
 
 Trao đổi với người dùng bằng tiếng Việt, trực tiếp, nêu rõ phần đã sửa, phần đã kiểm tra và điều chưa thể xác minh.
@@ -17,13 +17,11 @@ Trao đổi với người dùng bằng tiếng Việt, trực tiếp, nêu rõ 
 ## 2. Vai trò của các bản triển khai
 
 - Repository: `NMCDesignapp/nmc-link-manager`.
-- Ứng dụng production duy nhất: `https://nmc-link-manager.onrender.com`.
-- Render Web Service: `nmc-link-manager`, branch `main`, root directory repository, Dockerfile `./Dockerfile`.
-- Render tự deploy khi có commit mới trên `main`.
-- Runtime production là Next.js app ở root repository: `src/app`, `src/lib`, `src/components`, `public`, `prisma`.
-- KPI là một phần của cùng ứng dụng tại `/kpi`; không có KPI standalone.
-- Không tạo, duy trì hoặc triển khai bản Vercel, Cloudflare Workers hay Netlify cho dự án này.
-- Không xóa hoặc thay đổi Render service, database production, biến môi trường hay URL nếu chưa có yêu cầu riêng.
+- Production được người dùng xác nhận chạy trên Vercel tại `https://angiang2026.vercel.app`.
+- Runtime là Next.js app ở root repository: `src/app`, `src/lib`, `src/components`, `public`, `prisma`; `vercel.json` gọi `npm run build:vercel`.
+- KPI được mở tại `/kpi` trên cùng domain production. Giữ nguyên các luồng KPI tách/legacy đang có trong mã cho tới khi được xác minh và yêu cầu thay đổi riêng.
+- Không triển khai lên Render, Cloudflare Workers hoặc Netlify khi chưa có yêu cầu riêng.
+- Không xóa hoặc thay đổi project Vercel, database production, biến môi trường hay URL nếu chưa có yêu cầu riêng.
 
 Khi người dùng nói “chỉnh KPI”, chỉ sửa nguồn trong `src/app/kpi` và các component/lib dùng chung của ứng dụng root. Không đồng bộ sang một project KPI riêng.
 
@@ -41,7 +39,7 @@ Excel trên máy quản trị
   -> API ghi của Main App
   -> Supabase PostgreSQL
   -> API đọc / AppDataContext
-  -> ứng dụng Render
+  -> ứng dụng Vercel
 ```
 
 Google Sheets là nguồn thay thế, không phải nguồn chạy song song. Nguồn tự động hiện được điều khiển bởi Setting `nmc-sync-source` với hai giá trị:
@@ -114,7 +112,7 @@ Data Hub dùng kiểu mirror/replace cho nhiều nguồn. Không chuyển thành
 
 ### KPI
 
-- KPI là module của ứng dụng Render duy nhất tại đường dẫn `/kpi`; không có ứng dụng KPI standalone.
+- KPI là module của ứng dụng production tại đường dẫn `/kpi`.
 - Giao diện và logic KPI nằm trong `src/app/kpi` cùng các component/lib dùng chung.
 - Mobile phải ưu tiên bố cục cố định, không tràn ngang, không che nội dung.
 - Phần tiêu đề + chọn kỳ + băng thông báo trên màn hình chính mobile hiện được ghim khi cuộn.
@@ -169,8 +167,8 @@ main mới nhất
   -> xem diff
   -> PR
   -> merge main
-  -> Render tự deploy
-  -> xác minh https://nmc-link-manager.onrender.com
+  -> Vercel deploy theo cấu hình repository
+  -> xác minh https://angiang2026.vercel.app
 ```
 
 Không force-push `main`. Không ghi đè thay đổi chưa rõ nguồn gốc. Không sửa file generated/build artifact nếu source tương ứng tồn tại.
@@ -180,10 +178,10 @@ Lệnh kiểm tra cơ bản:
 ```bash
 npm ci
 npm run lint
-npm run build
+npm run build:vercel
 ```
 
-Dockerfile production ở root dùng Node 22, build bằng `npm run build`, sau đó chạy Next standalone bằng `node server.js`. Mọi thay đổi phải tương thích Dockerfile này. Không chạy lệnh deploy Vercel/Cloudflare/Netlify.
+Vercel dùng `vercel.json` tại root, build bằng `npm run build:vercel`. Không chạy lệnh deploy Render/Cloudflare/Netlify.
 
 ### Xác thực API (proxy.ts + src/lib/api-write-guard.ts)
 
