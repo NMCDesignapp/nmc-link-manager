@@ -63,7 +63,7 @@ export function buildContestCommunication(c: ContestConfig, settings: Record<str
   // Include the URL in the visible text too: downloaded/copy-only formats do
   // not preserve the HTML anchor target.
   lines.push({ text: `🔗 Địa chỉ chương trình: ${programUrl}`, url: programUrl, parts: [
-    { text: '🔗 Địa chỉ chương trình: ' }, { text: programUrl, italic: true },
+    { text: '🔗 Địa chỉ chương trình: ' }, { text: programUrl, emphasis: true, italic: true },
   ] });
   return { lines, text: lines.map(line => line.text).join('\n\n') };
 }
