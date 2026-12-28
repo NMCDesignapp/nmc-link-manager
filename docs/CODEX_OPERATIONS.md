@@ -1,4 +1,4 @@
-> **KIẾN TRÚC PRODUCTION HIỆN HÀNH (2026-11-24):** Dự án chỉ có một ứng dụng tại `https://nmc-link-manager.onrender.com`, chạy trên Render từ repository root, branch `main`, Dockerfile `./Dockerfile`. KPI nằm trong cùng ứng dụng tại `/kpi`. Mọi nội dung bên dưới nhắc Vercel, Cloudflare Workers, Netlify hoặc KPI standalone là lịch sử cũ và không còn là hướng dẫn triển khai. Không khôi phục các nền tảng/bản triển khai đó.
+> **PRODUCTION ĐÃ ĐƯỢC NGƯỜI DÙNG XÁC NHẬN:** ứng dụng đang chạy tại `https://angiang2026.vercel.app`; KPI truy cập tại `/kpi`. Cấu hình trong repository dùng Vercel (`vercel.json` gọi `npm run build:vercel`). Các hướng dẫn Render cũ trong lịch sử không phải thông tin triển khai hiện hành.
 
 # Codex trên máy tính — hướng dẫn tiếp quản NMC Link Manager
 
@@ -33,7 +33,7 @@ Có thể dùng Codex trong ứng dụng desktop/IDE hoặc CLI. Điểm quan tr
 Prompt đầu tiên nên dùng:
 
 ```text
-Đọc AGENTS.md, docs/CODEX_HANDOFF.md và docs/CODEX_OPERATIONS.md. Sau đó kiểm tra git status, cấu trúc repository, các lệnh build và tóm tắt lại kiến trúc Main App, KPI tách, Supabase và NMC Data Hub. Chưa sửa mã cho đến khi hoàn tất kiểm tra.
+Đọc AGENTS.md, docs/CODEX_HANDOFF.md và docs/CODEX_OPERATIONS.md. Sau đó kiểm tra git status, cấu trúc repository, các lệnh build và tóm tắt lại ứng dụng production Vercel, KPI, Supabase và NMC Data Hub. Chưa sửa mã cho đến khi hoàn tất kiểm tra.
 ```
 
 Codex đọc `AGENTS.md` khi bắt đầu phiên. Sau khi tài liệu này thay đổi, nên mở phiên Codex mới để chắc chắn instruction chain được nạp lại.
@@ -45,10 +45,10 @@ Tại root:
 ```powershell
 npm install
 npm run lint
-npm run build
+npm run build:vercel
 ```
 
-Kiểm tra KPI tách:
+Kiểm tra KPI standalone chỉ khi người dùng yêu cầu làm việc với bản đó:
 
 ```powershell
 cd kpi-app
@@ -83,7 +83,7 @@ Một prompt tốt phải có:
 Ví dụ sửa KPI mobile:
 
 ```text
-Ở KPI Main App và KPI tách, chỉnh [mô tả]. Hai KPI là cùng một sản phẩm, chỉ khác điều hướng vì KPI tách không được quay lại hoặc đi vào vùng khác của Main App. Chỉ áp dụng mobile tối đa 720px. Không thay đổi logic dữ liệu hoặc desktop. Sửa source main trước, chạy script sync standalone, build cả hai project, xem diff và báo lại file/kiểm tra. Không merge main trước khi kiểm tra xong.
+Ở KPI trong ứng dụng production Vercel, chỉnh [mô tả]. Chỉ áp dụng mobile tối đa 720px. Không thay đổi logic dữ liệu hoặc desktop. Build theo cấu hình Vercel và kiểm tra trên breakpoint yêu cầu; chỉ đồng bộ/build KPI standalone nếu được yêu cầu riêng. Không merge main trước khi kiểm tra xong.
 ```
 
 Ví dụ kiểm tra luồng dữ liệu:
@@ -115,10 +115,10 @@ git status
 git diff --stat
 git diff
 npm run lint
-npm run build
+npm run build:vercel
 ```
 
-Nếu liên quan KPI:
+Chỉ khi người dùng yêu cầu cụ thể thay đổi KPI standalone legacy:
 
 ```bash
 bash scripts/sync-kpi-app.sh
@@ -137,29 +137,13 @@ Tạo PR vào `main`, xem preview/build, rồi mới merge.
 
 ## 6. Kiểm tra deployment
 
-Kiến trúc production chính thức:
+Production đã được người dùng xác nhận là `https://angiang2026.vercel.app`. `vercel.json` đặt build command `npm run build:vercel`; kiểm tra endpoint và giao diện production trực tiếp trước khi tuyên bố deploy/hoạt động. Kiểm tra giao diện desktop/mobile trực quan, lỗi console/network và quyền truy cập theo yêu cầu. Không suy diễn Vercel project/team hoặc trạng thái deploy khi chưa có bằng chứng.
 
-- Main App: Vercel project `nc-link`, URL `https://nc-link.vercel.app`;
-- KPI tách: Cloudflare Worker `kpi-nc-link`, URL `https://kpi-nc-link.chaunm2312.workers.dev`.
-
-Không deploy nội dung KPI production lên Vercel. Phải giữ project `kpi-redirect` và hai alias Vercel cũ để chuyển hướng sang Cloudflare. Với thay đổi KPI, build từ `kpi-app`, triển khai Worker Cloudflare và giữ proxy về Main App.
-
-Kiểm tra:
-
-1. Main App Vercel trạng thái READY;
-2. `https://nc-link.vercel.app` trả HTTP 200;
-3. `https://nc-link.vercel.app/kpi` mở được;
-4. `https://kpi-nc-link.chaunm2312.workers.dev` mở được và tải dữ liệu từ Main App;
-5. `https://angiang2026.vercel.app` và `https://angiang2026-nhom.vercel.app` vẫn chuyển người dùng đến KPI Cloudflare;
-6. tính năng vừa sửa hoạt động ở breakpoint yêu cầu;
-7. không có lỗi console/network quan trọng;
-8. standalone không lộ admin.
-
-Không chỉ nhìn trạng thái deployment. CSS/responsive cần kiểm tra trực quan.
+Các ghi chú deployment khác ở phần lịch sử không phải target triển khai hiện hành nếu chưa được người dùng xác nhận lại.
 
 ## 7. Kiểm tra Data Hub local trên Windows
 
-Data Hub không nằm trong Vercel. Khi nhiệm vụ liên quan đồng bộ Excel, Codex trên máy có thể kiểm tra local.
+Data Hub chạy trên máy quản trị, độc lập với Vercel. Khi nhiệm vụ liên quan đồng bộ Excel, Codex trên máy có thể kiểm tra local.
 
 ### Kiểm tra config
 
@@ -269,7 +253,7 @@ Codex phải dừng và báo trước khi:
 Dùng prompt sau trong phiên mới:
 
 ```text
-Tiếp quản dự án NMC Link Manager. Đọc AGENTS.md và toàn bộ docs/CODEX_*.md trước. Mã hiện tại là nguồn chuẩn. Main App https://nmc-link-manager.onrender.com chạy production trên Render (deploy tự động từ main; nc-link.vercel.app và kpi-nc-link.chaunm2312.workers.dev là link cũ đã bỏ, không dùng). Production DB là Supabase qua POSTGRES_PRISMA_URL. Data Hub và Google là hai nguồn độc quyền qua nmc-sync-source. Mọi sửa KPI phải sync bằng scripts/sync-kpi-app.sh, build cả hai và kiểm tra đúng hai nền tảng production. Kiểm tra git status trước, không sửa hoặc deploy khi chưa báo kế hoạch.
+Tiếp quản dự án NMC Link Manager. Đọc AGENTS.md và toàn bộ docs/CODEX_*.md trước. Mã hiện tại là nguồn chuẩn. Production đã được người dùng xác nhận tại https://angiang2026.vercel.app; KPI ở /kpi và Vercel build command là npm run build:vercel. Production DB là Supabase qua POSTGRES_PRISMA_URL. Data Hub và Google là hai nguồn độc quyền qua nmc-sync-source. Kiểm tra git status trước; không sửa hoặc deploy khi chưa báo kế hoạch.
 ```
 
 ## 12. Cập nhật kiến thức sau mỗi nhiệm vụ lớn

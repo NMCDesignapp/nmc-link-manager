@@ -29,6 +29,7 @@ const newHydrationBlock = `        writeSessionCache(nextData)
         // large context update as non-urgent so it does not steal an animation frame.
         React.startTransition(() => {
           setData(nextData)
+          setIsReady(true)
           setLastSync(new Date())
           setDataVersion(v => v + 1)
           setLoadError(null)

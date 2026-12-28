@@ -58,6 +58,7 @@ const initialData: AppData = {
 interface AppDataContextValue {
   data: AppData
   isLoading: boolean       // true khi đang load lần đầu (app vừa mở)
+  isReady: boolean         // true khi cache hoàn chỉnh hoặc lượt preload đầu đã hoàn tất
   isReloading: boolean     // true khi user nhấn nút "Load dữ liệu"
   loadError: string | null // error message nếu load thất bại (null nếu OK)
   lastSync: Date | null
@@ -69,6 +70,7 @@ interface AppDataContextValue {
 const AppDataContext = createContext<AppDataContextValue>({
   data: initialData,
   isLoading: true,
+  isReady: false,
   isReloading: false,
   loadError: null,
   lastSync: null,
@@ -129,12 +131,15 @@ const syncPrimaryGoogleSources = async (settings: Record<string, string> | null)
   await Promise.allSettled(tasks)
 }
 
-const readSessionCache = (): AppData | null => {
+const readSessionCache = (): { data: AppData; isFresh: boolean } | null => {
   if (typeof window === 'undefined') return null
   try {
     const cached = JSON.parse(sessionStorage.getItem(APP_DATA_CACHE_KEY) || 'null')
-    if (!cached || Date.now() - cached.savedAt > APP_DATA_CACHE_TTL_MS) return null
-    return cached.data as AppData
+    if (!cached?.data || !Number.isFinite(cached.savedAt)) return null
+    return {
+      data: cached.data as AppData,
+      isFresh: Date.now() - cached.savedAt <= APP_DATA_CACHE_TTL_MS,
+    }
   } catch {
     return null
   }
@@ -152,6 +157,7 @@ const writeSessionCache = (data: AppData) => {
 export function AppDataProvider({ children }: { children: React.ReactNode }) {
   const [data, setData] = useState<AppData>(initialData)
   const [isLoading, setIsLoading] = useState(true)
+  const [isReady, setIsReady] = useState(false)
   const [isReloading, setIsReloading] = useState(false)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [lastSync, setLastSync] = useState<Date | null>(null)
@@ -164,11 +170,13 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     if (!force) {
       const cached = readSessionCache()
       if (cached) {
-        setData(cached)
+        setData(cached.data)
+        setIsReady(true)
         setLastSync(new Date())
         setDataVersion(v => v + 1)
         setLoadError(null)
-        return
+        setIsLoading(false)
+        if (cached.isFresh) return
       }
     }
     setLoadError(null) // clear error trước khi load
@@ -258,6 +266,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
         // large context update as non-urgent so it does not steal an animation frame.
         React.startTransition(() => {
           setData(nextData)
+          setIsReady(true)
           setLastSync(new Date())
           setDataVersion(v => v + 1)
           setLoadError(null)
@@ -266,6 +275,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
         const msg = err?.message || String(err) || 'Lỗi không xác định khi tải dữ liệu'
         console.error('[AppDataProvider] loadAll error:', msg)
         setLoadError(msg)
+        setIsReady(true)
         throw err
       }
     })()
@@ -316,7 +326,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
   }, [loadAll])
 
   return (
-    <AppDataContext.Provider value={{ data, isLoading, isReloading, loadError, lastSync, reload, dataVersion }}>
+    <AppDataContext.Provider value={{ data, isLoading, isReady, isReloading, loadError, lastSync, reload, dataVersion }}>
       {children}
     </AppDataContext.Provider>
   )

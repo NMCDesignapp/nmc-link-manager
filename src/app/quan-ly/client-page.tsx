@@ -29,6 +29,7 @@ import { downloadVinhDanhExcel } from './vinh-danh-excel-export';
 import { useAppData } from '@/lib/app-data-context';
 import { AppLoader } from '@/components/app-loader';
 import { ProgramLoading } from '@/components/program-loading';
+import { KpiEmbeddedHeader } from '@/components/kpi-embedded-header';
 import {
   createClbCommunicationImage,
   createStoredZip,
@@ -90,6 +91,16 @@ function toggleNmcGroupFilterMenu(trigger: HTMLButtonElement) {
   menu.style.maxHeight = `${availableHeight}px`;
   menu.dataset.openUp = openUp ? '1' : '0';
   menu.style.visibility = '';
+}
+
+function isKpiViewerRequest() {
+  if (typeof window === 'undefined') return false;
+  try {
+    return new URLSearchParams(window.location.search).get('from') === 'kpi'
+      || window.sessionStorage.getItem('kpi_embed') === '1';
+  } catch {
+    return new URLSearchParams(window.location.search).get('from') === 'kpi';
+  }
 }
 
 // nmc-multi-group-filter-v1
@@ -3048,8 +3059,7 @@ export default function QuanLyPage() {
     // toàn bộ dữ liệu dùng cho các sheet này. Không gọi lại 11 endpoint ở đây:
     // trước đây iframe vừa khởi tạo context vừa chạy batch fetch riêng, làm
     // bốn nút trên KPI phải chờ các request trùng nhau và request chậm nhất.
-    const openedFromKpi = typeof window !== 'undefined'
-      && new URLSearchParams(window.location.search).get('from') === 'kpi';
+    const openedFromKpi = isKpiViewerRequest();
     if (openedFromKpi) return;
     void Promise.all([fetchAllData(), fetchLeaders(), fetchRevenue(), fetchContracts(), fetchStaff(), fetchRecruiters(), fetchTuyenNgang(), fetchPhong(), fetchAD(), fetchBanNhom(), fetchTvvStruct()]);
   }, [dataYear, fetchAllData, fetchLeaders, fetchRevenue, fetchContracts, fetchStaff, fetchRecruiters, fetchTuyenNgang, fetchPhong, fetchAD, fetchBanNhom, fetchTvvStruct]);
@@ -3057,15 +3067,21 @@ export default function QuanLyPage() {
   // ===== AppDataContext: đọc dữ liệu đã preload khi app mở (lần đầu) =====
   // Khi dataVersion tăng (tức là context vừa load xong), sync vào local state.
   // Sheet-specific fetch vẫn giữ nguyên để dùng sau CRUD / đổi sheet.
-  const { data: appData, dataVersion: appDataVersion, isLoading: appDataLoading, isReloading: appDataReloading, reload: reloadAppData } = useAppData();
+  const { data: appData, dataVersion: appDataVersion, isLoading: appDataLoading, isReady: appDataReady, isReloading: appDataReloading, reload: reloadAppData } = useAppData();
   const lastSyncedVersion = useRef<number>(-1);
   useEffect(() => {
     if (dataYear !== 2026) return;
-    if (appDataVersion <= lastSyncedVersion.current) return;
+    if (appDataVersion <= lastSyncedVersion.current) {
+      if (appDataReady) setSheetLoadCompleted(true);
+      return;
+    }
     lastSyncedVersion.current = appDataVersion;
     // Chỉ sync khi context có dữ liệu thực
     const hasData = appData.contracts?.length || appData.leaders?.length || appData.revenue?.length || appData.staff?.length || appData.recruiters?.length;
-    if (!hasData) return;
+    if (!hasData) {
+      if (appDataReady) setSheetLoadCompleted(true);
+      return;
+    }
     // Ưu tiên quanLyAll (đã gộp), fallback về từng mảng riêng
     if (appData.quanLyAll) {
       setLeaders(appData.quanLyAll.leaders || appData.leaders || []);
@@ -3093,10 +3109,20 @@ export default function QuanLyPage() {
     // KPI iframe: initial sheet URL skips loadSheet because AppDataContext preloads
     // the shared dataset. Mark this initial preload complete so the parent loader
     // can dismiss only after the data has been synced into local state and rendered.
-    setSheetLoadCompleted(true);
-  }, [appData, appDataVersion, dataYear]);
+    setSheetLoadCompleted(appDataReady);
+  }, [appData, appDataVersion, appDataReady, dataYear]);
 
   const loadSheet = useCallback((sheet: SheetKey, _force = false) => {
+    const openedFromKpi = isKpiViewerRequest();
+    if (openedFromKpi) {
+      // The shared provider already owns the initial load and cache refresh.
+      // Starting another sheet-specific batch here makes every embedded entry
+      // wait for duplicate API requests, including their slowest response.
+      setIsLoading(false);
+      setSheetLoadCompleted(appDataReady);
+      return;
+    }
+
     const startedAt = performance.now();
     const requestId = ++sheetLoadRequestRef.current;
     setSheetLoadCompleted(false);
@@ -3128,7 +3154,7 @@ export default function QuanLyPage() {
         }, remaining);
       });
     }));
-  }, [fetchAllData, fetchLeaders, fetchRevenue, fetchContracts, fetchStaff, fetchRecruiters, fetchTuyenNgang, fetchPhong, fetchAD, fetchBanNhom, fetchTvvStruct, fetchClbMembers, fetchPendingMembers]);
+  }, [appDataReady, fetchAllData, fetchLeaders, fetchRevenue, fetchContracts, fetchStaff, fetchRecruiters, fetchTuyenNgang, fetchPhong, fetchAD, fetchBanNhom, fetchTvvStruct, fetchClbMembers, fetchPendingMembers]);
   loadSheetRef.current = loadSheet;
 
   // Skip initial loadSheet — context đã preload dữ liệu toàn app.
@@ -3148,7 +3174,8 @@ export default function QuanLyPage() {
     // Preload dữ liệu của AppDataContext có thể kết thúc mà không tăng
     // dataVersion (ví dụ API trả lỗi). Khi đó vẫn phải báo parent để tránh
     // giữ lớp loading vô hạn; nội dung sheet sẽ hiển thị trạng thái thực tế.
-    if (!isInIframe || !mounted || isLoading || (!sheetLoadCompleted && appDataLoading) || typeof window === 'undefined') return;
+    const openedFromKpi = isKpiViewerRequest();
+    if (!isInIframe || !mounted || isLoading || (openedFromKpi && !appDataReady) || (!sheetLoadCompleted && appDataLoading) || typeof window === 'undefined') return;
     const frame = requestAnimationFrame(() => {
       window.parent.postMessage({
         type: 'nmc:kpi-embedded-ready',
@@ -3156,7 +3183,7 @@ export default function QuanLyPage() {
       }, '*');
     });
     return () => cancelAnimationFrame(frame);
-  }, [isInIframe, mounted, isLoading, sheetLoadCompleted, appDataLoading, activeSheet]);
+  }, [isInIframe, mounted, isLoading, sheetLoadCompleted, appDataLoading, appDataReady, activeSheet]);
 
   // Khi đang xem Chính sách, Sao Việt hoặc CLB Sao Việt, làm mới nguồn cấu
   // trúc/dữ liệu nền định kỳ. Vì vậy thêm/bớt TVV, TB/TN, TTN hay thành viên
@@ -3164,12 +3191,14 @@ export default function QuanLyPage() {
   // tải lại trang thủ công.
   useEffect(() => {
     if (!['report', 'cskk-2026', 'saoviet', 'clb-saoviet'].includes(activeSheet)) return;
+    const openedFromKpi = isKpiViewerRequest();
     const refreshDynamicPrograms = () => {
       void Promise.all([
         fetchAllData(), fetchTvvStruct(), fetchPhong(), fetchAD(), fetchBanNhom(),
         fetchLeaders(), fetchRecruiters(), fetchClbMembers(), fetchPendingMembers(),
       ]);
     };
+    if (!openedFromKpi) refreshDynamicPrograms();
     const timer = window.setInterval(refreshDynamicPrograms, 30_000);
     return () => window.clearInterval(timer);
   }, [activeSheet, fetchAllData, fetchTvvStruct, fetchPhong, fetchAD, fetchBanNhom, fetchLeaders, fetchRecruiters, fetchClbMembers, fetchPendingMembers]);
@@ -12747,6 +12776,19 @@ export default function QuanLyPage() {
     return <AppLoader show />;
   }
 
+  const kpiViewerTitle = activeSheet === 'saoviet'
+    ? 'Thi đua'
+    : activeSheet === 'report'
+      ? 'Chính Sách 2026'
+      : activeSheet === 'cskk-2026'
+        ? 'Chính Sách Khuyến Khích 2026'
+        : 'CLB Sao Việt';
+  const kpiViewerIcon = activeSheet === 'saoviet'
+    ? <Flag size={16} />
+    : activeSheet === 'clb-saoviet'
+      ? <Star size={16} />
+      : <BookOpen size={16} />;
+
   return (
     <div className="nmc-management-skin h-screen flex flex-col fixed inset-0 z-50" style={{ backgroundColor: 'transparent' }}>
       {(clbsvImageExporting || bulkImageExporting !== null) && (
@@ -12786,7 +12828,13 @@ export default function QuanLyPage() {
         </div>
       )}
       {/* Trong iframe, KPI overlay là header duy nhất: tránh trùng tiêu đề và dành thêm chiều cao cho nội dung mobile. */}
-      {!isInIframe && (
+      {!isInIframe && isEmbedded ? (
+        <KpiEmbeddedHeader
+          title={kpiViewerTitle}
+          icon={kpiViewerIcon}
+          onBack={() => router.push('/kpi')}
+        />
+      ) : !isInIframe && (
       <header className="nmc-section-header border-b border-emerald-700/50 backdrop-blur-md px-2 sm:px-4 py-2 flex items-center gap-2 sm:gap-3 flex-shrink-0" style={{ backgroundColor: 'rgba(26, 35, 50, 0.85)' }}>
         {/* Mobile hamburger — mở sidebar (chỉ hiện trên mobile, KHÔNG embedded, và CHỈ khi đã là admin).
             - End-user trên angiang2026-nhom.vercel.app (đến từ /kpi-standalone iframe hoặc truy cập trực tiếp
@@ -13084,7 +13132,7 @@ export default function QuanLyPage() {
         )}
 
         {/* Main content */}
-        <main data-nmc-linked-program-list={isInIframe && activeSheet === 'report' && !policyOpen ? '1' : undefined} className={`nmc-management-content flex-1 min-h-0 ${isInIframe ? 'overflow-hidden p-0 md:p-2' : 'overflow-y-auto p-3 sm:p-4'} relative`}>
+        <main data-nmc-linked-program-list={(isInIframe || isEmbedded) && activeSheet === 'report' && !policyOpen ? '1' : undefined} className={`nmc-management-content flex-1 min-h-0 ${isInIframe || isEmbedded ? 'overflow-hidden p-0 md:p-2' : 'overflow-y-auto p-3 sm:p-4'} relative`}>
           {['revenue', 'structure', 'saoviet', 'leaders', 'recruiters', 'tuyen-ngang'].includes(activeSheet) && (
             <div
               className={`mb-2 min-h-7 px-2.5 py-1 rounded-md border flex items-center gap-2 text-[10px] sm:text-[11px] ${

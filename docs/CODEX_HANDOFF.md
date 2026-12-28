@@ -1,4 +1,4 @@
-> **KIẾN TRÚC PRODUCTION HIỆN HÀNH (2026-11-24):** Dự án chỉ có một ứng dụng tại `https://nmc-link-manager.onrender.com`, chạy trên Render từ repository root, branch `main`, Dockerfile `./Dockerfile`. KPI nằm trong cùng ứng dụng tại `/kpi`. Mọi nội dung bên dưới nhắc Vercel, Cloudflare Workers, Netlify hoặc KPI standalone là lịch sử cũ và không còn là hướng dẫn triển khai. Không khôi phục các nền tảng/bản triển khai đó.
+> **PRODUCTION ĐÃ ĐƯỢC NGƯỜI DÙNG XÁC NHẬN:** ứng dụng chạy tại `https://angiang2026.vercel.app`; KPI ở `/kpi`. `vercel.json` dùng `npm run build:vercel`. Các chi tiết deploy Render hoặc domain khác trong tài liệu này là ghi chép cũ, không phải target triển khai hiện hành nếu chưa xác minh lại.
 
 # Bàn giao toàn bộ ngữ cảnh cho Codex — NMC Link Manager
 
@@ -48,27 +48,16 @@ README gốc phản ánh giai đoạn đầu và còn ghi Neon. Không dùng REA
 
 ### Main App
 
-- Nền tảng production: Vercel.
-- Vercel project: `nc-link`.
-- Vercel team: `thanhhung070826-6875`.
-- Production: `https://nc-link.vercel.app`.
-- KPI trong Main App: `https://nc-link.vercel.app/kpi`.
+- Nền tảng production được người dùng xác nhận: Vercel.
+- Production: `https://angiang2026.vercel.app`.
+- KPI trong ứng dụng: `https://angiang2026.vercel.app/kpi`.
+- Cấu hình repository dùng `vercel.json` và build command `npm run build:vercel`.
+- Không có bằng chứng trong phiên này để xác minh Vercel project/team, branch deploy, trạng thái deployment trực tiếp hoặc deployment đã nhận thay đổi local.
 - Main App chứa chức năng quản trị, nguồn điều khiển cấu hình và các API ghi.
 
-### KPI tách
+### KPI standalone — mã legacy, trạng thái production chưa xác minh
 
-- Nền tảng production chính thức: Cloudflare Workers.
-- Worker: `kpi-nc-link`.
-- Production: `https://kpi-nc-link.chaunm2312.workers.dev`.
-- Source/build root: `kpi-app`; build bằng OpenNext for Cloudflare.
-- KPI đọc dữ liệu và proxy API cần thiết về Main App tại `https://nc-link.vercel.app`.
-- Không còn giai đoạn thử nghiệm hoặc bản nội dung KPI production trên Vercel. Tuy nhiên phải giữ Vercel project `kpi-redirect` cùng hai URL `angiang2026.vercel.app` và `angiang2026-nhom.vercel.app` làm lớp chuyển hướng tương thích sang KPI Cloudflare; không xóa project/alias này.
-- Đây là bản công khai, chỉ đọc.
-- Không được lộ nút quản trị, sidebar, mật khẩu quản trị, API ghi hoặc luồng nội bộ Main App.
-
-### Quy tắc đồng bộ KPI
-
-KPI trong Main App và KPI tách là cùng một sản phẩm, dùng chung giao diện, logic và dữ liệu. Không được coi chúng là hai phiên bản nghiệp vụ độc lập. Khác biệt hợp lệ của KPI tách chỉ nằm ở điều hướng dành cho người dùng: không có thao tác quay lại Main App và không cho truy cập các vùng/chức năng khác của Main App.
+Repository còn `kpi-app` và các script sync liên quan. Tài liệu trước đây nhắc Cloudflare Workers và các domain khác; không dùng các ghi chú đó làm target production hoặc chạy deploy/sync standalone nếu chưa được người dùng xác nhận lại.
 
 Nguồn giao diện KPI chính là:
 
@@ -76,13 +65,13 @@ Nguồn giao diện KPI chính là:
 src/app/kpi/page.tsx
 ```
 
-Bản standalone là:
+Nguồn standalone legacy:
 
 ```text
 kpi-app/src/app/page.tsx
 ```
 
-Sau mỗi thay đổi KPI, chạy:
+Chỉ khi người dùng yêu cầu cụ thể thay đổi bản standalone, mới chạy:
 
 ```bash
 bash scripts/sync-kpi-app.sh
@@ -109,7 +98,7 @@ Không duy trì hai bản bằng cách sửa tay song song.
 - Tailwind CSS 4 và nhiều CSS nội tuyến/chuyên biệt cho KPI.
 - Prisma 6.
 - PostgreSQL production.
-- Vercel cho Main App; Cloudflare Workers cho KPI standalone.
+- Vercel cho ứng dụng production đã xác nhận; các bản standalone chỉ khi được yêu cầu và xác minh riêng.
 - Supabase PostgreSQL là database production hiện hành.
 - Vercel Blob cho một số file/ảnh.
 - XLSX/xlsx-js-style cho import/export Excel.
@@ -121,11 +110,11 @@ Lệnh root:
 npm install
 npm run dev
 npm run lint
-npm run build
+npm run build:vercel
 npm start
 ```
 
-KPI standalone có `package.json` riêng trong `kpi-app/`.
+Mã KPI standalone legacy có `package.json` riêng trong `kpi-app/`; không mặc định đó là deployment production.
 
 ---
 
@@ -163,7 +152,7 @@ Excel/CSV trên máy quản trị
   -> replace/upsert trong Supabase
   -> API đọc
   -> AppDataContext
-  -> Main App/KPI tách tự làm mới
+  -> ứng dụng production/KPI tự làm mới
 ```
 
 ### Luồng Google
@@ -440,11 +429,9 @@ Giao diện tự refresh từ Supabase mỗi 60 giây không có nghĩa Excel lo
 
 ### 11.1 KPI
 
-- KPI trong Main App và KPI tách là một sản phẩm; mọi thay đổi giao diện, logic và dữ liệu phải được thực hiện từ cùng nguồn rồi đồng bộ.
-- KPI tách chỉ khác về điều hướng: không có thao tác quay lại hoặc đi vào các vùng khác của Main App.
-- Khi người dùng yêu cầu sửa KPI, phải sửa/kiểm tra cả Main App và standalone.
-- Standalone chỉ đọc.
-- Không được xuất hiện chức năng admin của Main App trên standalone.
+- KPI là module `/kpi` của ứng dụng production đã xác nhận; sửa source ứng dụng root.
+- Mã KPI standalone còn trong repo nhưng trạng thái deployment chưa xác minh; không sync/deploy mặc định.
+- Chỉ khi người dùng yêu cầu duy trì standalone, xác minh target riêng và đảm bảo bản công khai không lộ chức năng admin.
 - Giao diện desktop không bị phá khi sửa mobile.
 - Mobile không cuộn ngang.
 - Các khối cố định không được che phần nội dung đầu tiên.
@@ -543,7 +530,7 @@ Audit cũ ghi nhận snapshot:
 2. Một số comment vẫn nhắc doanh số tháng 7 hoặc Neon; logic hiện tại đã thay đổi.
 3. Config Data Hub thật nằm ngoài GitHub; cloud không tự biết đường dẫn local hoặc Windows process nếu heartbeat không hoạt động.
 4. `data-hub.config.example.json` chỉ là mẫu. Không mặc định sheet/path thật giống mẫu.
-5. Main App và KPI tách có thể lệch nếu ai đó sửa KPI mà không chạy script sync.
+5. Nếu có yêu cầu duy trì KPI standalone legacy, các bản có thể lệch nếu không chạy script sync; không mặc định sync/deploy chúng.
 6. Vercel deploy thành công không chứng minh luồng dữ liệu local đang chạy.
 7. Build pass không chứng minh giao diện mobile đúng; cần kiểm tra trực quan.
 8. Dữ liệu mirror có thể xóa phạm vi lớn nếu input sai; validation nguồn rỗng là bắt buộc.
@@ -560,13 +547,12 @@ Khi mở repository local lần đầu, Codex nên:
 3. chạy `git status` và `git log -5 --oneline`;
 4. xác minh remote/branch;
 5. chạy `npm install` nếu dependencies chưa có;
-6. chạy `npm run lint` và `npm run build`;
-7. chạy `bash scripts/sync-kpi-app.sh --check`;
-8. build `kpi-app`;
-9. kiểm tra file `data-hub/data-hub.config.json` có tồn tại local nhưng không bị track;
-10. kiểm tra process Data Hub và Windows Scheduled Task nếu nhiệm vụ liên quan đồng bộ;
-11. kiểm tra source active/heartbeat trước khi thay dữ liệu;
-12. chỉ sau đó mới sửa mã.
+6. chạy `npm run lint` và `npm run build:vercel`;
+7. chỉ chạy sync/build `kpi-app` nếu người dùng yêu cầu làm việc với KPI standalone;
+8. kiểm tra file `data-hub/data-hub.config.json` có tồn tại local nhưng không bị track;
+9. kiểm tra process Data Hub và Windows Scheduled Task nếu nhiệm vụ liên quan đồng bộ;
+10. kiểm tra source active/heartbeat trước khi thay dữ liệu;
+11. chỉ sau đó mới sửa mã.
 
 ---
 
@@ -597,12 +583,10 @@ Khi mở repository local lần đầu, Codex nên:
 
 ### Thay đổi KPI
 
-- sửa source main;
-- chạy sync standalone;
-- xem diff;
-- build cả hai;
-- kiểm tra Main App và standalone;
-- giữ link standalone quay về Main App đúng cách.
+- sửa source app root;
+- xem diff và build bằng `npm run build:vercel`;
+- kiểm tra `/kpi` trên ứng dụng production đã xác nhận;
+- chỉ sync/build standalone nếu có yêu cầu riêng và target được xác minh.
 
 ### Thay đổi Data Hub
 
@@ -622,8 +606,8 @@ Một thay đổi chỉ được xem là hoàn tất khi có bằng chứng phù
 
 - diff đúng phạm vi;
 - lint/build/test pass hoặc nêu rõ lỗi có sẵn;
-- KPI sync check pass nếu liên quan;
-- Main App Vercel READY và Worker KPI Cloudflare ở trạng thái production nếu đã triển khai;
+- KPI standalone sync check chỉ khi thay đổi standalone theo yêu cầu;
+- production Vercel và URL `https://angiang2026.vercel.app` đã xác minh nếu có deploy;
 - URL production trả 200;
 - giao diện trực quan đã kiểm tra nếu là CSS/layout;
 - source/heartbeat đã kiểm tra nếu là dữ liệu;
@@ -641,11 +625,11 @@ Các bước nâng độ tin cậy được ưu tiên:
 3. cảnh báo stale data;
 4. health endpoint dành cho Data Hub;
 5. test tự động cho replace current month/history/structure;
-6. CI bắt buộc `sync-kpi-app.sh --check`;
+6. CI kiểm tra KPI standalone chỉ khi bản đó được xác nhận là cần duy trì;
 7. loại bỏ comment/README cũ về Neon và doanh số tháng 7;
 8. làm sạch file tool-results/log khỏi repository nếu không còn cần;
 9. tài liệu migration/rollback database;
-10. smoke test tự động cho Main App và KPI tách sau deploy.
+10. smoke test tự động cho Main App và `/kpi` sau deploy.
 
 Không tự triển khai các bước này trong một nhiệm vụ khác nếu chưa có phạm vi rõ ràng, nhưng dùng chúng để đánh giá kiến trúc và rủi ro.
 
