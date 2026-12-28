@@ -1,6 +1,7 @@
 import { type ContestConfig, type RecruitmentContestConfig } from './contest-calculator.ts';
 
-export type CommunicationLine = { text: string; emphasis?: boolean; tone?: 'urgent' | 'title'; url?: string };
+export type CommunicationPart = { text: string; emphasis?: boolean; italic?: boolean; fontSize?: number };
+export type CommunicationLine = { text: string; emphasis?: boolean; tone?: 'urgent' | 'title'; url?: string; parts?: CommunicationPart[]; fontSize?: number };
 export type ContestCommunication = { lines: CommunicationLine[]; text: string };
 // Canonical production origin for KPI, Thi đua, and Chính sách deep links.
 export const MAIN_APP_ORIGIN = 'https://angiang2026.vercel.app';
@@ -40,19 +41,29 @@ export function contestProgramUrl(origin: string, contestId?: string): string {
 export function buildContestCommunication(c: ContestConfig, settings: Record<string, string>, now = new Date(), _recruitment?: RecruitmentContestConfig, programUrl = contestProgramUrl(MAIN_APP_ORIGIN)): ContestCommunication {
   const registered = c.registeredProgram;
   const scope = registered?.scope || c.targetType;
-  const audience = scope === 'nhom' ? 'Nhóm' : scope === 'nyd' ? 'Nhà tuyển dụng' : c.conditionType.includes('tvvm') ? 'Tư vấn viên mới' : c.conditionType === 'activity_round_tvv90' ? `Tư vấn viên có thâm niên tối đa ${c.tvv90MaxMonths} tháng` : 'Tư vấn viên';
+  const audience = scope === 'nhom'
+    ? (c.groupLeaderScope === 'ttn' ? 'Tiền trưởng nhóm' : 'Trưởng Ban / Trưởng nhóm')
+    : 'Tư vấn viên';
   const periodStart = c.startDate || c.issueDate || '';
   const periodEnd = c.endDate || c.issueEndDate || '';
   const lines: CommunicationLine[] = [
     { text: '📣 CẬP NHẬT TIẾN ĐỘ THI ĐUA', emphasis: true, tone: 'title' },
-    { text: `🏆 “${c.title || 'Chương trình thi đua'}” — ${audience}${registered || c.participants.length ? ' trong danh sách tham gia' : ''}`, emphasis: true, tone: 'title' },
-    { text: `📅 Thời gian thi đua: ${date(periodStart)} – ${date(periodEnd)}.` },
+    { text: `🏆 “${c.title || 'Chương trình thi đua'}” — ${audience}`, tone: 'title', parts: [
+      { text: '🏆 ' }, { text: `“${c.title || 'Chương trình thi đua'}”`, emphasis: true }, { text: ` — ${audience}` },
+    ] },
+    { text: `📅 Thời gian thi đua: ${date(periodStart)} – ${date(periodEnd)}.`, parts: [
+      { text: '📅 Thời gian thi đua: ' }, { text: `${date(periodStart)} – ${date(periodEnd)}.`, emphasis: true, fontSize: 18 },
+    ] },
     closingNotice(periodEnd, now),
   ];
   const calculatedAt = now.toLocaleString('vi-VN', { timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
-  lines.push({ text: `📊 Thời gian tính/copy tin thi đua: ${calculatedAt}.`, emphasis: true });
+  lines.push({ text: `📊 Thi đua tạm tính tới ${calculatedAt}.`, parts: [
+    { text: '📊 Thi đua tạm tính tới ' }, { text: `${calculatedAt}.`, emphasis: true, fontSize: 18 },
+  ] });
   // Include the URL in the visible text too: downloaded/copy-only formats do
   // not preserve the HTML anchor target.
-  lines.push({ text: `🔗 Địa chỉ chương trình: ${programUrl}`, url: programUrl });
+  lines.push({ text: `🔗 Địa chỉ chương trình: ${programUrl}`, url: programUrl, parts: [
+    { text: '🔗 Địa chỉ chương trình: ' }, { text: programUrl, italic: true },
+  ] });
   return { lines, text: lines.map(line => line.text).join('\n\n') };
 }
