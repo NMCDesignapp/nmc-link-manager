@@ -13,6 +13,7 @@ import { BackButton } from '@/components/back-button';
 import { AppLoader } from '@/components/app-loader';
 import { KpiContestNotice } from '@/components/kpi-contest-notice';
 import { useAppData } from '@/lib/app-data-context';
+import { bangkokMonth } from '@/lib/carryover-contracts';
 // nmc-kpi-modern-ui-v1: lớp giao diện hiện đại, chỉ đổi trình bày, không đổi dữ liệu/logic.
 import './kpi-modern-ui.css';
 
@@ -6279,7 +6280,11 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
 
     // Apply period filter
     const periodMonths = getPeriodMonths(overviewPeriod);
-    const carryoverContracts = (appData.carryoverContracts || []) as Contract[];
+    // Quản lý mặc định hiển thị đúng snapshot của tháng Bangkok hiện tại;
+    // KPI cũng chỉ được cộng cùng snapshot đó, không gom các kỳ tồn cũ.
+    const currentCarryoverMonth = bangkokMonth();
+    const carryoverContracts = (appData.carryoverContracts || [])
+      .filter((c: any) => String(c.carryoverMonth || '') === currentCarryoverMonth) as Contract[];
     const periodContracts = overviewPeriod === 'carryover'
       ? carryoverContracts
       : overviewPeriod === 'year'
