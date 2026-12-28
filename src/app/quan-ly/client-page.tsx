@@ -3060,7 +3060,7 @@ export default function QuanLyPage() {
     // trước đây iframe vừa khởi tạo context vừa chạy batch fetch riêng, làm
     // bốn nút trên KPI phải chờ các request trùng nhau và request chậm nhất.
     const openedFromKpi = isKpiViewerRequest();
-    if (openedFromKpi) return;
+    if (openedFromKpi && dataYear === 2026) return;
     void Promise.all([fetchAllData(), fetchLeaders(), fetchRevenue(), fetchContracts(), fetchStaff(), fetchRecruiters(), fetchTuyenNgang(), fetchPhong(), fetchAD(), fetchBanNhom(), fetchTvvStruct()]);
   }, [dataYear, fetchAllData, fetchLeaders, fetchRevenue, fetchContracts, fetchStaff, fetchRecruiters, fetchTuyenNgang, fetchPhong, fetchAD, fetchBanNhom, fetchTvvStruct]);
 
