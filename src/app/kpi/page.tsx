@@ -6236,7 +6236,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
     // xuất hiện ở cả danh sách hợp đồng chính và danh sách HĐ tồn.
     const issuedSourceContracts = Array.from(new Map(
       [...contracts, ...allCarryoverContracts].map((c, index) => {
-        const key = String(c.contractNumber || c.id || `issued-row-${index}`).trim();
+        const key = String(c.contractNumber || '').trim() || String(c.id || '').trim() || `issued-row-${index}`;
         return [key, c] as const;
       })
     ).values());
