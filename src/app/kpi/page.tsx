@@ -87,6 +87,7 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
 .kpi-app .ctrl-bar { display: flex; gap: 10px; margin-top: 16px; flex-wrap: nowrap; align-items: center; position: relative; }
 .kpi-app .ctrl-select-wrap { position: static; }
 .kpi-app .kpi-contract-mode-switch { display: inline-flex; align-items: center; gap: 5px; flex: 0 0 auto; }
+@media (max-width: 899px) { .kpi-app .desktop-mode-switch { display: none !important; } }
 .kpi-app .kpi-contract-mode-btn { min-height: 32px; padding: 0 11px; border-radius: 8px; border: 1px solid transparent; font-family: inherit; font-size: 10px; line-height: 1; font-weight: 900; letter-spacing: .025em; white-space: nowrap; cursor: pointer; opacity: .78; transition: transform .2s ease, box-shadow .2s ease, opacity .2s ease, filter .2s ease; }
 .kpi-app .kpi-contract-mode-btn:hover { opacity: 1; filter: brightness(1.12); }
 .kpi-app .kpi-contract-mode-btn:active { transform: scale(.96); }
@@ -7337,7 +7338,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                   <button className={`ctrl-select-opt carryover-option ${overviewPeriod === 'carryover' ? 'on' : ''}`} onClick={() => { setOverviewPeriod('carryover'); setPeriodDropdownOpen(false); }}>HĐ tồn tháng {carryoverMonthNumber}</button>
                 </div>
               </div>
-              <div className="kpi-contract-mode-switch" role="group" aria-label="Chế độ tính số liệu KPI">
+              <div className="kpi-contract-mode-switch desktop-mode-switch" role="group" aria-label="Chế độ tính số liệu KPI">
                 <button type="button" className={`kpi-contract-mode-btn tamthu${kpiContractMode === 'tamthu' ? ' active' : ''}`} aria-pressed={kpiContractMode === 'tamthu'} onClick={() => setKpiContractMode('tamthu')}>Tạm thu</button>
                 <button type="button" className={`kpi-contract-mode-btn phathanh${kpiContractMode === 'phathanh' ? ' active' : ''}`} aria-pressed={kpiContractMode === 'phathanh'} onClick={() => setKpiContractMode('phathanh')}>Phát hành</button>
               </div>
