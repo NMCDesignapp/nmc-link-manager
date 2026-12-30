@@ -6223,21 +6223,49 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
 
     // Apply period filter
     const periodMonths = getPeriodMonths(overviewPeriod);
-    // Quản lý mặc định hiển thị đúng snapshot của tháng Bangkok hiện tại;
-    // KPI cũng chỉ được cộng cùng snapshot đó, không gom các kỳ tồn cũ.
+    // Snapshot HĐ tồn hiện hành vẫn được dùng riêng cho lựa chọn "HĐ tồn".
     const currentCarryoverMonth = bangkokMonth();
-    const carryoverContracts = (appData.carryoverContracts || [])
+    const allCarryoverContracts = (appData.carryoverContracts || []) as Contract[];
+    const carryoverContracts = allCarryoverContracts
       .filter((c: any) => String(c.carryoverMonth || '') === currentCarryoverMonth) as Contract[];
-    const periodContractsBase = overviewPeriod === 'carryover'
-      ? carryoverContracts
-      : overviewPeriod === 'year'
-        ? [...yearContracts, ...carryoverContracts]
-        : yearContracts.filter(c => {
-          const d = getKpiContractDate(c);
-          return periodMonths.includes(d.getMonth() + 1);
-        });
-    // Với Phát hành, loại tuyệt đối HĐ thiếu/không hợp lệ Ngày phát hành,
-    // kể cả nguồn HĐ tồn được ghép vào kỳ Năm hoặc kỳ HĐ tồn.
+
+    // Chế độ Phát hành phải gom cả nguồn hợp đồng chính và TẤT CẢ snapshot HĐ tồn,
+    // sau đó lọc theo Ngày phát hành. Một HĐ tồn tháng trước có ngày PH trong kỳ
+    // đang xem vẫn phải được tính; không giới hạn nguồn theo carryoverMonth hiện tại.
+    // Khử trùng lặp theo số HĐ (ưu tiên) hoặc ID để tránh cộng hai lần nếu cùng HĐ
+    // xuất hiện ở cả danh sách hợp đồng chính và danh sách HĐ tồn.
+    const issuedSourceContracts = Array.from(new Map(
+      [...contracts, ...allCarryoverContracts].map((c, index) => {
+        const key = String(c.contractNumber || c.id || `issued-row-${index}`).trim();
+        return [key, c] as const;
+      })
+    ).values());
+    const issuedYearContracts = issuedSourceContracts.filter(c => {
+      if (!c.issueDate) return false;
+      const d = new Date(c.issueDate);
+      return !Number.isNaN(d.getTime()) && d.getFullYear() === currentYear;
+    });
+
+    const periodContractsBase = kpiContractMode === 'phathanh'
+      ? overviewPeriod === 'carryover'
+        ? carryoverContracts
+        : overviewPeriod === 'year'
+          ? issuedYearContracts
+          : issuedYearContracts.filter(c => {
+            const d = new Date(c.issueDate as string);
+            return periodMonths.includes(d.getMonth() + 1);
+          })
+      : overviewPeriod === 'carryover'
+        ? carryoverContracts
+        : overviewPeriod === 'year'
+          ? [...yearContracts, ...carryoverContracts]
+          : yearContracts.filter(c => {
+            const d = getKpiContractDate(c);
+            return periodMonths.includes(d.getMonth() + 1);
+          });
+
+    // Phát hành: chỉ tính HĐ có Ngày phát hành hợp lệ. Với kỳ tháng/quý/nửa năm/năm,
+    // ngày PH quyết định kỳ tính, bất kể HĐ đang nằm trong snapshot tồn tháng nào.
     const periodContracts = kpiContractMode === 'phathanh'
       ? periodContractsBase.filter(c => Boolean(c.issueDate) && !Number.isNaN(new Date(c.issueDate as string).getTime()))
       : periodContractsBase;
