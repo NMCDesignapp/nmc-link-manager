@@ -1442,3 +1442,18 @@ Work Log:
 - Số tuyển dụng/cơ cấu và kế hoạch KH vẫn theo logic hiện hành, không bị đổi sang ngày phát hành.
 - Đã mở PR nháp #299: https://github.com/NMCDesignapp/nmc-link-manager/pull/299. PR chưa merge, chưa deploy production.
 - Chưa chạy được build/test local trong phiên này; GitHub Actions chưa trả về workflow run cho head commit tại thời điểm kiểm tra. Cần kiểm tra build, giao diện desktop/mobile và đối chiếu số liệu thực tế trước khi merge.
+
+
+---
+Task ID: fix-kpi-issued-mode-include-all-carryover-snapshots-2026-12-30
+Agent: ChatGPT
+Task: Sửa nguyên tắc KPI Phát hành để tính cả hợp đồng có Ngày phát hành đang nằm trong các snapshot HĐ tồn tháng trước
+
+Work Log:
+- Xác định lỗi: chế độ Phát hành trước đây chỉ ghép snapshot HĐ tồn của tháng Bangkok hiện tại; HĐ đang nằm trong snapshot tồn tháng trước có Ngày phát hành thuộc kỳ xem có thể bị bỏ sót.
+- Sửa `src/app/kpi/page.tsx`: chế độ Phát hành tạo tập nguồn từ `rawData.contracts` cộng với toàn bộ `appData.carryoverContracts`, không giới hạn theo `carryoverMonth` hiện tại.
+- Khử trùng lặp theo số hợp đồng, fallback sang ID; sau đó chỉ giữ hợp đồng có `issueDate` hợp lệ thuộc năm/kỳ đang chọn. Do đó HĐ trong tồn tháng trước vẫn được tính vào đúng tháng/quý/nửa năm/năm theo Ngày phát hành.
+- Khi người dùng chọn riêng kỳ “HĐ tồn”, chế độ Phát hành vẫn hiển thị snapshot tồn hiện hành nhưng chỉ gồm HĐ có Ngày phát hành hợp lệ.
+- Chế độ Tạm thu giữ nguyên hoàn toàn logic trước đó.
+- Đã cập nhật trực tiếp nhánh `main`; commit logic: `1e51656cd2b8a163b58b3153fca1f926fa1645b1`, commit gia cố khóa khử trùng lặp: `302fa1a21a6c56fafff1779004ed3394e6e19ff5`.
+- Cần chờ Vercel production build READY và đối chiếu số liệu thật; chưa có xác nhận build/test tự động trong worklog này.
