@@ -7390,10 +7390,10 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                          <button className={`ctrl-select-opt ${overviewPeriod === 'year' ? 'on' : ''}`} onClick={() => { setOverviewPeriod('year'); setPeriodDropdownOpen(false); }}>Cả năm</button>
                          <button className={`ctrl-select-opt carryover-option ${overviewPeriod === 'carryover' ? 'on' : ''}`} onClick={() => { setOverviewPeriod('carryover'); setPeriodDropdownOpen(false); }}>HĐ tồn tháng {carryoverMonthNumber}</button>
                        </div>
-                  </div>
                   <div className="kpi-contract-mode-switch" role="group" aria-label="Chế độ tính số liệu KPI">
                     <button type="button" className={`kpi-contract-mode-btn tamthu${kpiContractMode === 'tamthu' ? ' active' : ''}`} aria-pressed={kpiContractMode === 'tamthu'} onClick={() => setKpiContractMode('tamthu')}>Tạm thu</button>
                     <button type="button" className={`kpi-contract-mode-btn phathanh${kpiContractMode === 'phathanh' ? ' active' : ''}`} aria-pressed={kpiContractMode === 'phathanh'} onClick={() => setKpiContractMode('phathanh')}>Phát hành</button>
+                  </div>
                   </div>
                   <div className="cty-inner">
                     <div className="cty-head">
