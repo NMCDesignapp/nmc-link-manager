@@ -86,6 +86,14 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
 /* Controls */
 .kpi-app .ctrl-bar { display: flex; gap: 10px; margin-top: 16px; flex-wrap: nowrap; align-items: center; position: relative; }
 .kpi-app .ctrl-select-wrap { position: static; }
+.kpi-app .kpi-contract-mode-switch { display: inline-flex; align-items: center; gap: 5px; flex: 0 0 auto; }
+.kpi-app .kpi-contract-mode-btn { min-height: 32px; padding: 0 11px; border-radius: 8px; border: 1px solid transparent; font-family: inherit; font-size: 10px; line-height: 1; font-weight: 900; letter-spacing: .025em; white-space: nowrap; cursor: pointer; opacity: .78; transition: transform .2s ease, box-shadow .2s ease, opacity .2s ease, filter .2s ease; }
+.kpi-app .kpi-contract-mode-btn:hover { opacity: 1; filter: brightness(1.12); }
+.kpi-app .kpi-contract-mode-btn:active { transform: scale(.96); }
+.kpi-app .kpi-contract-mode-btn.tamthu { color: #fff2d2; background: linear-gradient(135deg,#9a5a18,#6f3d12); border-color: #e4a64d88; }
+.kpi-app .kpi-contract-mode-btn.phathanh { color: #d9f7ff; background: linear-gradient(135deg,#087e91,#07516d); border-color: #39c4d988; }
+.kpi-app .kpi-contract-mode-btn.active { opacity: 1; transform: translateY(-1px); box-shadow: 0 0 0 2px #ffffff24, 0 5px 14px #00000040; animation: kpiModeSelect .28s ease-out; }
+@keyframes kpiModeSelect { 0% { transform: scale(.94); } 65% { transform: scale(1.04); } 100% { transform: translateY(-1px) scale(1); } }
 .kpi-app .ctrl-select { height: 36px; padding: 0 12px; border-radius: 99px; background: rgba(255,255,255,.06); border: 1.5px solid #2a4a70; color: #90b0d0; font-weight: 600; font-size: 11px; outline: none; font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: all .2s; }
 .kpi-app .ctrl-select:hover { background: rgba(255,255,255,.1); border-color: #3a7cc8; color: #c8e0ff; }
 .kpi-app .ctrl-select .ctrl-icon { display: inline-flex; color: #60b0f0; }
@@ -124,9 +132,10 @@ button { border: none; background: none; padding: 0; margin: 0; font: inherit; c
 .kpi-app .kpi-cty.glow-full { border-color: #f2d38d; box-shadow: 0 0 0 2px #f2d38d6b, 0 24px 54px #00000066, 0 0 34px #f2d38d38; }
 .kpi-app .kpi-cty.glow-full::before, .kpi-app .kpi-ad.glow-full::before { content: 'HTKH'; position: absolute; top: 10px; left: 10px; z-index: 4; padding: 4px 8px; border-radius: 999px; background: linear-gradient(135deg, #a8ffa8, #6fff6f); color: #2d5c26; font-size: 10px; font-weight: 900; letter-spacing: .05em; box-shadow: 0 8px 18px #73f26e35; }
 .kpi-app .cty-inner { position: relative; z-index: 1; }
-.kpi-app .company-period-pin { position: absolute; top: -17px; left: 14px; z-index: 8; min-width: 78px; height: 28px; padding: 0 7px; border: 1.5px solid #f2b24d; border-radius: 6px; background: #fff; box-shadow: 0 3px 7px #00000026; overflow: visible; }
-.kpi-app .company-period-pin::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1.5px; background: #f2b24d; pointer-events: none; }
-.kpi-app .company-period-pin .ctrl-select { position: relative; z-index: 1; height: 25px; min-width: 0; width: 100%; padding: 0; gap: 5px; border: 0; border-radius: 4px; background: #fff; color: #17345d; box-shadow: none; }
+.kpi-app .company-period-pin { position: absolute; top: -19px; left: 14px; z-index: 8; display: flex; align-items: center; gap: 4px; width: max-content; min-width: 0; height: 32px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; overflow: visible; }
+.kpi-app .company-period-pin::after { display: none; }
+.kpi-app .company-period-pin .ctrl-select { position: relative; z-index: 1; height: 29px; min-width: 78px; width: auto; padding: 0 7px; gap: 5px; border: 1.5px solid #f2b24d; border-radius: 6px; background: #fff; color: #17345d; box-shadow: 0 3px 7px #00000026; }
+.kpi-app .company-period-pin .kpi-contract-mode-btn { min-height: 29px; padding: 0 9px; font-size: 9px; }
 .kpi-app .company-period-pin .ctrl-select .ctrl-icon { color: #d58d19; }
 .kpi-app .company-period-pin .ctrl-period-label { color: #17345d; font-size: 12px; text-shadow: none; }
 .kpi-app .company-period-pin .ctrl-select:hover { background: #fffdf7; border-color: #f2b24d; color: #17345d; }
@@ -5472,6 +5481,8 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   const [calPendingEdit, setCalPendingEdit] = useState<CalendarEvent | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [overviewPeriod, setOverviewPeriod] = useState<string>(`month-${new Date().getMonth() + 1}`);
+  // Tạm thu giữ nguyên quy tắc nguồn tháng; Phát hành chỉ nhận HĐ có ngày PH và lọc kỳ theo ngày PH.
+  const [kpiContractMode, setKpiContractMode] = useState<'tamthu' | 'phathanh'>('tamthu');
   const [onlineSettings, setOnlineSettings] = useState<Record<string, string>>({});
   const [periodDropdownOpen, setPeriodDropdownOpen] = useState(false);
   const [adStructList, setAdStructList] = useState<ADStructure[]>([]);
@@ -6196,9 +6207,16 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
     const { contracts, staff, revenue } = rawData;
 
     const currentYear = calYear;
-    // Filter contracts for current year using getDoanhSoMonth (same as quan-ly)
+    // Tạm thu dùng tháng nguồn hiện hành. Phát hành chỉ nhận HĐ có ngày PH hợp lệ
+    // và lấy năm/tháng theo chính ngày PH, không fallback sang ngày HL hoặc tháng snapshot.
+    const getKpiContractDate = (contract: Contract): Date => {
+      if (kpiContractMode !== 'phathanh') return getDoanhSoMonth(contract);
+      if (!contract.issueDate) return new Date(NaN);
+      const issueDate = new Date(contract.issueDate);
+      return Number.isNaN(issueDate.getTime()) ? new Date(NaN) : issueDate;
+    };
     const yearContracts = contracts.filter(c => {
-      const d = getDoanhSoMonth(c);
+      const d = getKpiContractDate(c);
       return !isNaN(d.getTime()) && d.getFullYear() === currentYear;
     });
 
@@ -6209,14 +6227,19 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
     const currentCarryoverMonth = bangkokMonth();
     const carryoverContracts = (appData.carryoverContracts || [])
       .filter((c: any) => String(c.carryoverMonth || '') === currentCarryoverMonth) as Contract[];
-    const periodContracts = overviewPeriod === 'carryover'
+    const periodContractsBase = overviewPeriod === 'carryover'
       ? carryoverContracts
       : overviewPeriod === 'year'
         ? [...yearContracts, ...carryoverContracts]
         : yearContracts.filter(c => {
-          const d = getDoanhSoMonth(c);
+          const d = getKpiContractDate(c);
           return periodMonths.includes(d.getMonth() + 1);
         });
+    // Với Phát hành, loại tuyệt đối HĐ thiếu/không hợp lệ Ngày phát hành,
+    // kể cả nguồn HĐ tồn được ghép vào kỳ Năm hoặc kỳ HĐ tồn.
+    const periodContracts = kpiContractMode === 'phathanh'
+      ? periodContractsBase.filter(c => Boolean(c.issueDate) && !Number.isNaN(new Date(c.issueDate as string).getTime()))
+      : periodContractsBase;
 
     // ========== KH (Kế hoạch) AFYP — from online settings, same keys as quan-ly ==========
     // AD plan = Σ 12 monthly values (keys: nmc-kh-ad-${maAD}-t01..t12)
@@ -6463,7 +6486,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
     };
 
     return { total, phongs, periodContracts };
-  }, [rawData, appData.carryoverContracts, overviewPeriod, onlineSettings, readYearPlanSetting, adStructList, phongStructList, banNhomStructList, tvvStructList, calYear]);
+  }, [rawData, appData.carryoverContracts, overviewPeriod, kpiContractMode, onlineSettings, readYearPlanSetting, adStructList, phongStructList, banNhomStructList, tvvStructList, calYear]);
 
   /* Compute detail data */
   const detailData = useMemo(() => {
@@ -7314,6 +7337,10 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                   <button className={`ctrl-select-opt carryover-option ${overviewPeriod === 'carryover' ? 'on' : ''}`} onClick={() => { setOverviewPeriod('carryover'); setPeriodDropdownOpen(false); }}>HĐ tồn tháng {carryoverMonthNumber}</button>
                 </div>
               </div>
+              <div className="kpi-contract-mode-switch" role="group" aria-label="Chế độ tính số liệu KPI">
+                <button type="button" className={`kpi-contract-mode-btn tamthu${kpiContractMode === 'tamthu' ? ' active' : ''}`} aria-pressed={kpiContractMode === 'tamthu'} onClick={() => setKpiContractMode('tamthu')}>Tạm thu</button>
+                <button type="button" className={`kpi-contract-mode-btn phathanh${kpiContractMode === 'phathanh' ? ' active' : ''}`} aria-pressed={kpiContractMode === 'phathanh'} onClick={() => setKpiContractMode('phathanh')}>Phát hành</button>
+              </div>
               {noticeEnabled && noticeContent && (
                 <div className="kpi-notice-banner" role="marquee" aria-live="polite" aria-label="Thông báo KPI">
                   <span
@@ -7363,6 +7390,10 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                          <button className={`ctrl-select-opt ${overviewPeriod === 'year' ? 'on' : ''}`} onClick={() => { setOverviewPeriod('year'); setPeriodDropdownOpen(false); }}>Cả năm</button>
                          <button className={`ctrl-select-opt carryover-option ${overviewPeriod === 'carryover' ? 'on' : ''}`} onClick={() => { setOverviewPeriod('carryover'); setPeriodDropdownOpen(false); }}>HĐ tồn tháng {carryoverMonthNumber}</button>
                        </div>
+                  </div>
+                  <div className="kpi-contract-mode-switch" role="group" aria-label="Chế độ tính số liệu KPI">
+                    <button type="button" className={`kpi-contract-mode-btn tamthu${kpiContractMode === 'tamthu' ? ' active' : ''}`} aria-pressed={kpiContractMode === 'tamthu'} onClick={() => setKpiContractMode('tamthu')}>Tạm thu</button>
+                    <button type="button" className={`kpi-contract-mode-btn phathanh${kpiContractMode === 'phathanh' ? ' active' : ''}`} aria-pressed={kpiContractMode === 'phathanh'} onClick={() => setKpiContractMode('phathanh')}>Phát hành</button>
                   </div>
                   <div className="cty-inner">
                     <div className="cty-head">
