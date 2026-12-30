@@ -1426,3 +1426,19 @@ Work Log:
 
 Stage Summary:
 - Source đã cập nhật trên nhánh `main`; chờ Vercel hoàn tất build và xác nhận production.
+
+
+---
+Task ID: kpi-temporary-vs-issued-contract-mode-2026-12-30
+Agent: ChatGPT
+Task: Thêm chuyển chế độ Tạm thu / Phát hành cạnh bộ lọc kỳ trên KPI
+
+Work Log:
+- Đọc worklog và mã KPI hiện tại; xác định logic tổng hợp tập trung trong `src/app/kpi/page.tsx`, dữ liệu hợp đồng có `issueDate: string | null`.
+- Tạo nhánh `feat/kpi-issue-date-toggle` từ `main`; không chỉnh trực tiếp nhánh production.
+- Thêm hai nút Tạm thu / Phát hành ở desktop và mobile, màu nền phân biệt, hiệu ứng khi chọn; mặc định Tạm thu. Chuyển chế độ được giữ ở state trong phiên xem, không lưu cấu hình người dùng.
+- Tạm thu giữ nguyên cách xác định kỳ qua `getDoanhSoMonth` và snapshot HĐ tồn hiện tại.
+- Phát hành dùng riêng `issueDate` để xác định năm/tháng, loại hợp đồng thiếu hoặc có ngày phát hành không hợp lệ, không fallback sang ngày hiệu lực/tháng nguồn. Bộ lọc áp dụng trước khi tính tổng Công ty, phòng, AD, số HĐ, lượt và các chỉ số hợp đồng dùng chung từ `periodContracts`.
+- Số tuyển dụng/cơ cấu và kế hoạch KH vẫn theo logic hiện hành, không bị đổi sang ngày phát hành.
+- Đã mở PR nháp #299: https://github.com/NMCDesignapp/nmc-link-manager/pull/299. PR chưa merge, chưa deploy production.
+- Chưa chạy được build/test local trong phiên này; GitHub Actions chưa trả về workflow run cho head commit tại thời điểm kiểm tra. Cần kiểm tra build, giao diện desktop/mobile và đối chiếu số liệu thực tế trước khi merge.
