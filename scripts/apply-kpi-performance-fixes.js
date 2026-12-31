@@ -19,12 +19,12 @@ const targets = [
 ]
 
 const oldHydrationBlock = `        setData(nextData)
-        writeSessionCache(nextData)
+        writeSessionCache(nextData, year)
         setLastSync(new Date())
         setDataVersion(v => v + 1)
         setLoadError(null)`
 
-const newHydrationBlock = `        writeSessionCache(nextData)
+const newHydrationBlock = `        writeSessionCache(nextData, year)
         // Secondary datasets can arrive while the KPI loader is fading. Mark the
         // large context update as non-urgent so it does not steal an animation frame.
         React.startTransition(() => {

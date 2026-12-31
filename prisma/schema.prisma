@@ -1,5 +1,7 @@
 generator client {
   provider = "prisma-client-js"
+
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
 }
 
 datasource db {
@@ -142,7 +144,7 @@ model Recruiter {
   id           String    @id @default(uuid())
   year         Int       @default(2026)
   nhom         String    @default("")  // Nhóm
-  agentCode    String    @unique       // Mã số NTD
+  agentCode    String                   // Mã số NTD (duy nhất theo từng năm)
   agentName    String                   // Họ tên
   position     String    @default("")  // Chức vụ
   startDate    DateTime?               // Ngày bắt đầu

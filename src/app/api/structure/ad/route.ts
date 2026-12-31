@@ -1,10 +1,11 @@
+import { resolveDataYear } from "@/lib/business-year";
 import { db } from '@/lib/db';
 import { NextRequest, NextResponse } from 'next/server';
 
 // GET /api/structure/ad
 export async function GET(request: NextRequest) {
   try {
-    const year = Number(request.nextUrl.searchParams.get('year')) === 2027 ? 2027 : 2026;
+    const year = resolveDataYear(request.nextUrl.searchParams.get('year'));
     const list = await db.aD.findMany({ where: { year }, orderBy: { tenAD: 'asc' } });
     return NextResponse.json(list);
   } catch (error) {
@@ -17,7 +18,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const year = Number(request.nextUrl.searchParams.get('year') || (body && !Array.isArray(body) ? body.year : 0)) === 2027 ? 2027 : 2026;
+    const year = resolveDataYear(request.nextUrl.searchParams.get('year') || (body && !Array.isArray(body) ? body.year : 0));
 
     // Helper to extract field from multiple possible column names
     // (supports both English camelCase and Vietnamese headers from Excel)

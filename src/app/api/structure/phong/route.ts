@@ -1,3 +1,4 @@
+import { resolveDataYear } from "@/lib/business-year";
 import { db } from '@/lib/db';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -5,7 +6,7 @@ import { NextRequest, NextResponse } from 'next/server';
 export async function GET(request: NextRequest) {
   try {
     const rawYear = Number(request.nextUrl.searchParams.get('year'));
-    const year = rawYear === 2027 ? 2027 : 2026;
+    const year = resolveDataYear(rawYear);
     const list = await db.phong.findMany({ where: { year }, orderBy: { createdAt: 'asc' } });
     return NextResponse.json(list);
   } catch (error) {
@@ -19,7 +20,7 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const rawYear = Number(request.nextUrl.searchParams.get('year') || (body && !Array.isArray(body) ? body.year : 0));
-    const year = rawYear === 2027 ? 2027 : 2026;
+    const year = resolveDataYear(rawYear);
 
     // Helper to extract field from multiple possible column names
     // (supports both English camelCase and Vietnamese headers from Excel)
@@ -68,7 +69,7 @@ export async function DELETE(request: NextRequest) {
     const id = request.nextUrl.searchParams.get('id');
     if (!id) return NextResponse.json({ error: 'Thiếu id' }, { status: 400 });
     const rawYear = Number(request.nextUrl.searchParams.get('year'));
-    const year = rawYear === 2027 ? 2027 : 2026;
+    const year = resolveDataYear(rawYear);
     await db.phong.deleteMany({ where: { id, year } });
     return NextResponse.json({ success: true });
   } catch (error) {

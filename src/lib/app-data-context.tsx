@@ -14,6 +14,7 @@
  */
 
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react'
+import { getCurrentBusinessYear } from '@/lib/business-year'
 
 export interface AppData {
   leaders: any[]
@@ -78,7 +79,8 @@ const AppDataContext = createContext<AppDataContextValue>({
   dataVersion: 0,
 })
 
-const APP_DATA_CACHE_KEY = 'nmc-app-data-v3'
+// Cache theo năm: sang năm mới không được hiển thị lại snapshot của năm cũ.
+const appDataCacheKey = (year: number) => `nmc-app-data-v4:${year}`
 const APP_DATA_CACHE_TTL_MS = 60 * 1000
 
 const fetchJson = async (url: string): Promise<any> => {
@@ -134,7 +136,7 @@ const syncPrimaryGoogleSources = async (settings: Record<string, string> | null)
 const readSessionCache = (): { data: AppData; isFresh: boolean } | null => {
   if (typeof window === 'undefined') return null
   try {
-    const cached = JSON.parse(sessionStorage.getItem(APP_DATA_CACHE_KEY) || 'null')
+    const cached = JSON.parse(sessionStorage.getItem(appDataCacheKey(getCurrentBusinessYear())) || 'null')
     if (!cached?.data || !Number.isFinite(cached.savedAt)) return null
     return {
       data: cached.data as AppData,
@@ -145,10 +147,10 @@ const readSessionCache = (): { data: AppData; isFresh: boolean } | null => {
   }
 }
 
-const writeSessionCache = (data: AppData) => {
+const writeSessionCache = (data: AppData, year: number) => {
   if (typeof window === 'undefined') return
   try {
-    sessionStorage.setItem(APP_DATA_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), data }))
+    sessionStorage.setItem(appDataCacheKey(year), JSON.stringify({ savedAt: Date.now(), data }))
   } catch {
     // Session storage is only a performance layer; continue normally if it is full.
   }
@@ -193,7 +195,10 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
             // Đồng bộ Google là tác vụ nền; lỗi không được chặn dữ liệu DB hiện có.
           })
 
-        const quanLyAll = await fetchJson('/api/quan-ly/all')
+        // Context luôn chứa bộ khung của năm hiện tại; trang nào xem năm cũ
+        // sẽ tự gọi API với ?year= tương ứng.
+        const year = getCurrentBusinessYear()
+        const quanLyAll = await fetchJson(`/api/quan-ly/all?year=${year}`)
 
         // Lần mở app đầu tiên: bỏ loader ngay khi bốn bảng dữ liệu lớn đã có.
         // Không ghi cache ở bước trung gian để tránh lưu snapshot thiếu dữ liệu phụ.
@@ -219,12 +224,12 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
         // on KPI mount; the remaining datasets are not needed for first paint.
         await new Promise<void>(resolve => window.setTimeout(resolve, 250))
         const secondaryDataPromise = Promise.all([
-          fetchJson('/api/recruiters'),
-          fetchJson('/api/tuyen-ngang'),
-          fetchJson('/api/structure/phong'),
-          fetchJson('/api/structure/ad'),
-          fetchJson('/api/structure/bannhom'),
-          fetchJson('/api/structure/tvv'),
+          fetchJson(`/api/recruiters?year=${year}`),
+          fetchJson(`/api/tuyen-ngang?year=${year}`),
+          fetchJson(`/api/structure/phong?year=${year}`),
+          fetchJson(`/api/structure/ad?year=${year}`),
+          fetchJson(`/api/structure/bannhom?year=${year}`),
+          fetchJson(`/api/structure/tvv?year=${year}`),
           fetchJson('/api/clb-members'),
           fetchJson('/api/pending-members'),
           fetchJson('/api/contests?summary=1&scope=active'),
@@ -261,7 +266,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
           settings: settings || null,
           contests: contests || [],
         }
-        writeSessionCache(nextData)
+        writeSessionCache(nextData, year)
         // Secondary datasets can arrive while the KPI loader is fading. Mark the
         // large context update as non-urgent so it does not steal an animation frame.
         React.startTransition(() => {

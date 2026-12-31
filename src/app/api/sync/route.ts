@@ -1,4 +1,5 @@
 import { db } from '@/lib/db';
+import { getCurrentBusinessYear } from '@/lib/business-year';
 import { CARRYOVER_SETTING_PREFIX } from '@/lib/carryover-contracts';
 import { preserveHistoricalRevenueMetadata } from '@/lib/revenue-metadata';
 import { NextRequest, NextResponse } from 'next/server';
@@ -171,6 +172,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Chỉ Data Hub KPI04 được giữ metadata lịch sử khi thay thế các tháng đã qua' }, { status: 400 });
     }
 
+    // Mọi lookup/xóa/ghi chỉ chạm vào khung của năm hiện tại để dữ liệu năm cũ giữ nguyên.
+    const syncYear = getCurrentBusinessYear();
     const results = { contracts: 0, deletedContracts: 0, currentMonth: '', historicalMonths: [] as string[], preservedMetadata: 0, staff: 0, recruiters: 0, errors: [] as string[] };
 
     // 1. Import Contracts — HEADER-BASED mapping (không dùng vị trí cột nữa!)
@@ -191,10 +194,10 @@ export async function POST(request: NextRequest) {
         let currentMonthWindow: ReturnType<typeof getCurrentBangkokMonth> | null = null;
         const revenueStructureLookup = fromDataHub
           ? buildRevenueStructureLookup(
-            await db.tVVStruct.findMany({ select: { agentCode: true, agentName: true, maBanNhom: true, chucVu: true, ngayBatDau: true, maTVVTuyendung: true } }),
-            await db.banNhom.findMany({ select: { maBanNhom: true, tenBanNhom: true, maAD: true } }),
-            await db.aD.findMany({ select: { maAD: true, tenAD: true, maPhong: true } }),
-            await db.phong.findMany({ select: { maPhong: true, tenPhong: true } }),
+            await db.tVVStruct.findMany({ where: { year: syncYear }, select: { agentCode: true, agentName: true, maBanNhom: true, chucVu: true, ngayBatDau: true, maTVVTuyendung: true } }),
+            await db.banNhom.findMany({ where: { year: syncYear }, select: { maBanNhom: true, tenBanNhom: true, maAD: true } }),
+            await db.aD.findMany({ where: { year: syncYear }, select: { maAD: true, tenAD: true, maPhong: true } }),
+            await db.phong.findMany({ where: { year: syncYear }, select: { maPhong: true, tenPhong: true } }),
           )
           : new Map();
 
@@ -345,7 +348,7 @@ export async function POST(request: NextRequest) {
               // Contract.year defaults to 2026 in Prisma for legacy imports;
               // omitting it would put the first 2027 Data Hub snapshot into
               // the 2026 archive.
-              year: Number(currentMonth.slice(0, 4)) || new Date().getUTCFullYear(),
+              year: Number(currentMonth.slice(0, 4)) || (issueDate ?? effectiveDate)?.getUTCFullYear() || syncYear,
               stt: parseInt(sttStr) || 0,
               contractNumber: contractNumber || null,
               agentCode, agentName, position, ban, nhom, maNhom, leaderAgentCode,
@@ -368,7 +371,7 @@ export async function POST(request: NextRequest) {
 
           try {
             const savedContract = await db.contract.upsert({
-              where: { contractNumber: finalContractNumber },
+              where: { year_contractNumber: { year: syncYear, contractNumber: finalContractNumber } },
               update: {
                 stt: parseInt(sttStr) || 0,
                 agentCode, agentName, position, ban, nhom, maNhom, leaderAgentCode,
@@ -496,20 +499,21 @@ export async function POST(request: NextRequest) {
             }
             const numbers = [...new Set(contractsToCreate.map(c => c.contractNumber).filter(Boolean))];
             const existing = numbers.length ? await tx.contract.findMany({
-              where: { contractNumber: { in: numbers } },
-              select: { contractNumber: true },
+              where: { year: { in: [...new Set(contractsToCreate.map(c => c.year))] }, contractNumber: { in: numbers } },
+              select: { contractNumber: true, year: true },
             }) : [];
-            const usedNumbers = new Set(existing.map(c => c.contractNumber).filter(Boolean));
+            const usedNumbers = new Set(existing.filter(c => c.contractNumber).map(c => `${c.year}:${c.contractNumber}`));
             let duplicates = 0;
             for (const item of contractsToCreate) {
               const number = item.contractNumber;
               if (!number) continue;
-              if (usedNumbers.has(number)) {
+              const yearKey = `${item.year}:${number}`;
+              if (usedNumbers.has(yearKey)) {
                 item.contractNumber = null;
                 item.nguonDuLieu = `${item.nguonDuLieu || ''}|SO_HD_GOC:${number}`;
                 duplicates++;
               } else {
-                usedNumbers.add(number);
+                usedNumbers.add(yearKey);
               }
             }
             const created = contractsToCreate.length
@@ -542,7 +546,7 @@ export async function POST(request: NextRequest) {
         // Build nhóm→mã nhóm mapping từ contracts đã import
         const nhomToMaNhom = new Map<string, string>();
         if (results.contracts > 0) {
-          const allContracts = await db.contract.findMany({ select: { nhom: true, maNhom: true } });
+          const allContracts = await db.contract.findMany({ where: { year: syncYear }, select: { nhom: true, maNhom: true } });
           for (const c of allContracts) {
             if (c.nhom && c.maNhom && !nhomToMaNhom.has(c.nhom)) {
               nhomToMaNhom.set(c.nhom, c.maNhom);
@@ -557,7 +561,7 @@ export async function POST(request: NextRequest) {
         if (fromGoogleSync && validRecords.length === 0) {
           throw new Error('Google Sheets không có dòng nhân sự hợp lệ; dữ liệu cũ không bị xóa.');
         }
-        if (fromGoogleSync) await db.staff.deleteMany({});
+        if (fromGoogleSync) await db.staff.deleteMany({ where: { year: syncYear } });
 
         let upserted = 0;
         for (const row of validRecords) {
@@ -573,9 +577,9 @@ export async function POST(request: NextRequest) {
 
           try {
             await db.staff.upsert({
-              where: { agentCode },
+              where: { year_agentCode: { year: syncYear, agentCode } },
               update: { nhom, maNhom, agentName, position, startDate: parseDate(startDateStr) },
-              create: { nhom, maNhom, agentCode, agentName, position, startDate: parseDate(startDateStr) },
+              create: { year: syncYear, nhom, maNhom, agentCode, agentName, position, startDate: parseDate(startDateStr) },
             });
             upserted++;
           } catch {
@@ -623,10 +627,10 @@ export async function POST(request: NextRequest) {
 
         let synced = 0;
         if (recruitersData.length > 0) {
-          if (fromGoogleSync) await db.recruiter.deleteMany({});
+          if (fromGoogleSync) await db.recruiter.deleteMany({ where: { year: syncYear } });
           try {
             const result = await db.recruiter.createMany({
-              data: recruitersData,
+              data: recruitersData.map(row => ({ ...row, year: syncYear })),
               skipDuplicates: true,
             });
             synced = result.count;

@@ -1,3 +1,4 @@
+import { resolveDataYear } from "@/lib/business-year";
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 
@@ -10,7 +11,7 @@ export async function POST(req: Request) {
   try {
     const requestUrl = new URL(req.url);
     const requestedYear = Number(requestUrl.searchParams.get('year'));
-    const year = requestedYear === 2027 ? 2027 : 2026;
+    const year = resolveDataYear(requestedYear);
     const allContracts = await db.contract.findMany({
       where: { year },
       select: {

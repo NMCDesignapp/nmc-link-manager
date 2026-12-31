@@ -1,3 +1,4 @@
+import { resolveDataYear } from "@/lib/business-year";
 import { db } from '@/lib/db';
 import { NextRequest, NextResponse } from 'next/server';
 import { getTVVStructureNotes, removeTVVStructureNote, saveTVVStructureNotes, setTVVStructureNote } from '@/lib/tvv-structure-notes';
@@ -49,7 +50,7 @@ function datesEqual(a: Date | null, b: Date | null): boolean {
 // GET /api/structure/tvv
 export async function GET(request: NextRequest) {
   try {
-    const year = Number(request.nextUrl.searchParams.get('year')) === 2027 ? 2027 : 2026;
+    const year = resolveDataYear(request.nextUrl.searchParams.get('year'));
     const [list, notes] = await Promise.all([
       db.tVVStruct.findMany({ where: { year }, orderBy: { agentName: 'asc' }, select: tvvSelect }),
       getTVVStructureNotes(year),
@@ -66,7 +67,7 @@ export async function GET(request: NextRequest) {
 // ?upsert=true → cập nhật thông minh: giữ nguyên nếu không đổi, cập nhật nếu thay đổi, thêm mới nếu chưa có, xoá nếu không còn trong DS mới
 export async function POST(request: NextRequest) {
   try {
-    const year = Number(request.nextUrl.searchParams.get('year')) === 2027 ? 2027 : 2026;
+    const year = resolveDataYear(request.nextUrl.searchParams.get('year'));
     const replaceAll = request.nextUrl.searchParams.get('replaceAll') === 'true';
     const upsertMode = request.nextUrl.searchParams.get('upsert') === 'true';
     const body = await request.json();
@@ -268,7 +269,7 @@ export async function POST(request: NextRequest) {
 // ?deleteAll=true → xóa danh sách của năm đang chọn
 export async function DELETE(request: NextRequest) {
   try {
-    const year = Number(request.nextUrl.searchParams.get('year')) === 2027 ? 2027 : 2026;
+    const year = resolveDataYear(request.nextUrl.searchParams.get('year'));
     const deleteAll = request.nextUrl.searchParams.get('deleteAll');
     if (deleteAll === 'true') {
       const result = await db.tVVStruct.deleteMany({ where: { year } });
