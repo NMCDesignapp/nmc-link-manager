@@ -17,7 +17,7 @@ import { useAppData } from '@/lib/app-data-context';
 import { bangkokMonth } from '@/lib/carryover-contracts';
 // nmc-kpi-modern-ui-v1: lớp giao diện hiện đại, chỉ đổi trình bày, không đổi dữ liệu/logic.
 import './kpi-modern-ui.css';
-import { getActivityRoundThreshold, getCurrentBusinessYear, getDataYearOptions, readYearFromLocation, yearScopedSettingKey } from '@/lib/business-year';
+import { FIRST_DATA_YEAR, getActivityRoundThreshold, getCurrentBusinessYear, getDataYearOptions, readYearFromLocation, yearScopedSettingKey } from '@/lib/business-year';
 
 // Keep embedded sheets same-origin so they can reuse the app's session cache.
 const MAIN_APP_URL = 'https://angiang2026.vercel.app';
@@ -7049,6 +7049,33 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   const kpiContracts = rawData?.contracts || [];
   const tamthuIsCarryover = tamthuMonthKey === 'carryover';
   const carryoverMonthNumber = Number(CUR_MONTH) === 1 ? 12 : Number(CUR_MONTH) - 1;
+  const periodYearOptions = Array.from({ length: Math.max(CUR_YEAR, 2027) - FIRST_DATA_YEAR + 1 }, (_, index) => FIRST_DATA_YEAR + index);
+  const periodShortLabel = overviewPeriod === 'carryover' ? `HĐ tồn tháng ${carryoverMonthNumber}` : overviewPeriod.startsWith('month-') ? `T${overviewPeriod.split('-')[1]}` : overviewPeriod.startsWith('q') ? overviewPeriod.replace('q', 'Q').toUpperCase() : overviewPeriod === 'h1' ? 'H1' : overviewPeriod === 'h2' ? 'H2' : overviewPeriod === 'year' ? 'Năm' : 'T?';
+  const choosePeriod = (period: string) => { setOverviewPeriod(period); setPeriodDropdownOpen(false); };
+  const renderPeriodOption = (key: string, label: React.ReactNode, extraClass = '') => (
+    <button key={key} type="button" role="option" aria-selected={overviewPeriod === key} className={`ctrl-select-opt${extraClass ? ` ${extraClass}` : ''}${overviewPeriod === key ? ' on' : ''}`} onClick={() => choosePeriod(key)}>{label}</button>
+  );
+  const renderPeriodPopup = () => (
+    <div className="ctrl-select-popup period-popup" role="listbox" aria-label={`Kỳ xem năm ${calYear}`}>
+      <div className="period-year-switch" role="radiogroup" aria-label="Chọn năm dữ liệu">
+        {periodYearOptions.map(year => (
+          <button key={year} type="button" role="radio" aria-checked={calYear === year} className={`period-year-btn${calYear === year ? ' on' : ''}`} onClick={() => selectYear(year)}>
+            <span className="period-year-caption">Năm</span>
+            <span className="period-year-value">{year}</span>
+          </button>
+        ))}
+      </div>
+      <p className="period-group-title">Tháng <span>{calYear}</span></p>
+      {Array.from({ length: 12 }, (_, i) => renderPeriodOption(`month-${i + 1}`, `T${i + 1}`))}
+      <p className="period-group-title">Quý</p>
+      {(['q1', 'q2', 'q3', 'q4'] as const).map(q => renderPeriodOption(q, q.toUpperCase(), 'span-wide'))}
+      <p className="period-group-title">Khác</p>
+      {renderPeriodOption('h1', 'H1', 'span-wide')}
+      {renderPeriodOption('h2', 'H2', 'span-wide')}
+      {renderPeriodOption('year', `Cả năm ${calYear}`, 'span-wide')}
+      {renderPeriodOption('carryover', `HĐ tồn tháng ${carryoverMonthNumber}`, 'carryover-option')}
+    </div>
+  );
   const tamthuIsCurrentMonth = tamthuMonthKey === currentMonthKey;
   const tamthuRowsWithResolvedGroup = useMemo(() => {
     const codeKey = (value: string | null | undefined) => String(value || '').trim().toUpperCase();
@@ -7373,19 +7400,10 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
               <div className={`ctrl-select-wrap desktop-period-filter ${periodDropdownOpen ? 'open' : ''}`}>
                 <button type="button" className={`ctrl-select ctrl-select-period${overviewPeriod === 'carryover' ? ' carryover-active' : ''}`} aria-label="Chọn kỳ xem" onClick={() => setPeriodDropdownOpen(!periodDropdownOpen)}>
                   <CalendarDays size={14} className="ctrl-icon" />
-                  <span className="ctrl-period-label">{overviewPeriod === 'carryover' ? `HĐ tồn tháng ${carryoverMonthNumber}` : overviewPeriod.startsWith('month-') ? `T${overviewPeriod.split('-')[1]}` : overviewPeriod.startsWith('q') ? overviewPeriod.replace('q', 'Q').toUpperCase() : overviewPeriod === 'h1' ? 'H1' : overviewPeriod === 'h2' ? 'H2' : overviewPeriod === 'year' ? 'Năm' : 'T?'}</span>
+                  <span className="ctrl-period-label">{periodShortLabel}</span>
+                  <span className="ctrl-year-tag">{calYear}</span>
                 </button>
-                <div className="ctrl-select-popup" role="listbox">
-                  <p style={{ gridColumn: '1/-1', fontSize: '10px', fontWeight: 800, color: '#9db3d2', textTransform: 'uppercase', letterSpacing: '0.1em', padding: '2px 0' }}>Tháng</p>
-                  {Array.from({ length: 12 }, (_, i) => { const key = `month-${i + 1}`; return <button key={key} className={`ctrl-select-opt ${overviewPeriod === key ? 'on' : ''}`} onClick={() => { setOverviewPeriod(key); setPeriodDropdownOpen(false); }}>T{i + 1}</button>; })}
-                  <p style={{ gridColumn: '1/-1', fontSize: '10px', fontWeight: 800, color: '#9db3d2', textTransform: 'uppercase', letterSpacing: '0.1em', padding: '2px 0', marginTop: '4px' }}>Quý</p>
-                  {(['q1', 'q2', 'q3', 'q4'] as const).map(q => <button key={q} className={`ctrl-select-opt ${overviewPeriod === q ? 'on' : ''}`} onClick={() => { setOverviewPeriod(q); setPeriodDropdownOpen(false); }}>{q.replace('q', 'Q').toUpperCase()}</button>)}
-                  <p style={{ gridColumn: '1/-1', fontSize: '10px', fontWeight: 800, color: '#9db3d2', textTransform: 'uppercase', letterSpacing: '0.1em', padding: '2px 0', marginTop: '4px' }}>Khác</p>
-                  <button className={`ctrl-select-opt ${overviewPeriod === 'h1' ? 'on' : ''}`} onClick={() => { setOverviewPeriod('h1'); setPeriodDropdownOpen(false); }}>H1</button>
-                  <button className={`ctrl-select-opt ${overviewPeriod === 'h2' ? 'on' : ''}`} onClick={() => { setOverviewPeriod('h2'); setPeriodDropdownOpen(false); }}>H2</button>
-                  <button className={`ctrl-select-opt ${overviewPeriod === 'year' ? 'on' : ''}`} onClick={() => { setOverviewPeriod('year'); setPeriodDropdownOpen(false); }}>Cả năm</button>
-                  <button className={`ctrl-select-opt carryover-option ${overviewPeriod === 'carryover' ? 'on' : ''}`} onClick={() => { setOverviewPeriod('carryover'); setPeriodDropdownOpen(false); }}>HĐ tồn tháng {carryoverMonthNumber}</button>
-                </div>
+                {renderPeriodPopup()}
               </div>
               <div className="kpi-contract-mode-switch desktop-mode-switch" role="group" aria-label="Chế độ tính số liệu KPI">
                 <button type="button" className={`kpi-contract-mode-btn tamthu${kpiContractMode === 'tamthu' ? ' active' : ''}`} aria-pressed={kpiContractMode === 'tamthu'} onClick={() => setKpiContractMode('tamthu')}>Tạm thu</button>
@@ -7427,19 +7445,10 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                   <div className={`ctrl-select-wrap company-period-pin ${periodDropdownOpen ? 'open' : ''}`}>
                        <button type="button" className="ctrl-select" aria-label="Chọn kỳ xem" onClick={() => setPeriodDropdownOpen(!periodDropdownOpen)}>
                          <CalendarDays size={13} className="ctrl-icon" />
-                         <span className="ctrl-period-label">{overviewPeriod === 'carryover' ? `HĐ tồn tháng ${carryoverMonthNumber}` : overviewPeriod.startsWith('month-') ? `T${overviewPeriod.split('-')[1]}` : overviewPeriod.startsWith('q') ? overviewPeriod.replace('q', 'Q').toUpperCase() : overviewPeriod === 'h1' ? 'H1' : overviewPeriod === 'h2' ? 'H2' : overviewPeriod === 'year' ? 'Năm' : 'T?'}</span>
+                         <span className="ctrl-period-label">{periodShortLabel}</span>
+                         <span className="ctrl-year-tag">{calYear}</span>
                        </button>
-                       <div className="ctrl-select-popup" role="listbox">
-                         <p style={{ gridColumn: '1/-1', fontSize: '10px', fontWeight: 800, color: '#9db3d2', textTransform: 'uppercase', letterSpacing: '0.1em', padding: '2px 0' }}>Tháng</p>
-                         {Array.from({ length: 12 }, (_, i) => { const key = `month-${i + 1}`; return <button key={key} className={`ctrl-select-opt ${overviewPeriod === key ? 'on' : ''}`} onClick={() => { setOverviewPeriod(key); setPeriodDropdownOpen(false); }}>T{i + 1}</button>; })}
-                         <p style={{ gridColumn: '1/-1', fontSize: '10px', fontWeight: 800, color: '#9db3d2', textTransform: 'uppercase', letterSpacing: '0.1em', padding: '2px 0', marginTop: '4px' }}>Quý</p>
-                         {(['q1', 'q2', 'q3', 'q4'] as const).map(q => <button key={q} className={`ctrl-select-opt ${overviewPeriod === q ? 'on' : ''}`} onClick={() => { setOverviewPeriod(q); setPeriodDropdownOpen(false); }}>{q.replace('q', 'Q').toUpperCase()}</button>)}
-                         <p style={{ gridColumn: '1/-1', fontSize: '10px', fontWeight: 800, color: '#9db3d2', textTransform: 'uppercase', letterSpacing: '0.1em', padding: '2px 0', marginTop: '4px' }}>Khác</p>
-                         <button className={`ctrl-select-opt ${overviewPeriod === 'h1' ? 'on' : ''}`} onClick={() => { setOverviewPeriod('h1'); setPeriodDropdownOpen(false); }}>H1</button>
-                         <button className={`ctrl-select-opt ${overviewPeriod === 'h2' ? 'on' : ''}`} onClick={() => { setOverviewPeriod('h2'); setPeriodDropdownOpen(false); }}>H2</button>
-                         <button className={`ctrl-select-opt ${overviewPeriod === 'year' ? 'on' : ''}`} onClick={() => { setOverviewPeriod('year'); setPeriodDropdownOpen(false); }}>Cả năm</button>
-                         <button className={`ctrl-select-opt carryover-option ${overviewPeriod === 'carryover' ? 'on' : ''}`} onClick={() => { setOverviewPeriod('carryover'); setPeriodDropdownOpen(false); }}>HĐ tồn tháng {carryoverMonthNumber}</button>
-                       </div>
+                       {renderPeriodPopup()}
                   <div className="kpi-contract-mode-switch" role="group" aria-label="Chế độ tính số liệu KPI">
                     <button type="button" className={`kpi-contract-mode-btn tamthu${kpiContractMode === 'tamthu' ? ' active' : ''}`} aria-pressed={kpiContractMode === 'tamthu'} onClick={() => setKpiContractMode('tamthu')}>Tạm thu</button>
                     <button type="button" className={`kpi-contract-mode-btn phathanh${kpiContractMode === 'phathanh' ? ' active' : ''}`} aria-pressed={kpiContractMode === 'phathanh'} onClick={() => setKpiContractMode('phathanh')}>Phát hành</button>
