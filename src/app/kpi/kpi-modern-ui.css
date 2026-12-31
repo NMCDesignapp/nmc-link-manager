@@ -611,22 +611,64 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Nút Tạm thu / Phát hành: cùng kiểu với ô lọc, khác màu nền ---------- */
+
+/* Thanh điều khiển: đồng bộ dáng viên thuốc với nút chọn kỳ. */
+.kpi-app.kpi-app .desktop-mode-switch { gap: 8px; }
 .kpi-app.kpi-app .kpi-contract-mode-btn {
-  min-height: 29px;
-  padding: 0 10px;
-  border-radius: 6px;
-  border: 1.5px solid;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.01em;
-  opacity: 1;
-  box-shadow: 0 3px 7px rgba(0, 0, 0, 0.15);
-  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+  height: 38px;
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border-width: 1px;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
-.kpi-app.kpi-app .kpi-contract-mode-btn.tamthu { background: #fff1dc; border-color: #f2b24d; color: #7a430f; }
-.kpi-app.kpi-app .kpi-contract-mode-btn.phathanh { background: #e2f6fa; border-color: #3cbcd2; color: #0b4d60; }
-.kpi-app.kpi-app .kpi-contract-mode-btn:hover { filter: none; transform: translateY(-1px); }
-.kpi-app.kpi-app .kpi-contract-mode-btn.tamthu.active { background: #f7c565; color: #3b1f02; box-shadow: 0 0 0 2px rgba(247, 197, 101, 0.35), 0 4px 12px rgba(0, 0, 0, 0.25); }
-.kpi-app.kpi-app .kpi-contract-mode-btn.phathanh.active { background: #6fd6e6; color: #032e3b; box-shadow: 0 0 0 2px rgba(111, 214, 230, 0.35), 0 4px 12px rgba(0, 0, 0, 0.25); }
-.kpi-app.kpi-app .kpi-contract-mode-btn:not(.active) { box-shadow: none; }
+.kpi-app.kpi-app .kpi-contract-mode-btn.tamthu {
+  background: rgba(242, 178, 77, 0.12);
+  border-color: rgba(242, 178, 77, 0.38);
+  color: #f6d79f;
+}
+.kpi-app.kpi-app .kpi-contract-mode-btn.phathanh {
+  background: rgba(60, 188, 210, 0.12);
+  border-color: rgba(60, 188, 210, 0.38);
+  color: #a9e6f1;
+}
+.kpi-app.kpi-app .kpi-contract-mode-btn.tamthu.active {
+  background: rgba(242, 178, 77, 0.3);
+  border-color: #f2b24d;
+  color: #fff3dc;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 0 3px rgba(242, 178, 77, 0.16);
+}
+.kpi-app.kpi-app .kpi-contract-mode-btn.phathanh.active {
+  background: rgba(60, 188, 210, 0.3);
+  border-color: #3cbcd2;
+  color: #e4f9fd;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 0 3px rgba(60, 188, 210, 0.16);
+}
+.kpi-app.kpi-app .kpi-contract-mode-btn:focus-visible {
+  outline: 2px solid var(--kpi-ring);
+  outline-offset: 3px;
+}
+/* Cả ba nút trên ô Công ty dùng cùng chiều cao và bo góc, vừa màn hình 320px. */
+.kpi-app.kpi-app .company-period-pin .ctrl-select,
+.kpi-app.kpi-app .company-period-pin .kpi-contract-mode-btn {
+  height: 32px;
+  min-height: 32px;
+  border-radius: 999px;
+  padding: 0 8px;
+  font-size: 10px;
+  font-weight: 700;
+}
+.kpi-app.kpi-app .company-period-pin { gap: 6px; }
+.kpi-app.kpi-app .company-period-pin .ctrl-period-label { color: #cfe2f7; }
+.kpi-app.kpi-app .period-popup .period-group-title { margin-top: 8px; }
+.kpi-app.kpi-app .period-popup .ctrl-select-opt.half-year-option { grid-column: span 6; }
+.kpi-app.kpi-app .period-popup .ctrl-select-opt.full-year-option { grid-column: 1 / -1; }
+.kpi-app.kpi-app .period-popup-hint {
+  grid-column: 1 / -1;
+  margin: 2px 0 0;
+  color: #a9c0dc;
+  font-size: 11px;
+  line-height: 1.5;
+}
