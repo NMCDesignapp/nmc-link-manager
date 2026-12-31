@@ -7612,7 +7612,7 @@ export default function QuanLyPage() {
 
           if (stage >= 2 && stage <= 4) {
             if (stageIP >= 100_000_000) return 3_000_000;
-            if (stageIP >= 50_000_000) return 1_500_000;
+            if (stageIP >= 50_000_000) return 3_000_000;
           }
 
           return 0;
@@ -7878,7 +7878,7 @@ export default function QuanLyPage() {
 
           if (stage >= 2 && stage <= 4) {
             if (stageIP >= 100_000_000) return 3_000_000;
-            if (stageIP >= 50_000_000) return 1_500_000;
+            if (stageIP >= 50_000_000) return 3_000_000;
           }
 
           return 0;
@@ -9106,6 +9106,11 @@ export default function QuanLyPage() {
             <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/80 to-transparent flex items-end px-2 pb-1">
               <span className="text-white text-[10px] font-black uppercase tracking-wider truncate">{item.label}</span>
             </div>
+            {policyOpen === 'tvvm' && (
+              <div className="absolute bottom-1 left-1/2 z-10 -translate-x-1/2 rounded bg-black/70 px-2 py-0.5 text-center text-[8px] font-bold text-amber-200 whitespace-nowrap">
+                Ghi chú: TVV mặc định đã hoàn thành đào tạo
+              </div>
+            )}
           </div>
 
           {/* Compact filter row — 2 cols, mỏng (chỉ TVV policy có filter) */}
@@ -9236,6 +9241,11 @@ export default function QuanLyPage() {
               >
                 <FileDown className="w-4 h-4 text-white" />
               </button>
+              {policyOpen === 'tvvm' && (
+                <div className="absolute bottom-1 left-1 z-10 rounded bg-black/70 px-2 py-0.5 text-[8px] font-bold text-amber-200 whitespace-nowrap">
+                  Ghi chú: TVV mặc định đã hoàn thành đào tạo
+                </div>
+              )}
             </div>
             {/* Right: nền BẠC ĐẶC + ô bọc đổ bóng + viền */}
             <div className="nmc-desktop-detail-filters w-1/2 flex flex-col gap-1 p-1.5 overflow-visible relative z-[200] border-l-2" style={{ backgroundColor: '#D1D5DB', boxShadow: 'inset 2px 0 6px rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.15)', borderColor: '#9CA3AF' }}>
