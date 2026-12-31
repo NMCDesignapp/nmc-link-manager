@@ -12460,7 +12460,7 @@ export default function QuanLyPage() {
       <Table>
         <TableHeader>
           <TableRow className="bg-blue-900 hover:bg-blue-900 border-b border-blue-700">
-            {['STT', 'NHÓM', 'MÃ SỐ', 'HỌ TÊN', `IP T-3 (${t3.month}/${t3.year})`, `IP T-2 (${t2.month}/${t2.year})`, `IP T-1 (${t1.month}/${t1.year})`, 'TỔNG IP', 'KẾT QUẢ XÉT'].map((h, i) => (
+            {['STT', 'NHÓM', 'MÃ SỐ', 'HỌ TÊN', `IP (${t3.month}/${t3.year})`, `IP (${t2.month}/${t2.year})`, `IP (${t1.month}/${t1.year})`, 'TỔNG IP', 'KẾT QUẢ XÉT'].map((h, i) => (
               <TableHead key={i} className="text-blue-100 text-[10px] font-bold uppercase text-center align-middle whitespace-nowrap" style={{ backgroundColor: '#1E3A8A' }}>{h}</TableHead>
             ))}
           </TableRow>
