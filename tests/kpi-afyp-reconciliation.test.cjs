@@ -54,3 +54,42 @@ for (const page of ['src/app/kpi/page.tsx']) {
     assert.equal(run([], 'month-8').total.afyp, 0);
   });
 }
+
+for (const mode of ['tamthu', 'phathanh']) {
+  test(`carryover follows the selected year in ${mode} mode`, () => {
+    const calculate = loadKpiDashboard('src/app/kpi/page.tsx');
+    const carryoverContracts = [2026, 2027].map(year => ({
+      id: `synthetic-${year}`, contractNumber: `TEST-${year}`,
+      carryoverMonth: `${year}-08`, issueDate: `${year}-08-02`,
+      effectiveDate: `${year}-07-02`, afyp: year, pdt10DT: 0, tinhLuot3tr: 0,
+    }));
+    for (const year of [2026, 2027]) {
+      const result = calculate({ contracts: [], staff: [], revenue: [] }, [], [], [], [],
+        'carryover', year, {}, { mode, carryoverContracts, businessMonth: '2027-08' });
+      assert.deepEqual(result.periodContracts.map(row => row.id), [`synthetic-${year}`]);
+      assert.equal(result.total.afyp, year);
+    }
+    const missing = calculate({ contracts: [], staff: [], revenue: [] }, [], [], [], [],
+      'carryover', 2028, {}, { mode, carryoverContracts, businessMonth: '2027-08' });
+    assert.equal(missing.total.afyp, 0);
+  });
+}
+
+for (const mode of ['tamthu', 'phathanh']) {
+  test(`all standard periods stay inside the selected year in ${mode} mode`, () => {
+    const calculate = loadKpiDashboard('src/app/kpi/page.tsx');
+    const contracts = [2026, 2027].flatMap(year => Array.from({ length: 12 }, (_, i) => ({
+      id: `synthetic-${year}-${i + 1}`, issueDate: `${year}-${String(i + 1).padStart(2, '0')}-15`,
+      effectiveDate: `${year}-${String(i + 1).padStart(2, '0')}-01`,
+      afyp: 1, pdt10DT: 0, tinhLuot3tr: 0,
+    })));
+    for (const year of [2026, 2027]) {
+      for (const [period, count] of [['month-8', 1], ['q1', 3], ['q4', 3], ['h1', 6], ['h2', 6], ['year', 12]]) {
+        const result = calculate({ contracts, staff: [], revenue: [] }, [], [], [], [],
+          period, year, {}, { mode });
+        assert.equal(result.total.slHD, count, `${year}/${period}`);
+        assert.ok(result.periodContracts.every(row => row.issueDate.startsWith(String(year))));
+      }
+    }
+  });
+}
