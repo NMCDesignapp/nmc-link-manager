@@ -12321,16 +12321,16 @@ export default function QuanLyPage() {
           })}
         </div>
       </div>
-      {/* isEmbedded (app KPI): đã ẩn Đột phá + Tiến độ gia nhập — khối chỉ còn thi đua chuyển sang CLB */}
-      {(!isEmbedded || savedContestsList.some(isClbTransferredContest)) && (
+      {/* Trên trang chính KPI vẫn hiện Tiến độ gia nhập CLB để người dùng mở trực tiếp. */}
+      {(!isEmbedded || visibleClbSaoVietItems.some((item) => item.key === 'tien-do') || savedContestsList.some(isClbTransferredContest)) && (
       <>
       <h3 className="mb-2 text-[11px] font-extrabold uppercase tracking-[0.14em] text-blue-200">
         Chương trình CLB Sao Việt
       </h3>
       <div className="nmc-linked-program-grid grid grid-cols-1 sm:grid-cols-3 gap-4 p-1.5">
-        {(isEmbedded ? visibleClbSaoVietItems.filter((item) => item.key !== 'tien-do') : CLBSV_ITEMS).map(item => {
+        {(isEmbedded ? visibleClbSaoVietItems : CLBSV_ITEMS).map(item => {
           const IIcon = item.icon;
-          const posterUrl = clbsvPosters[item.key] || '';
+          const posterUrl = clbsvPosters[item.key] || (item.key === 'tien-do' ? '/posters/clb-sao-viet-tien-do-80tr.webp' : '');
           return (
             <React.Fragment key={item.key}>
               {item.key === 'tien-do' && savedContestsList.some(isClbTransferredContest) && (
@@ -12504,8 +12504,8 @@ export default function QuanLyPage() {
 
   const renderCLBSaoViet = () => {
     if (clbsvOpen?.startsWith('saved-')) return renderSavedContest(clbsvOpen.slice(6));
-    // Xem từ app KPI (isEmbedded): Đột phá + Tiến độ gia nhập đã ẩn → luôn quay về danh sách tổng quan.
-    if (isEmbedded && (clbsvOpen === 'bung-no-sao-viet' || clbsvOpen === 'tien-do')) return renderCLBSaoVietList();
+    // Xem từ app KPI: chương trình Đột phá vẫn quay về danh sách; Tiến độ gia nhập được mở trực tiếp.
+    if (isEmbedded && clbsvOpen === 'bung-no-sao-viet') return renderCLBSaoVietList();
     if (clbsvOpen === 'bung-no-sao-viet') return <SaoVietBreakthrough
       sources={saovietManualData}
       personalTiers={SV1_THRESHOLDS}
