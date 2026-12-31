@@ -11059,7 +11059,7 @@ export default function QuanLyPage() {
     { key: 'ca-nhan',     label: 'XÉT DANH HIỆU CLB - CÁ NHÂN',     desc: 'FYP cá nhân TVV — 3 hạng: Vàng / Bạch Kim / Kim Cương',   icon: UserCircle, color: '#2563EB' },
     { key: 'tn-td',       label: 'XÉT DANH HIỆU - TN TUYỂN DỤNG',   desc: 'FYP TVVm + SL TVVm HĐC — 2 hạng: Vàng / Bạch Kim',         icon: UserPlus,   color: '#1D4ED8' },
     { key: 'tn-ktm',      label: 'XÉT DANH HIỆU CLB - TN KTM',       desc: 'FYP cá nhân TN KTM — 3 hạng: Vàng / Bạch Kim / Kim Cương', icon: Users,      color: '#1E3A8A' },
-    { key: 'tien-do',     label: 'TIẾN ĐỘ GIA NHẬP CLB',              desc: 'IP 3 tháng gần nhất (T-2, T-1, T) — xét gia nhập khi ≥ 60tr', icon: TrendingUp, color: '#0D9488' },
+    { key: 'tien-do',     label: 'TIẾN ĐỘ GIA NHẬP CLB',              desc: 'Tổng IP 3 tháng liền trước — xét gia nhập khi ≥ 80tr', icon: TrendingUp, color: '#0D9488' },
   ] as const;
   type CLBSVProgram = typeof CLBSV_ITEMS[number]['key'];
   const HIDDEN_CLBSV_TITLE_PROGRAMS = new Set<CLBSVProgram>(['ca-nhan', 'tn-td', 'tn-ktm']);
@@ -11241,7 +11241,7 @@ export default function QuanLyPage() {
   ) => {
     const item = CLBSV_ITEMS.find(i => i.key === program);
     if (!item) return null;
-    const posterUrl = clbsvPosters[program] || '';
+    const posterUrl = clbsvPosters[program] || (program === 'tien-do' ? '/posters/clb-sao-viet-tien-do-80tr.webp' : '');
     const isUploading = !!clbsvPosterUploading[program];
 
     // Shared compact filter row JSX (mobile + desktop use same filters, different container styling)
@@ -12396,16 +12396,20 @@ export default function QuanLyPage() {
   // ---------- TIẾN ĐỘ GIA NHẬP CLB ----------
   // Bảng: STT - NHÓM - MÃ SỐ - HỌ TÊN - IP T-2 - IP T-1 - IP T - TỔNG IP - KẾT QUẢ XÉT
   // Đối tượng: tất cả TVV từ DS TVV (Cấu trúc), TRỪ TVV đã có trong DS Thành viên CLB
-  // KẾT QUẢ XÉT: Tổng IP >= 60tr → "Gia nhập", < 60tr → số IP còn thiếu ở dạng âm
+  // KẾT QUẢ XÉT: Tổng IP 3 tháng liền trước >= 80tr → "Gia nhập",
+  // < 80tr → số IP còn thiếu ở dạng âm.
   const renderCLBSVTienDoGiaNhap = () => {
     const now = new Date();
     const curMonth = now.getMonth() + 1; // T
     const curYear = now.getFullYear();
-    const t2Month = curMonth - 2 <= 0 ? curMonth - 2 + 12 : curMonth - 2;
-    const t2Year = curMonth - 2 <= 0 ? curYear - 1 : curYear;
-    const t1Month = curMonth - 1 <= 0 ? curMonth - 1 + 12 : curMonth - 1;
-    const t1Year = curMonth - 1 <= 0 ? curYear - 1 : curYear;
-    const THRESHOLD = 60_000_000; // 60 triệu
+    // Xét đúng 3 tháng liền trước tháng hiện tại, không tính tháng hiện tại.
+    // Ví dụ tháng 1/2027 → tháng 10, 11, 12/2026.
+    const previousMonths = [-3, -2, -1].map(offset => {
+      const date = new Date(curYear, curMonth - 1 + offset, 1);
+      return { month: date.getMonth() + 1, year: date.getFullYear() };
+    });
+    const [t3, t2, t1] = previousMonths;
+    const THRESHOLD = 80_000_000; // 80 triệu IP
 
     // DS TVV từ Cấu trúc
     const allTvv = tvvStructList;
@@ -12420,21 +12424,21 @@ export default function QuanLyPage() {
           const d = getDoanhSoMonth(c);
           return !isNaN(d.getTime()) && d.getMonth() + 1 === month && d.getFullYear() === year;
         })
-        .reduce((s, c) => s + c.tinhLuot3tr, 0);
+        .reduce((s, c) => s + (Number(c.pdt10DT) || 0), 0);
     };
 
     const allRows = allTvv
       .filter(tvv => !clbCodes.has(tvv.agentCode))
       .map(tvv => {
-        const ipT2 = getMonthIP(tvv.agentCode, t2Month, t2Year);
-        const ipT1 = getMonthIP(tvv.agentCode, t1Month, t1Year);
-        const ipT = getMonthIP(tvv.agentCode, curMonth, curYear);
-        const totalIP = ipT2 + ipT1 + ipT;
+        const ipT3 = getMonthIP(tvv.agentCode, t3.month, t3.year);
+        const ipT2 = getMonthIP(tvv.agentCode, t2.month, t2.year);
+        const ipT1 = getMonthIP(tvv.agentCode, t1.month, t1.year);
+        const totalIP = ipT3 + ipT2 + ipT1;
         const nhomName = (() => {
           const bn = banNhomList.find(b => b.maBanNhom === tvv.maBanNhom);
           return bn?.tenBanNhom || tvv.maBanNhom || '—';
         })();
-        return { tvv, nhomName, ipT2, ipT1, ipT, totalIP, datGiaNhap: totalIP >= THRESHOLD };
+        return { tvv, nhomName, ipT3, ipT2, ipT1, totalIP, datGiaNhap: totalIP >= THRESHOLD };
       })
       .sort((a, b) => b.totalIP - a.totalIP);
 
@@ -12456,7 +12460,7 @@ export default function QuanLyPage() {
       <Table>
         <TableHeader>
           <TableRow className="bg-blue-900 hover:bg-blue-900 border-b border-blue-700">
-            {['STT', 'NHÓM', 'MÃ SỐ', 'HỌ TÊN', `IP T-2 (${t2Month})`, `IP T-1 (${t1Month})`, `IP T (${curMonth})`, 'TỔNG IP', 'KẾT QUẢ XÉT'].map((h, i) => (
+            {['STT', 'NHÓM', 'MÃ SỐ', 'HỌ TÊN', `IP T-3 (${t3.month}/${t3.year})`, `IP T-2 (${t2.month}/${t2.year})`, `IP T-1 (${t1.month}/${t1.year})`, 'TỔNG IP', 'KẾT QUẢ XÉT'].map((h, i) => (
               <TableHead key={i} className="text-blue-100 text-[10px] font-bold uppercase text-center align-middle whitespace-nowrap" style={{ backgroundColor: '#1E3A8A' }}>{h}</TableHead>
             ))}
           </TableRow>
@@ -12470,9 +12474,9 @@ export default function QuanLyPage() {
               <TableCell className="text-[10px] text-blue-700 font-semibold whitespace-nowrap">{r.nhomName}</TableCell>
               <TableCell className="text-[10px] text-gray-600 font-mono whitespace-nowrap">{r.tvv.agentCode}</TableCell>
               <TableCell className="text-[10px] text-gray-800 whitespace-nowrap">{r.tvv.agentName}</TableCell>
+              <TableCell className="text-right text-[10px] text-gray-700 whitespace-nowrap">{r.ipT3 > 0 ? formatNumber(r.ipT3) : '—'}</TableCell>
               <TableCell className="text-right text-[10px] text-gray-700 whitespace-nowrap">{r.ipT2 > 0 ? formatNumber(r.ipT2) : '—'}</TableCell>
               <TableCell className="text-right text-[10px] text-gray-700 whitespace-nowrap">{r.ipT1 > 0 ? formatNumber(r.ipT1) : '—'}</TableCell>
-              <TableCell className="text-right text-[10px] text-gray-700 whitespace-nowrap">{r.ipT > 0 ? formatNumber(r.ipT) : '—'}</TableCell>
               <TableCell className={`text-right text-[10px] font-bold whitespace-nowrap ${r.datGiaNhap ? 'text-emerald-600' : 'text-gray-900'}`}>{formatNumber(r.totalIP)}</TableCell>
               <TableCell className="text-[10px] whitespace-nowrap">
                 {r.datGiaNhap
@@ -12493,7 +12497,7 @@ export default function QuanLyPage() {
       filteredRows.length,
       countGiaNhap,
       'SL TVV đạt',
-      `Gia nhập (≥ 60tr)`,
+      `Gia nhập (≥ 80tr)`,
       tableJsx,
     );
   };
