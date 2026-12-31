@@ -50,6 +50,7 @@ const contract = (
 
 const activityContracts = [
   contract('NEW-3M', 3_000_000, monthOffset(-2)),
+  contract('NEW-5M', 5_000_000, monthOffset(-2)),
   contract('NEW-12M', 12_000_000, monthOffset(-6)),
   contract('OLD-12M', 12_000_000, monthOffset(-13)),
   contract('ZERO-HIGH-IP', 0, monthOffset(-1)),
@@ -135,7 +136,7 @@ test('trang thi đua phân trang bảng lớn và tái sử dụng chỉ mục h
   assert.match(livePage, /rows = tvvTotalRows\.map/);
 });
 
-test('chi tiết lượt chỉ giữ dòng thực sự tạo lượt từ TÍNH LƯỢT 3tr', () => {
+test('chi tiết lượt dùng ngưỡng thường 5 triệu và giữ HĐ chuẩn 12 triệu', () => {
   const regular = filterQualifyingActivityContracts(
     activityContracts,
     3_000_000,
@@ -144,7 +145,7 @@ test('chi tiết lượt chỉ giữ dòng thực sự tạo lượt từ TÍNH 
     12_000_000,
     structureDates,
   );
-  assert.deepEqual(regular.map(item => item.agentCode), ['NEW-3M', 'NEW-12M', 'OLD-12M']);
+  assert.deepEqual(regular.map(item => item.agentCode), ['NEW-5M', 'NEW-12M', 'OLD-12M']);
 
   const standard = filterQualifyingActivityContracts(
     activityContracts,
@@ -176,7 +177,7 @@ test('TVVm và TVV90 áp dụng đúng tuổi nghề trước khi đếm lượt
     12_000_000,
     structureDates,
   );
-  assert.deepEqual(tvv90.map(item => item.agentCode), ['NEW-3M']);
+  assert.deepEqual(tvv90.map(item => item.agentCode), ['NEW-5M']);
 });
 
 test('NTD theo lượt dùng số lượt để xét mức nhưng dùng toàn bộ IP để tính thưởng', () => {

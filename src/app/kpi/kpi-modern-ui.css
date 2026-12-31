@@ -109,33 +109,34 @@
   backdrop-filter: blur(10px);
 }
 
-/* ---------- Sáu nút điều hướng: thẻ kính, màu nằm ở ô icon ---------- */
-/* Nền kính cho cả 6 nút ở desktop và mobile. Cần 5 lớp selector vì bản gốc
-   đặt nền riêng cho từng nút và cho nút "Chi Tiết Tạm Thu" bằng !important. */
+/* ---------- Sáu nút chức năng: mỗi chức năng một màu đặc ---------- */
+.kpi-app.kpi-app .nav-btn.nav-detail { --kpi-action-color: #2563eb; }
+.kpi-app.kpi-app .nav-btn.nav-incentive { --kpi-action-color: #b45309; }
+.kpi-app.kpi-app .nav-btn.nav-target-reg { --kpi-action-color: #0e7490; }
+.kpi-app.kpi-app .nav-btn.nav-policy-year { --kpi-action-color: #7c3aed; }
+.kpi-app.kpi-app .nav-btn.nav-clb { --kpi-action-color: #be185d; }
+.kpi-app.kpi-app .nav-btn.nav-race { --kpi-action-color: #c2410c; }
 .kpi-app.kpi-app .nav-grid.dsk-nav .nav-btn,
 .kpi-app.kpi-app .split-center > .nav-grid.dsk-nav .nav-btn,
 .kpi-app.kpi-app .nav-grid.mobile-only .nav-btn {
-  background: var(--kpi-glass) !important;
-  border: 1px solid var(--kpi-line);
+  background: var(--kpi-action-color) !important;
+  border: 1px solid #ffffff66;
   border-radius: 14px;
-  color: #eaf3ff;
-  font-weight: 700;
+  color: #fff;
+  font-weight: 800;
   letter-spacing: 0.02em;
-  box-shadow: var(--kpi-elevate);
-  backdrop-filter: blur(10px);
-  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease,
-    background 0.18s ease;
-}
-.kpi-app.kpi-app .nav-grid.dsk-nav .nav-btn.nav-target-reg {
-  background: var(--kpi-glass) !important;
+  box-shadow: 0 4px 12px #00000033;
+  backdrop-filter: none;
+  opacity: 1;
+  transition: transform 0.18s ease, filter 0.18s ease, box-shadow 0.18s ease;
 }
 .kpi-app.kpi-app .nav-grid.dsk-nav .nav-btn:hover,
 .kpi-app.kpi-app .split-center > .nav-grid.dsk-nav .nav-btn:hover,
 .kpi-app.kpi-app .nav-grid.mobile-only .nav-btn:hover {
-  border-color: rgba(125, 211, 252, 0.45);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.04)) !important;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.1) inset, 0 18px 36px rgba(2, 10, 22, 0.5);
-  filter: none;
+  background: var(--kpi-action-color) !important;
+  border-color: #fff;
+  filter: brightness(1.1);
+  box-shadow: 0 6px 18px #00000044;
 }
 .kpi-app.kpi-app .nav-btn:active {
   transform: translateY(0) scale(0.985);
@@ -383,31 +384,32 @@
   color: #f0c96a;
   letter-spacing: 0.16em;
 }
-/* Hai nút rộng dưới khối công ty: đưa về cùng ngôn ngữ kính với 6 nút điều hướng.
-   Bản gốc đặt nền đặc bằng !important nên cần selector 5 lớp mới thắng. */
-.kpi-app.kpi-app .region-divider.is-collapse-btn .region-divider-title {
-  background: rgba(56, 189, 248, 0.12) !important;
-  border-color: rgba(125, 211, 252, 0.32) !important;
-  border-radius: 999px !important;
-  color: #e6f7ff !important;
+/* Hai nút lớn ở desktop/mobile: màu đặc, sáng và tách biệt chức năng. */
+.kpi-app.kpi-app .region-divider.is-collapse-btn .region-divider-title,
+.kpi-app.kpi-app .nav-grid.dsk-nav .nav-desktop-secondary.nav-region-progress {
+  background: #38bdf8 !important;
+  border: 1px solid #7dd3fc !important;
+  color: #052e3b !important;
   text-shadow: none !important;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 10px 24px rgba(2, 10, 22, 0.32) !important;
+  opacity: 1;
+  box-shadow: 0 4px 14px #00000033 !important;
 }
-.kpi-app.kpi-app .region-divider.is-collapse-btn .region-divider-title:hover {
-  background: rgba(56, 189, 248, 0.2) !important;
-  border-color: rgba(125, 211, 252, 0.55) !important;
-}
-.kpi-app.kpi-app .region-divider.is-collapse-btn .cskk-region-btn {
-  background: rgba(16, 185, 129, 0.12) !important;
-  border-color: rgba(110, 231, 183, 0.32) !important;
-  border-radius: 999px !important;
-  color: #d7ffee !important;
+.kpi-app.kpi-app .region-divider.is-collapse-btn .cskk-region-btn,
+.kpi-app.kpi-app .nav-grid.dsk-nav .nav-desktop-secondary.nav-frame-plan {
+  background: #34d399 !important;
+  border: 1px solid #6ee7b7 !important;
+  color: #052e3b !important;
   text-shadow: none !important;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 10px 24px rgba(2, 10, 22, 0.32) !important;
+  opacity: 1;
+  box-shadow: 0 4px 14px #00000033 !important;
 }
-.kpi-app.kpi-app .region-divider.is-collapse-btn .cskk-region-btn:hover {
-  background: rgba(16, 185, 129, 0.2) !important;
-  border-color: rgba(110, 231, 183, 0.55) !important;
+.kpi-app.kpi-app .region-divider.is-collapse-btn .region-divider-title:hover,
+.kpi-app.kpi-app .nav-grid.dsk-nav .nav-desktop-secondary.nav-region-progress:hover {
+  background: #7dd3fc !important;
+}
+.kpi-app.kpi-app .region-divider.is-collapse-btn .cskk-region-btn:hover,
+.kpi-app.kpi-app .nav-grid.dsk-nav .nav-desktop-secondary.nav-frame-plan:hover {
+  background: #6ee7b7 !important;
 }
 
 /* ---------- Thẻ khu vực trên mobile ---------- */
