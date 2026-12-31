@@ -6807,6 +6807,14 @@ export default function QuanLyPage() {
     { key: 'quy-tn', label: 'Thưởng Quý TN', desc: 'Thưởng kết quả kinh doanh quý cho Trưởng nhóm', icon: Trophy, color: '#0D9488' },
     { key: 'tuyen-ngang', label: 'Thưởng chính sách TTN tuyển ngang', desc: 'Thưởng tuyển dụng ngang cấp cho TTN', icon: Merge, color: '#7C3AED' },
   ];
+  // Poster chính thức Chính sách 2027 được ưu tiên cho 4 chương trình đã rà soát.
+  const POLICY_2027_POSTERS: Record<string, string> = {
+    tvvm: '/posters/policy-2027-tvvm.png',
+    'ns-tvv': '/posters/policy-2027-ns-tvv.png',
+    'quy-tvv': '/posters/policy-2027-quy-tvv.png',
+    'dong-hanh': '/posters/policy-2027-dong-hanh.png',
+  };
+  const getPolicyPoster = (key: string): string => POLICY_2027_POSTERS[key] || policyImageLinks[key] || '';
 
   // ========== TVVm Table Data ==========
   // isTVVm: TVV mới — có thời gian làm việc ≤ 12 tháng (giống định nghĩa trang thi đua)
@@ -7296,15 +7304,14 @@ export default function QuanLyPage() {
     const prevMonth = currentMonth === 1 ? 12 : currentMonth - 1;
     const prevMonthYear = currentMonth === 1 ? currentYear - 1 : currentYear;
 
-    // NS tier thresholds + rates (monthly)
-    // Điều kiện cần: IP tháng liền trước >= 3tr đ. Khi đạt ĐK, xét tier theo IP tháng hiện tại.
+    // NS tier thresholds + rates (monthly).
+    // Chính sách 2027: IP tháng liền trước phải đạt từ 5 triệu.
     const NS_TIERS = [
       { label: 'IP ≥ 12tr', rate: 10, minIP: 12_000_000 },
       { label: 'IP ≥ 24tr', rate: 15, minIP: 24_000_000 },
       { label: 'IP ≥ 50tr', rate: 18, minIP: 50_000_000 },
     ];
-    // Điều kiện cần: IP tháng liền trước phải >= 3.000.000đ
-    const NS_DIEU_KIEN_THANG_TRUOC = 3_000_000;
+    const NS_DIEU_KIEN_THANG_TRUOC = 5_000_000;
 
     // Build TVV list — chỉ TVV có nhóm, bỏ TVV thuộc phòng Banca
     const tvvList = tvvStructList.filter(tvv => {
@@ -7444,7 +7451,7 @@ export default function QuanLyPage() {
                 <th className="text-white min-w-[100px] font-bold uppercase text-[11px] h-8 px-2 text-center align-middle whitespace-nowrap" style={{ borderColor: '#0F766E', backgroundColor: '#0F766E' }}>
                   TỔNG IP T{prevMonth}
                   <br/>
-                  <span className="text-[9px] italic font-normal normal-case" style={{ color: '#A7F3D0' }}>(ĐK ≥ 3 trđ)</span>
+                  <span className="text-[9px] italic font-normal normal-case" style={{ color: '#A7F3D0' }}>(ĐK ≥ 5 trđ)</span>
                 </th>
                 {/* TỔNG IP T6 (tháng hiện tại) — DARK NAVY header (#1E3A8A, white text), body lightest violet tint */}
                 <th className="text-white min-w-[100px] font-bold uppercase text-[11px] h-8 px-2 text-center align-middle whitespace-nowrap" style={{ borderColor: '#1E3A8A', backgroundColor: '#1E3A8A' }}>
@@ -7555,7 +7562,10 @@ export default function QuanLyPage() {
           return d.getFullYear() === currentYear && (d.getMonth() + 1) === currentMonth;
         });
         const tongIPThang = monthContracts.reduce((s, c) => s + c.pdt10DT, 0);
-        const thuongThang = tongIPThang >= 12_000_000 ? 1_000_000 : 0;
+        // Chính sách 2027: tháng 1-3 thưởng 1 triệu; tháng 4-12 thưởng 0,5 triệu.
+        const thuongThang = tongIPThang >= 12_000_000
+          ? (changInfo.relativeMonth <= 3 ? 1_000_000 : 500_000)
+          : 0;
 
         // IP chặng
         let tongIPChang = 0;
@@ -7600,7 +7610,10 @@ export default function QuanLyPage() {
 
           }
 
-          if (stage >= 2 && stage <= 4 && stageIP >= 100_000_000) return 3_000_000;
+          if (stage >= 2 && stage <= 4) {
+            if (stageIP >= 100_000_000) return 3_000_000;
+            if (stageIP >= 50_000_000) return 1_500_000;
+          }
 
           return 0;
 
@@ -7815,7 +7828,10 @@ export default function QuanLyPage() {
         });
         const tongIPThang = monthContracts.reduce((s, c) => s + c.pdt10DT, 0);
         // Thưởng tháng: IP ≥ 12tr → 1tr
-        const thuongThang = tongIPThang >= 12_000_000 ? 1_000_000 : 0;
+        // Chính sách 2027: tháng 1-3 thưởng 1 triệu; tháng 4-12 thưởng 0,5 triệu.
+        const thuongThang = tongIPThang >= 12_000_000
+          ? (changInfo.relativeMonth <= 3 ? 1_000_000 : 500_000)
+          : 0;
 
         // IP chặng
         let tongIPChang = 0;
@@ -7860,7 +7876,10 @@ export default function QuanLyPage() {
 
           }
 
-          if (stage >= 2 && stage <= 4 && stageIP >= 100_000_000) return 3_000_000;
+          if (stage >= 2 && stage <= 4) {
+            if (stageIP >= 100_000_000) return 3_000_000;
+            if (stageIP >= 50_000_000) return 1_500_000;
+          }
 
           return 0;
 
@@ -8938,7 +8957,7 @@ export default function QuanLyPage() {
         <div>
           <div className="nmc-linked-program-grid grid grid-cols-1 sm:grid-cols-3 gap-4 p-1.5">
             {POLICY_ITEMS.map(item => {
-              const currentImage = policyImageLinks[item.key] || '';
+              const currentImage = getPolicyPoster(item.key);
               const IIcon = item.icon;
               return (
                 <button
@@ -9018,7 +9037,7 @@ export default function QuanLyPage() {
     }
     const item = POLICY_ITEMS.find(i => i.key === policyOpen);
     if (!item) return null;
-    const imageLink = policyImageLinks[policyOpen] || '';
+    const imageLink = getPolicyPoster(policyOpen);
 
     // Get summary + filter data for this policy
     // TN policies (tuyen-luyen, dong-hanh, ptkd-tn, quy-tn, tuyen-ngang) — no filter
@@ -12137,7 +12156,7 @@ export default function QuanLyPage() {
           const item = policyPrograms[index];
           label = item.label;
           category = item.category;
-          posterUrl = policyImageLinks[item.key] || '';
+          posterUrl = getPolicyPoster(item.key);
           accentColor = category === '01_TB-TN' ? '#0F766E' : '#166534';
           subtitle = category === '01_TB-TN' ? 'Khoản thưởng dành cho TB/TN' : 'Khoản thưởng dành cho TVV / TTN';
           setPolicyOpen(item.key);
@@ -12749,7 +12768,7 @@ export default function QuanLyPage() {
     const savedId = activeSheet === 'saoviet' ? saovietOpen?.replace(/^saved-/, '') : activeSheet === 'clb-saoviet' ? clbsvOpen?.replace(/^saved-/, '') : '';
     const savedProgram = savedId ? savedContestsList.find(contest => contest.id === savedId) : null;
     const detailTitle = policyItem?.label || saovietItem?.label || clbItem?.label || savedProgram?.title || (activeSheet === 'cskk-2026' ? 'CHÍNH SÁCH KHUYẾN KHÍCH 2026' : 'Đang mở chương trình');
-    const posterUrl = (policyItem && policyImageLinks[policyItem.key])
+    const posterUrl = (policyItem && getPolicyPoster(policyItem.key))
       || (saovietItem && saovietPosters[saovietItem.key])
       || (clbItem && clbsvPosters[clbItem.key])
       || savedProgram?.posterUrl
