@@ -1457,3 +1457,18 @@ Work Log:
 - Chế độ Tạm thu giữ nguyên hoàn toàn logic trước đó.
 - Đã cập nhật trực tiếp nhánh `main`; commit logic: `1e51656cd2b8a163b58b3153fca1f926fa1645b1`, commit gia cố khóa khử trùng lặp: `302fa1a21a6c56fafff1779004ed3394e6e19ff5`.
 - Cần chờ Vercel production build READY và đối chiếu số liệu thật; chưa có xác nhận build/test tự động trong worklog này.
+
+
+---
+Task ID: investigate-kpi-ad-mismatch-nguyen-van-co-tam-thu-2026-12-31
+Agent: ChatGPT
+Task: Rà soát chênh lệch AFYP AD Nguyễn Văn Có giữa Quản lý (T12 = 374) và Tiến độ khu vực, chế độ Tạm thu
+
+Work Log:
+- Người dùng xác nhận kỳ đối chiếu là tháng 12, chế độ Tạm thu.
+- Xác nhận Vercel project `nmc-link-manager`; production deployment mới nhất trước sửa là READY, commit `37ea1764f493d6a4d210deef58c0a1057d91ecf1`. Không dùng Render làm nơi xác nhận deployment cho yêu cầu này.
+- Đọc logic KPI `src/app/kpi/page.tsx`: Tạm thu dùng `getDoanhSoMonth` (Ngày phát hành, fallback Ngày hiệu lực) để lọc tháng. Trong Tiến độ khu vực, phân bổ hợp đồng xuống AD ưu tiên mã Ban/Nhóm nhưng sau đó vẫn chạy fallback so khớp tên AD kể cả khi mã nhóm đã tồn tại và ánh xạ sang AD khác. Đây là lỗi logic có thể làm một HĐ bị cộng thêm vào AD không sở hữu mã nhóm, gây chênh lệch so với số liệu Quản lý.
+- Sửa điều kiện: nếu một trong các mã Ban/Nhóm của hợp đồng ánh xạ được trong cấu trúc thì chỉ AD đích theo mã được nhận hợp đồng; nếu có mã nhóm nhưng không ánh xạ được thì không dùng tên AD để cộng bù; chỉ fallback theo tên khi hợp đồng hoàn toàn không có mã nhóm. Việc này ngăn một hợp đồng bị cộng chéo vào AD khác do trường tên AD cũ/sai.
+- Commit sửa mã nguồn trên `main`: `ab5628040b5877977fb4592652fda264310bdae2`.
+- Chưa thể đọc trực tiếp dữ liệu hợp đồng production từ trình duyệt/API trong phiên này, vì vậy chưa xác nhận được danh sách HĐ và tổng AFYP sau lọc của riêng AD Nguyễn Văn Có; con số 374 hiện mới là số người dùng báo từ màn Quản lý. Cần đối chiếu raw contracts theo T12 với maBanNhom/maNhom và AD, sau khi Vercel build READY.
+- Cần xác nhận build Vercel READY và người dùng tải lại ứng dụng để kiểm tra; không tự ý thay đổi dữ liệu hợp đồng.
