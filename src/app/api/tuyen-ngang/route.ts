@@ -1,3 +1,4 @@
+import { resolveDataYear } from "@/lib/business-year";
 import { db } from '@/lib/db';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -16,7 +17,7 @@ function safeDate(v: any): Date | null {
 // GET /api/tuyen-ngang - List all TTN Tuyển Ngang
 export async function GET(request: NextRequest) {
   try {
-    const year = Number(request.nextUrl.searchParams.get('year')) === 2027 ? 2027 : 2026;
+    const year = resolveDataYear(request.nextUrl.searchParams.get('year'));
     const rows = await db.tuyenNgang.findMany({
       where: { year },
       select: {
@@ -42,7 +43,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const year = Number(request.nextUrl.searchParams.get('year') || body?.year) === 2027 ? 2027 : 2026;
+    const year = resolveDataYear(request.nextUrl.searchParams.get('year') || body?.year);
     const { members, csvData } = body as {
       members?: Array<{
         nhom?: string;
@@ -248,7 +249,7 @@ export async function POST(request: NextRequest) {
 // DELETE /api/tuyen-ngang - Delete all
 export async function DELETE(request: NextRequest) {
   try {
-    const year = Number(request.nextUrl.searchParams.get('year')) === 2027 ? 2027 : 2026;
+    const year = resolveDataYear(request.nextUrl.searchParams.get('year'));
     await db.tuyenNgang.deleteMany({ where: { year } });
     return NextResponse.json({ message: 'Đã xóa toàn bộ danh sách TTN Tuyển Ngang' });
   } catch (error) {

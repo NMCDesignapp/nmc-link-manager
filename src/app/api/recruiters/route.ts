@@ -1,3 +1,4 @@
+import { resolveDataYear } from "@/lib/business-year";
 import { db } from '@/lib/db';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -25,7 +26,7 @@ async function ensureNgayHieuLucColumn(): Promise<void> {
 // GET /api/recruiters - List all recruiters (NTD)
 export async function GET(request: NextRequest) {
   try {
-    const year = Number(request.nextUrl.searchParams.get('year')) === 2027 ? 2027 : 2026;
+    const year = resolveDataYear(request.nextUrl.searchParams.get('year'));
     let recruiters;
     try {
       recruiters = await db.recruiter.findMany({
@@ -65,7 +66,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const year = Number(request.nextUrl.searchParams.get('year') || body?.year) === 2027 ? 2027 : 2026;
+    const year = resolveDataYear(request.nextUrl.searchParams.get('year') || body?.year);
     // Đảm bảo DB có cột ngayHieuLuc trước khi query/create (self-heal)
     await ensureNgayHieuLucColumn();
     const { members, csvData } = body as {
@@ -234,7 +235,7 @@ export async function POST(request: NextRequest) {
 // DELETE /api/recruiters - Delete all
 export async function DELETE(request: NextRequest) {
   try {
-    const year = Number(request.nextUrl.searchParams.get('year')) === 2027 ? 2027 : 2026;
+    const year = resolveDataYear(request.nextUrl.searchParams.get('year'));
     await db.recruiter.deleteMany({ where: { year } });
     return NextResponse.json({ message: 'Đã xóa toàn bộ danh sách người tuyển dụng' });
   } catch (error) {

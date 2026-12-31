@@ -1,3 +1,4 @@
+import { resolveDataYear } from "@/lib/business-year"
 import { NextResponse } from 'next/server'
 import { db, withRetry } from '@/lib/db'
 import { readCarryoverSnapshots } from '@/lib/carryover-store'
@@ -45,7 +46,7 @@ async function fetchContracts(year: number) {
 export async function GET(request: Request) {
   try {
     const rawYear = Number(new URL(request.url).searchParams.get('year'))
-    const year = rawYear === 2027 ? 2027 : 2026
+    const year = resolveDataYear(rawYear)
     const [leaders, revenue, contracts, staff, recruiters, tvvStruct, carryoverSnapshots] = await withRetry(() =>
       Promise.all([
         db.leaderInfo.findMany({ where: { year }, orderBy: { agentName: 'asc' } }),

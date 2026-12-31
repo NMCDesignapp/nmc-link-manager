@@ -17,6 +17,7 @@ import { useAppData } from '@/lib/app-data-context';
 import { bangkokMonth } from '@/lib/carryover-contracts';
 // nmc-kpi-modern-ui-v1: lớp giao diện hiện đại, chỉ đổi trình bày, không đổi dữ liệu/logic.
 import './kpi-modern-ui.css';
+import { getActivityRoundThreshold, getCurrentBusinessYear, getDataYearOptions, readYearFromLocation, yearScopedSettingKey } from '@/lib/business-year';
 
 // Keep embedded sheets same-origin so they can reuse the app's session cache.
 const MAIN_APP_URL = 'https://angiang2026.vercel.app';
@@ -4089,7 +4090,7 @@ interface GroupDetail { name: string; maBanNhom: string; tenAD: string; maAD: st
 /* ================= CONSTANTS ================= */
 const MONTHS = ['01','02','03','04','05','06','07','08','09','10','11','12'];
 // Năm xem được trong mục Kế hoạch khung (mặc định = năm hiện tại).
-const CAL_YEARS = [2026, 2027];
+const CAL_YEARS = getDataYearOptions();
 const WEEKDAY_NAMES = ['CN','T2','T3','T4','T5','T6','T7'];
 
 /* ================= CUSTOM DATE PICKER (light theme, matches cal-field-input) ================= */
@@ -5590,25 +5591,22 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   };
 
   const NOW = useMemo(() => new Date(), []);
-  const CUR_YEAR = NOW.getFullYear();
+  const CUR_YEAR = getCurrentBusinessYear(NOW);
   const CUR_MONTH = String(NOW.getMonth() + 1).padStart(2, '0');
   // Năm đang xem trong Kế hoạch khung — cho phép xem trước 2027, không ảnh hưởng dữ liệu 2026.
-  const [calYear, setCalYear] = useState<2026 | 2027>(() => {
-    if (typeof window === 'undefined') return CUR_YEAR === 2027 ? 2027 : 2026;
-    const requestedYear = Number(new URLSearchParams(window.location.search).get('year'));
-    return requestedYear === 2027 ? 2027 : 2026;
-  });
+  // Mặc định là năm hiện tại; ?year=2026 mở lại đúng bộ khung của năm cũ.
+  const [calYear, setCalYear] = useState<number>(() => readYearFromLocation());
   // The 2027 rule changes only the normal activity-round threshold.
   // Keep the 2026 rule intact while allowing every KPI view to follow the
   // selected data year instead of the browser's current calendar year.
-  const activityRoundThreshold = calYear === 2027 ? 5_000_000 : 3_000_000;
-  const selectYear = useCallback((year: 2026 | 2027) => {
+  const activityRoundThreshold = getActivityRoundThreshold(calYear);
+  const selectYear = useCallback((year: number) => {
     setCalYear(year);
     const url = new URL(window.location.href);
     url.searchParams.set('year', String(year));
     window.history.replaceState({}, '', url.toString());
   }, []);
-  const readYearPlanSetting = useCallback((key: string) => onlineSettings[calYear === 2026 ? key : `nmc-year-${calYear}:${key}`] || '', [onlineSettings, calYear]);
+  const readYearPlanSetting = useCallback((key: string) => onlineSettings[yearScopedSettingKey(calYear, key)] || '', [onlineSettings, calYear]);
 
   /* Fetch data — dùng dữ liệu đã preload từ AppDataContext (load 1 lần khi app mở).
      Trang KPI chỉ đọc context, không tự fetch lại khi mount. */
@@ -5640,6 +5638,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
 
   // Sync rawData từ context (quanLyAll ưu tiên, fallback về các mảng riêng)
   useEffect(() => {
+    if (calYear !== CUR_YEAR) return;
     if (appData.quanLyAll) {
       setRawData({
         contracts: appData.quanLyAll.contracts || appData.contracts || [],

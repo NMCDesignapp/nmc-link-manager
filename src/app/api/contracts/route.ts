@@ -1,3 +1,4 @@
+import { resolveDataYear } from "@/lib/business-year";
 import { db } from '@/lib/db';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -5,7 +6,7 @@ import { NextRequest, NextResponse } from 'next/server';
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const year = Number(searchParams.get('year')) === 2027 ? 2027 : 2026;
+    const year = resolveDataYear(searchParams.get('year'));
     const startDate = searchParams.get('startDate');
     const endDate = searchParams.get('endDate');
 
@@ -84,7 +85,7 @@ function safeDate(v: any): Date | null {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const year = Number(request.nextUrl.searchParams.get('year') || body?.year) === 2027 ? 2027 : 2026;
+    const year = resolveDataYear(request.nextUrl.searchParams.get('year') || body?.year);
 
     // Bulk import mode with replace option
     // If body has { contracts: [...], replaceMonths: ["2026-04", "2026-05"] },

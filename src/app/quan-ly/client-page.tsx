@@ -42,6 +42,7 @@ import { TVVNotesExcelImport } from '@/components/tvv-notes-excel-import';
 import { calculateRevenueTVVmAFYP } from '@/lib/revenue-tvvm';
 import { getQuarterlyAwardCount } from '@/lib/quarterly-award-counts-2026';
 import { Cskk2026 } from '@/components/cskk-2026';
+import { getActivityRoundThreshold, getCurrentBusinessYear, getDataYearOptions, readYearFromLocation, resolveDataYear, yearScopedSettingKey } from '@/lib/business-year';
 
 // nmc-sao-viet-exclude-chot-v1
 // Chuẩn hóa dấu và hoa/thường để "Chốt", "CHỐT" hoặc "Chot" đều được xem như nhau.
@@ -1887,11 +1888,10 @@ export default function QuanLyPage() {
   // Tôn vinh luôn tính theo một giai đoạn trong cùng năm, để tỷ lệ KH tháng
   // và các bảng xếp hạng dùng đúng cùng một tập doanh số.
   const [vinhDanhYear, setVinhDanhYear] = useState(() => new Date().getFullYear());
-  // Năm dữ liệu quản lý: mặc định giữ nguyên snapshot hiện tại 2026;
-  // 2027 chỉ là không gian chuẩn bị cho kế hoạch/cơ cấu mới.
-  const [dataYear, setDataYear] = useState<2026 | 2027>(() =>
-    typeof window !== 'undefined' && Number(new URLSearchParams(window.location.search).get('year')) === 2027 ? 2027 : 2026
-  );
+  // Năm dữ liệu quản lý: mặc định năm hiện tại; chọn năm cũ để xem đúng
+  // bộ khung (cơ cấu, kế hoạch, cách tính) đã lưu cho năm đó.
+  const [dataYear, setDataYear] = useState<number>(() => readYearFromLocation());
+  const currentBusinessYear = getCurrentBusinessYear();
   const [vinhDanhFromMonth, setVinhDanhFromMonth] = useState('01');
   const [vinhDanhToMonth, setVinhDanhToMonth] = useState('06');
   // Buộc các điều kiện dựa theo thời gian (TVVm, tháng/quý hiện hành...) được
@@ -2231,7 +2231,7 @@ export default function QuanLyPage() {
     }
   }, []); // STABLE - no dependency on onlineSettings
 
-  const yearSettingKey = useCallback((key: string) => dataYear === 2026 ? key : `nmc-year-${dataYear}:${key}`, [dataYear]);
+  const yearSettingKey = useCallback((key: string) => yearScopedSettingKey(dataYear, key), [dataYear]);
   const getPlanSetting = useCallback((key: string) => onlineSettings[yearSettingKey(key)] || '', [onlineSettings, yearSettingKey]);
   const savePlanSetting = useCallback((key: string, value: string) => saveSetting(yearSettingKey(key), value), [saveSetting, yearSettingKey]);
 
@@ -3060,7 +3060,7 @@ export default function QuanLyPage() {
     // trước đây iframe vừa khởi tạo context vừa chạy batch fetch riêng, làm
     // bốn nút trên KPI phải chờ các request trùng nhau và request chậm nhất.
     const openedFromKpi = isKpiViewerRequest();
-    if (openedFromKpi && dataYear === 2026) return;
+    if (openedFromKpi && dataYear === currentBusinessYear) return;
     void Promise.all([fetchAllData(), fetchLeaders(), fetchRevenue(), fetchContracts(), fetchStaff(), fetchRecruiters(), fetchTuyenNgang(), fetchPhong(), fetchAD(), fetchBanNhom(), fetchTvvStruct()]);
   }, [dataYear, fetchAllData, fetchLeaders, fetchRevenue, fetchContracts, fetchStaff, fetchRecruiters, fetchTuyenNgang, fetchPhong, fetchAD, fetchBanNhom, fetchTvvStruct]);
 
@@ -3070,7 +3070,7 @@ export default function QuanLyPage() {
   const { data: appData, dataVersion: appDataVersion, isLoading: appDataLoading, isReady: appDataReady, isReloading: appDataReloading, reload: reloadAppData } = useAppData();
   const lastSyncedVersion = useRef<number>(-1);
   useEffect(() => {
-    if (dataYear !== 2026) return;
+    if (dataYear !== currentBusinessYear) return;
     if (appDataVersion <= lastSyncedVersion.current) {
       if (appDataReady) setSheetLoadCompleted(true);
       return;
@@ -3110,7 +3110,7 @@ export default function QuanLyPage() {
     // the shared dataset. Mark this initial preload complete so the parent loader
     // can dismiss only after the data has been synced into local state and rendered.
     setSheetLoadCompleted(appDataReady);
-  }, [appData, appDataVersion, appDataReady, dataYear]);
+  }, [appData, appDataVersion, appDataReady, dataYear, currentBusinessYear]);
 
   const loadSheet = useCallback((sheet: SheetKey, _force = false) => {
     const openedFromKpi = isKpiViewerRequest();
@@ -3969,7 +3969,7 @@ export default function QuanLyPage() {
   // Computed values from Contract data (file doanh thu năm)
   // Use current year contracts for all calculations
   const currentYear = dataYear;
-  const activityRoundThreshold = dataYear === 2027 ? 5_000_000 : 3_000_000;
+  const activityRoundThreshold = getActivityRoundThreshold(dataYear);
   const yearContracts = contracts.filter(c => {
     const d = getDoanhSoMonth(c);
     return !isNaN(d.getTime()) && d.getFullYear() === currentYear;
@@ -12889,8 +12889,8 @@ export default function QuanLyPage() {
               <select
                 value={dataYear}
                 onChange={(event) => {
-                  const nextYear = Number(event.target.value) === 2027 ? 2027 : 2026;
-                  setDataYear(nextYear as 2026 | 2027);
+                  const nextYear = resolveDataYear(event.target.value);
+                  setDataYear(nextYear);
                   const url = new URL(window.location.href);
                   url.searchParams.set('year', String(nextYear));
                   window.history.replaceState({}, '', url.toString());
@@ -12899,8 +12899,11 @@ export default function QuanLyPage() {
                 className="h-7 rounded border border-emerald-400/50 bg-slate-900/80 px-1.5 text-[10px] font-extrabold text-emerald-100"
                 aria-label="Năm dữ liệu"
               >
-                <option value="2026">2026 — Hiện tại</option>
-                <option value="2027">2027 — Chuẩn bị</option>
+                {getDataYearOptions().map(year => (
+                  <option key={year} value={year}>
+                    {year}{year === currentBusinessYear ? " — Hiện tại" : year > currentBusinessYear ? " — Chuẩn bị" : ""}
+                  </option>
+                ))}
               </select>
             </label>
           )}

@@ -1,9 +1,10 @@
+import { resolveDataYear } from "@/lib/business-year";
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 
 export async function GET(request: NextRequest) {
   try {
-    const year = Number(request.nextUrl.searchParams.get('year')) === 2027 ? 2027 : 2026;
+    const year = resolveDataYear(request.nextUrl.searchParams.get('year'));
     const leaders = await db.leaderInfo.findMany({ where: { year }, orderBy: { agentName: 'asc' } });
     return NextResponse.json(leaders);
   } catch (error) {
@@ -15,7 +16,7 @@ export async function GET(request: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const year = Number(req.nextUrl.searchParams.get('year') || body?.year) === 2027 ? 2027 : 2026;
+    const year = resolveDataYear(req.nextUrl.searchParams.get('year') || body?.year);
 
     // Bulk import mode (array of leaders)
     if (Array.isArray(body)) {

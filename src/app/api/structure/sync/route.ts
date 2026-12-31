@@ -3,6 +3,7 @@ import { isAuthorizedDataHubRequest, isDataHubImport } from '@/lib/data-hub-auth
 import { NextRequest, NextResponse } from 'next/server';
 import { getSyncSource } from '@/lib/sync-source';
 import { planApm01GroupSync } from '@/lib/apm01-group-sync';
+import { resolveDataYear } from '@/lib/business-year';
 
 type Collection = 'tvv' | 'leaders' | 'recruiters' | 'clb-members' | 'tuyen-ngang';
 type Row = Record<string, unknown>;
@@ -53,6 +54,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Data Hub đã tắt vì Google Sheets đang là nguồn đồng bộ' }, { status: 409 });
     }
 
+    // Data Hub ghi vào khung của năm hiện tại (hoặc năm được chỉ định).
+    // Chỉ thay thế bản ghi của đúng năm đó để giữ nguyên khung các năm trước.
+    const year = resolveDataYear(request.nextUrl.searchParams.get('year') || body?.year);
     const collection = body?.collection as Collection;
     const sourceRows = Array.isArray(body?.rows) ? body.rows.filter((row: unknown): row is Row => !!row && typeof row === 'object') : [];
     if (!collections.has(collection)) return NextResponse.json({ error: 'Danh sách không hợp lệ' }, { status: 400 });
@@ -68,18 +72,18 @@ export async function POST(request: NextRequest) {
         .filter(row => row.agentCode && row.agentName);
       if (!rows.length) return NextResponse.json({ error: 'Không có TVV hợp lệ' }, { status: 400 });
       assertNoDuplicate(rows);
-      const dbRows = rows.map(({ ghiChu: _ghiChu, ...row }) => row);
+      const dbRows = rows.map(({ ghiChu: _ghiChu, ...row }) => ({ ...row, year }));
       const groupResult = await db.$transaction(async tx => {
         const [ads, existingGroups] = await Promise.all([
-          tx.aD.findMany({ select: { maAD: true } }),
-          tx.banNhom.findMany({ select: { id: true, maBanNhom: true, tenBanNhom: true, maAD: true } }),
+          tx.aD.findMany({ where: { year }, select: { maAD: true } }),
+          tx.banNhom.findMany({ where: { year }, select: { id: true, maBanNhom: true, tenBanNhom: true, maAD: true } }),
         ]);
         const plan = planApm01GroupSync(sourceRows, ads, existingGroups);
 
         // Validate every group/AD relationship before replacing the TVV snapshot.
-        await tx.tVVStruct.deleteMany({});
+        await tx.tVVStruct.deleteMany({ where: { year } });
         await tx.tVVStruct.createMany({ data: dbRows });
-        if (plan.create.length) await tx.banNhom.createMany({ data: plan.create });
+        if (plan.create.length) await tx.banNhom.createMany({ data: plan.create.map(group => ({ ...group, year })) });
         for (const group of plan.update) {
           await tx.banNhom.update({
             where: { id: group.id },
@@ -95,7 +99,7 @@ export async function POST(request: NextRequest) {
       // APM01/Data Hub là nguồn chuẩn cho thông tin nhân sự, KHÔNG phải nguồn
       // của "ĐÁNH DẤU 2003". Giá trị này được lưu theo Mã TVV trong Setting
       // và hiển thị cùng bản ghi qua /api/structure/tvv; đồng bộ sẽ giữ nguyên.
-      return NextResponse.json({ collection, count: rows.length, ...groupResult });
+      return NextResponse.json({ collection, year, count: rows.length, ...groupResult });
     }
 
     if (collection === 'leaders') {
@@ -106,8 +110,8 @@ export async function POST(request: NextRequest) {
       })).filter(row => row.agentCode && row.agentName);
       if (!rows.length) return NextResponse.json({ error: 'Không có lãnh đạo hợp lệ' }, { status: 400 });
       assertNoDuplicate(rows);
-      await db.$transaction([db.leaderInfo.deleteMany({}), db.leaderInfo.createMany({ data: rows })]);
-      return NextResponse.json({ collection, count: rows.length });
+      await db.$transaction([db.leaderInfo.deleteMany({ where: { year } }), db.leaderInfo.createMany({ data: rows.map(row => ({ ...row, year })) })]);
+      return NextResponse.json({ collection, year, count: rows.length });
     }
 
     if (collection === 'recruiters') {
@@ -117,8 +121,8 @@ export async function POST(request: NextRequest) {
       })).filter(row => row.agentCode && row.agentName);
       if (!rows.length) return NextResponse.json({ error: 'Không có NTD hợp lệ' }, { status: 400 });
       assertNoDuplicate(rows);
-      await db.$transaction([db.recruiter.deleteMany({}), db.recruiter.createMany({ data: rows })]);
-      return NextResponse.json({ collection, count: rows.length });
+      await db.$transaction([db.recruiter.deleteMany({ where: { year } }), db.recruiter.createMany({ data: rows.map(row => ({ ...row, year })) })]);
+      return NextResponse.json({ collection, year, count: rows.length });
     }
 
     if (collection === 'clb-members') {
@@ -128,7 +132,7 @@ export async function POST(request: NextRequest) {
       })).filter(row => row.agentCode && row.agentName);
       if (!rows.length) return NextResponse.json({ error: 'Không có thành viên CLB hợp lệ' }, { status: 400 });
       await db.$transaction([db.clbMember.deleteMany({}), db.clbMember.createMany({ data: rows })]);
-      return NextResponse.json({ collection, count: rows.length });
+      return NextResponse.json({ collection, year, count: rows.length });
     }
 
     const rows = sourceRows.map(row => ({
@@ -138,8 +142,8 @@ export async function POST(request: NextRequest) {
     })).filter(row => row.agentCode && row.agentName);
     if (!rows.length) return NextResponse.json({ error: 'Không có TTN tuyển ngang hợp lệ' }, { status: 400 });
     assertNoDuplicate(rows);
-    await db.$transaction([db.tuyenNgang.deleteMany({}), db.tuyenNgang.createMany({ data: rows })]);
-    return NextResponse.json({ collection, count: rows.length });
+    await db.$transaction([db.tuyenNgang.deleteMany({ where: { year } }), db.tuyenNgang.createMany({ data: rows.map(row => ({ ...row, year })) })]);
+    return NextResponse.json({ collection, year, count: rows.length });
   } catch (error) {
     console.error('POST /api/structure/sync error:', error);
     return NextResponse.json({ error: error instanceof Error ? error.message : 'Không thể đồng bộ cấu trúc' }, { status: 500 });

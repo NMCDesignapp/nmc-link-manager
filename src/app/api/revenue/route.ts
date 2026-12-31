@@ -1,3 +1,4 @@
+import { resolveDataYear } from "@/lib/business-year";
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 
@@ -5,7 +6,7 @@ export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
     const month = searchParams.get('month');
-    const year = Number(searchParams.get('year')) === 2027 ? 2027 : 2026;
+    const year = resolveDataYear(searchParams.get('year'));
     const where: any = { year };
     if (month) where.month = month;
     const revenue = await db.monthlyRevenue.findMany({
@@ -22,7 +23,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const year = Number(req.nextUrl.searchParams.get('year') || body?.year) === 2027 ? 2027 : 2026;
+    const year = resolveDataYear(req.nextUrl.searchParams.get('year') || body?.year);
 
     // Support bulk create with members array (per-month replace mode)
     // Chỉ xóa dữ liệu của tháng đang import, giữ nguyên các tháng khác
