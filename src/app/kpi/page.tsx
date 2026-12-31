@@ -6447,12 +6447,20 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
         // Find contracts for this AD — match by normalized name (both adKey and resolved full name)
         // Contracts' ad field stores FULL name (e.g. "Trương Quốc Uy"), adKey may be short ("AD Uy")
         const adContracts = periodContracts.filter(c => {
-          // Nguồn chuẩn là Mã Ban/Nhóm → AD. Dữ liệu import có thể có AD = '#N/A',
-          // nhưng maNhom vẫn hợp lệ; nếu chỉ so tên AD, các hợp đồng này bị rơi khỏi KPI.
-          const groupCode = String(c.maBanNhom || c.maNhom || '').trim();
-          if (groupCode && bnToAdMap.get(groupCode)?.maAD === adStruct.maAD) return true;
+          // Mã Ban/Nhóm là khóa phân bổ chuẩn và có độ ưu tiên tuyệt đối.
+          // Nếu hợp đồng có mã nhóm hợp lệ, chỉ AD được ánh xạ từ mã đó mới được nhận HĐ.
+          // Không được fallback sang tên AD khi mã nhóm đang chỉ tới AD khác,
+          // vì tên AD cũ/sai có thể làm một HĐ bị cộng cho nhiều AD.
+          const groupCodes = [c.maBanNhom, c.maNhom]
+            .map(value => String(value || '').trim())
+            .filter(Boolean);
+          const mappedGroup = groupCodes
+            .map(code => bnToAdMap.get(code))
+            .find(Boolean);
+          if (mappedGroup) return mappedGroup.maAD === adStruct.maAD;
+          if (groupCodes.length > 0) return false;
 
-          // Fallback cho dữ liệu cũ không có mã nhóm.
+          // Chỉ dùng tên AD làm fallback cho dữ liệu legacy hoàn toàn không có mã nhóm.
           const cAdNorm = normKey(c.ad || '');
           if (!cAdNorm) return false;
           return cAdNorm === adNormKey || cAdNorm.includes(adNormKey) || adNormKey.includes(cAdNorm)
