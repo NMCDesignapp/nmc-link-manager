@@ -422,10 +422,17 @@
 
   const measureNaturalRows = (table, force) => {
     if (isMirrorTable(table) || (!force && measuredTables.has(table))) return;
-    const rows = Array.from(table.tBodies || [])
-      .flatMap((tbody) => Array.from(tbody.rows))
-      .filter((row) => row.cells.length > 1 && row.getBoundingClientRect().height > 0)
-      .slice(0, 30);
+    // Bound layout reads before measuring: large tables previously measured
+    // every row just to discard everything after the first thirty samples.
+    const rows = [];
+    let inspected = 0;
+    for (const tbody of table.tBodies || []) {
+      for (const row of tbody.rows) {
+        if (++inspected > 60 || rows.length >= 30) break;
+        if (row.cells.length > 1 && row.getBoundingClientRect().height > 0) rows.push(row);
+      }
+      if (inspected > 60 || rows.length >= 30) break;
+    }
     if (!rows.length) return;
 
     const heights = rows.map((row) => row.getBoundingClientRect().height).filter((height) => height >= 18 && height <= 80);

@@ -189,7 +189,7 @@ export function CLBTitleAssessmentSection({ year, month, refreshToken, program }
 
       {detailOpen ? (
         <div className="fixed inset-0 z-[120] flex items-center justify-center bg-[#0F172A] p-2 sm:p-4">
-          <div className="flex h-[84vh] w-full max-w-[1420px] flex-col bg-[#F8FAFC] shadow-2xl">
+          <div data-nmc-ui-detail="club" className="flex h-[84vh] w-full max-w-[1420px] flex-col bg-[#F8FAFC] shadow-2xl">
             <div className="flex items-center justify-between bg-[#0F766E] px-3 py-2 text-white">
               <div>
                 <div className="text-sm font-black uppercase">{meta.title}</div>

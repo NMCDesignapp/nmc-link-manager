@@ -41,7 +41,7 @@
 3. **Lịch độc lập:** `calendarYear` riêng với năm KPI; đổi năm lịch không sửa URL/bộ lọc doanh số. Tải, tạo mới, số ngày và thứ trong lịch dùng năm lịch. Chặn response năm/tháng cũ ghi đè khi chuyển lịch nhanh.
 4. **Tám nút KPI:** sáu nút chức năng dùng sáu màu đặc riêng; hai nút Tiến độ khu vực / Kế hoạch khung dùng xanh trời / xanh ngọc sáng, chữ tối. Áp dụng cả desktop và mobile. Không nhập lại thay đổi bộ lọc từ PR #301 chưa merge.
 
-**Lưu ý chương trình cũ/khóa:** việc diễn giải ngưỡng 3 → 5 thay đổi kết quả tính lại khi mở, không cập nhật hàng loạt DB hoặc chụp lại snapshot. Nếu cần giữ nguyên tuyệt đối thưởng lịch sử theo ngưỡng cũ, cần thống nhất thêm mốc hiệu lực / phiên bản quy tắc trước khi đưa bản sửa lên production.
+**Đã được người dùng xác nhận:** áp dụng ngưỡng 5 triệu trên trang Thi đua, không cần bảo toàn ngưỡng 3 triệu cho chương trình cũ. Diễn giải 3 → 5 khi tính lại; không cập nhật hàng loạt DB hoặc chụp lại snapshot. HĐ chuẩn giữ nguyên.
 
 ## Phạm vi kiểm chứng đã thực hiện
 
@@ -76,6 +76,6 @@
 ## Trường hợp nghiệp vụ còn cần xác nhận
 
 - Tuổi nghề TVVm/TVV90 hiện lấy **ngày đang xem**, không phải ngày cuối kỳ thi đua. Chương trình lịch sử/khóa có thể thay kết quả theo thời gian; chưa có yêu cầu rõ mốc tuổi nghề cần dùng.
-- Ngưỡng 5 triệu có hồi tố toàn bộ chương trình cũ/khóa hay chỉ áp dụng từ mốc mới? Bản sửa hiện diễn giải ngưỡng cũ 3 triệu thành 5 triệu; không thay ngưỡng tùy chỉnh khác.
+- Ngưỡng 5 triệu: đã chốt áp dụng cho Thi đua, không cần giới hạn từ năm 2027; không thay ngưỡng tùy chỉnh khác.
 - Chưa đối chiếu dữ liệu khách hàng, file Excel thật, thưởng đã duyệt hoặc tình trạng Data Hub local. Các kiểm thử tổng hợp không bảo đảm toàn bộ kết quả production.
-- Kiểm tra giao diện bằng trình duyệt Preview đang bị giới hạn quyền truy cập; không có xác minh trực quan hoặc ảnh chụp để khẳng định responsive đã đúng.
+- Cập nhật kiểm tra UI: đã mở được Preview sau phê duyệt quyền deployment, nhưng dừng ở loader vì log xác nhận `POSTGRES_PRISMA_URL` rỗng. Chưa xác minh responsive/nút/bảng; xem `KPI_UI_STANDARDIZATION.md`.

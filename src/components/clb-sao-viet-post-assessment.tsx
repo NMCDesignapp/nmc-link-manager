@@ -369,7 +369,7 @@ export function CLBPostAssessmentMembers({ year, month, refreshToken }: Props) {
 
       {detailOpen && data ? (
         <div className="fixed inset-0 z-[150] flex items-center justify-center bg-[#020706] p-2 sm:p-4">
-          <div className="flex h-[84vh] w-[min(97vw,1180px)] flex-col overflow-hidden border border-[#78998d] bg-white">
+          <div data-nmc-ui-detail="club" className="flex h-[84vh] w-[min(97vw,1180px)] flex-col overflow-hidden border border-[#78998d] bg-white">
             <div className="flex flex-col gap-2 border-b border-[#78998d] bg-[#eef4f0] px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h3 className="text-sm font-black text-[#174c37]">DS THÀNH VIÊN CLB SAO VIỆT SAU ĐỢT XÉT {data.assessment.label}</h3>

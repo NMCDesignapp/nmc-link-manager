@@ -141,3 +141,76 @@ body :is(.policy-detail-table-wrapper, .saoviet-detail-table-wrapper, .clbsv-det
   box-shadow: inset 3px 0 0 #22955b, inset 0 1px 0 #8ed5a7, inset 0 -1px 0 #8ed5a7 !important;
 }
 
+
+/* Shared detail system: policy, contests and Sao Viet use one readable scale.
+   Preserve rank/achievement/negative colors and multi-row sticky geometry. */
+:root {
+  --nmc-ui-font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --nmc-ui-radius: 10px;
+  --nmc-ui-line: #cbd5e1;
+  --nmc-ui-focus: #0284c7;
+}
+body [data-nmc-kpi-detail-shell],
+body .contest-result-dialog,
+body .contest-result-embed {
+  font-family: var(--nmc-ui-font);
+  min-width: 0;
+}
+body :is(.policy-detail-table-wrapper, .saoviet-detail-table-wrapper, .clbsv-detail-table-wrapper, .contest-result-table-wrapper, #result-table-container) {
+  border-radius: var(--nmc-ui-radius);
+  border-color: var(--nmc-ui-line);
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+}
+html body table.nmc-kpi-v21-table {
+  font-family: var(--nmc-ui-font) !important;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+html body table.nmc-kpi-v21-table :is(th, td) {
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+}
+/* Controls outside the cells only: don't restyle badges or export artwork. */
+body [data-nmc-kpi-detail-shell] :is(input[type='text'], input[type='search'], select),
+body .nmc-desktop-detail-filters button {
+  border-radius: 6px;
+  min-height: 32px;
+}
+body [data-nmc-kpi-detail-shell] :is(button, input, select):focus-visible,
+body .contest-result-dialog :is(button, input, select):focus-visible {
+  outline: 2px solid var(--nmc-ui-focus);
+  outline-offset: 2px;
+}
+@media (max-width: 767px) {
+  html body table.nmc-kpi-v21-table :is(th, td) { font-size: 11px !important; }
+  body [data-nmc-kpi-detail-shell] :is(input[type='text'], input[type='search'], select) { min-height: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body [data-nmc-kpi-detail-shell] *,
+  body .contest-result-dialog * { scroll-behavior: auto !important; transition: none !important; }
+}
+
+/* Standalone club detail dialogs share typography/spacing with KPI sheets,
+   without running legacy table reclassification on their bespoke rank columns. */
+body [data-nmc-ui-detail='club'] {
+  font-family: var(--nmc-ui-font);
+  border-radius: var(--nmc-ui-radius);
+  height: 84dvh;
+  max-height: calc(100dvh - 24px);
+  min-width: 0;
+}
+body [data-nmc-ui-detail='club'] table {
+  font-family: var(--nmc-ui-font);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+body [data-nmc-ui-detail='club'] table :is(th, td) { font-size: 12px; }
+body [data-nmc-ui-detail='club'] :is(button, input, select):focus-visible {
+  outline: 2px solid var(--nmc-ui-focus);
+  outline-offset: 2px;
+}
+@media (max-width: 767px) {
+  body [data-nmc-ui-detail='club'] table :is(th, td) { font-size: 11px; }
+  body [data-nmc-ui-detail='club'] { max-height: calc(100dvh - 16px); }
+}

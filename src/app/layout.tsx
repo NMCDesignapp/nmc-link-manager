@@ -66,7 +66,7 @@ export default function RootLayout({
         <link rel="stylesheet" href="/main-management-mobile-fixes-v1.css?v=20260903-1" />
         <link rel="stylesheet" href="/kpi-embedded-detail-tables-v1.css?v=20260829-5" />
         <link rel="stylesheet" href="/kpi-embedded-fullbleed-v1.css?v=20260830-1" />
-        <link rel="stylesheet" href="/kpi-embedded-header-v1.css?v=20261228-1" />
+        <link rel="stylesheet" href="/kpi-embedded-header-v1.css?v=20261231-1" />
         <link rel="stylesheet" href="/kpi-table-zebra-soft-v1.css?v=20260829-1" />
         <link rel="stylesheet" href="/kpi-embedded-sync-inline-v1.css?v=20260829-1" />
         <link rel="stylesheet" href="/kpi-native-sticky-v1.css?v=20260904-1" />
@@ -85,8 +85,8 @@ export default function RootLayout({
         <link rel="stylesheet" href="/kpi-table-global-polish-v24.css?v=20260909-2" />
         <link rel="stylesheet" href="/kpi-rank-column-contrast-v25.css?v=20260909-1" />
         <link rel="stylesheet" href="/kpi-rank-header-structure-v26.css?v=20260909-1" />
-        <link rel="stylesheet" href="/kpi-table-runtime-v27.css?v=20261102-2" />
-        <script src="/kpi-table-runtime-v27.js?v=20260928-1" defer></script>
+        <link rel="stylesheet" href="/kpi-table-runtime-v27.css?v=20261231-1" />
+        <script src="/kpi-table-runtime-v27.js?v=20261231-1" defer></script>
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="mobile-web-app-capable" content="yes" />
