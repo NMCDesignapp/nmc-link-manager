@@ -6,9 +6,13 @@ import { db } from '@/lib/db';
 // Data Hub đã gắn tháng theo Sheet Doanhso hoặc Sheet 4 Tạm thu.
 // Chỉ nguồn cũ không có marker mới fallback Ngày PH rồi Ngày HL.
 // Group by: month + maNhom + agentCode → tổng IP, AFYP, SL HĐ, lượt HĐ
-export async function POST() {
+export async function POST(req: Request) {
   try {
+    const requestUrl = new URL(req.url);
+    const requestedYear = Number(requestUrl.searchParams.get('year'));
+    const year = requestedYear === 2027 ? 2027 : 2026;
     const allContracts = await db.contract.findMany({
+      where: { year },
       select: {
         effectiveDate: true,
         issueDate: true,
@@ -95,13 +99,14 @@ export async function POST() {
     // Xóa dữ liệu doanh thu cũ của các tháng đã tính (replace months)
     if (monthsInData.length > 0) {
       await db.monthlyRevenue.deleteMany({
-        where: { month: { in: monthsInData } }
+        where: { year, month: { in: monthsInData } }
       });
     }
 
     // Insert dữ liệu mới
     const result = await db.monthlyRevenue.createMany({
       data: revenueRows.map(r => ({
+        year,
         month: r.month,
         maNhom: r.maNhom,
         nhom: r.nhom,

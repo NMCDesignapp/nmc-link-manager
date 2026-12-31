@@ -3969,6 +3969,7 @@ export default function QuanLyPage() {
   // Computed values from Contract data (file doanh thu năm)
   // Use current year contracts for all calculations
   const currentYear = dataYear;
+  const activityRoundThreshold = dataYear === 2027 ? 5_000_000 : 3_000_000;
   const yearContracts = contracts.filter(c => {
     const d = getDoanhSoMonth(c);
     return !isNaN(d.getTime()) && d.getFullYear() === currentYear;
@@ -4001,7 +4002,7 @@ export default function QuanLyPage() {
   // Trước đây dùng tinhLuot3tr (field cố định trong DB, đã pre-compute với ngưỡng 3M
   // khi import Excel) — nhưng field này không đổi khi user chọn thời gian khác → Lượt HĐ
   // không tính theo thời gian → ĐLHĐ sai. Dùng pdt10DT đảm bảo lọc động theo periodContracts.
-  const luotHoatDong = periodContracts.filter(c => c.tinhLuot3tr >= 3000000).length;
+  const luotHoatDong = periodContracts.filter(c => c.tinhLuot3tr >= activityRoundThreshold).length;
   // Lượt HĐ chuẩn = đếm số dòng hợp đồng có pdt10DT (IP) >= 12,000,000
   const luotHDChuan = periodContracts.filter(c => c.tinhLuot3tr >= 12000000).length;
 
@@ -9410,7 +9411,7 @@ export default function QuanLyPage() {
     // AFYP TVVm: lấy trực tiếp Ngày BĐLV + Ngày hiệu lực trên từng dòng doanh số.
     // Cả năm dùng cùng quy tắc trên toàn bộ hợp đồng của 12 tháng đã lọc ở trên.
     const tongAFYPTVVm = calculateRevenueTVVmAFYP(sortedContracts);
-    const luotHoatDong = sortedContracts.filter(c => c.tinhLuot3tr >= 3000000).length;
+    const luotHoatDong = sortedContracts.filter(c => c.tinhLuot3tr >= activityRoundThreshold).length;
     const luotChuan = sortedContracts.filter(c => c.tinhLuot3tr >= 12000000).length;
     // SL tuyển dụng trong tháng/năm (từ cấu trúc TVV)
     const slTuyenDungPeriod = revenueSub === 'all'
@@ -9598,7 +9599,7 @@ export default function QuanLyPage() {
                 <div><span className="text-white/50">Ngày PH:</span> <span className="text-white/70">{formatDateDisplay(c.issueDate)}</span></div>
                 <div><span className="text-white/50">PĐT+10%:</span> <span className="text-amber-300 font-mono">{c.pdt10DT > 0 ? formatNumber(c.pdt10DT) : '—'}</span></div>
                 <div><span className="text-white/50">AFYP:</span> <span className="text-amber-300 font-mono">{c.afyp > 0 ? formatNumber(c.afyp) : '—'}</span></div>
-                <div><span className="text-white/50">Tính lượt 3 tr:</span> <span className={`font-mono ${c.tinhLuot3tr >= 3000000 ? 'text-emerald-300' : 'text-gray-500'}`}>{c.tinhLuot3tr > 0 ? formatNumber(c.tinhLuot3tr) : '—'}</span></div>
+                <div><span className="text-white/50">Tính lượt:</span> <span className={`font-mono ${c.tinhLuot3tr >= activityRoundThreshold ? 'text-emerald-300' : 'text-gray-500'}`}>{c.tinhLuot3tr > 0 ? formatNumber(c.tinhLuot3tr) : '—'}</span></div>
                 <div><span className="text-white/50">Mã ĐL TD:</span> <span className="text-white/70 font-mono">{c.maDaiLyTD || '—'}</span></div>
               </div>
             </div>

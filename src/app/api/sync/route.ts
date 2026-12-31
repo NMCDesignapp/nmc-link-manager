@@ -5,6 +5,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { isAuthorizedDataHubRequest, isDataHubImport, isGoogleSyncImport } from '@/lib/data-hub-auth';
 import { parseBusinessNumber } from '@/lib/parse-business-number';
 import { getSyncSource } from '@/lib/sync-source';
+import { buildRevenueStructureLookup, enrichRevenueRowFromStructure } from '@/lib/revenue-structure-enrichment';
 
 // Parse date string (supports dd/mm/yyyy, yyyy-mm-dd, ISO) - UTC safe
 function parseDate(dateStr: string): Date | null {
@@ -188,6 +189,14 @@ export async function POST(request: NextRequest) {
         const authoritativeReplacement = carryoverOnly || replaceDataHubCurrentRevenueMonth || replacementRevenueMonths.length > 0;
         const contractsToCreate: any[] = [];
         let currentMonthWindow: ReturnType<typeof getCurrentBangkokMonth> | null = null;
+        const revenueStructureLookup = fromDataHub
+          ? buildRevenueStructureLookup(
+            await db.tVVStruct.findMany({ select: { agentCode: true, agentName: true, maBanNhom: true, chucVu: true, ngayBatDau: true, maTVVTuyendung: true } }),
+            await db.banNhom.findMany({ select: { maBanNhom: true, tenBanNhom: true, maAD: true } }),
+            await db.aD.findMany({ select: { maAD: true, tenAD: true, maPhong: true } }),
+            await db.phong.findMany({ select: { maPhong: true, tenPhong: true } }),
+          )
+          : new Map();
 
         // contractNumber nullability is a schema concern handled by migrations.
         // Never execute ALTER TABLE from a serverless runtime request.
@@ -253,14 +262,14 @@ export async function POST(request: NextRequest) {
           await Promise.all(batch.map(async ({ row, index }) => {
           // Đọc theo tên header — hỗ trợ nhiều tên khác nhau
           const agentCode = getVal(row, 'Mã ĐL', 'Mã đại lý', 'Mã số', 'agentCode');
-          const agentName = getVal(row, 'Tên', 'Họ tên', 'Tên TVV', 'agentName');
-          const position = getVal(row, 'Chức vụ', 'position');
-          const ban = getVal(row, 'Ban', 'ban');
-          const nhom = getVal(row, 'Nhóm', 'nhom');
-          const maNhom = getVal(row, 'Mã Ban/Nhóm', 'Mã nhóm', 'maNhom');
+          let agentName = getVal(row, 'Tên', 'Họ tên', 'Tên TVV', 'agentName');
+          let position = getVal(row, 'Chức vụ', 'position');
+          let ban = getVal(row, 'Ban', 'ban');
+          let nhom = getVal(row, 'Nhóm', 'nhom');
+          let maNhom = getVal(row, 'Mã Ban/Nhóm', 'Mã nhóm', 'maNhom');
           const maTruongBan = getVal(row, 'Mã trưởng ban', 'Mã Trưởng Ban', 'maTruongBan');
           const leaderAgentCode = getVal(row, 'Mã trưởng Ban/Nhóm', 'leaderAgentCode');
-          const startDateStr = getVal(row, 'Ngày bắt đầu làm việc', 'Ngày bắt đầu', 'Ngày BĐLV', 'startDate');
+          let startDateStr = getVal(row, 'Ngày bắt đầu làm việc', 'Ngày bắt đầu', 'Ngày BĐLV', 'startDate');
           const contractNumber = getVal(row, 'Số hợp đồng', 'Số HĐ', 'contractNumber');
           const effectiveDateStr = getVal(row, 'Ngày hiệu lực', 'Ngày HL', 'effectiveDate');
           const issueDateStr = getVal(row, 'Ngày phát hành', 'Ngày PH', 'Ngày cấp', 'issueDate');
@@ -273,7 +282,7 @@ export async function POST(request: NextRequest) {
           const phiDongThemStr = getVal(row, 'PHÍ ĐÓNG THÊM', 'Phí đóng thêm', 'phiDongThem');
           const afypChuaTru10DTStr = getVal(row, 'AFYP chưa trừ 10% ĐT', 'afypChuaTru10DT');
           const afypStr = getVal(row, 'AFYP', 'afyp');
-          const ad = getVal(row, 'AD', 'ad');
+          let ad = getVal(row, 'AD', 'ad');
           const nhom2 = getVal(row, 'NHÓM', 'Nhóm 2', 'nhom2');
           const ngayBatDauLamViec2Str = getVal(row, 'NGÀY BẮT ĐẦU LÀM VIỆC', 'Ngày BĐLV 2', 'ngayBatDauLamViec2');
           const thangTDStr = getVal(row, 'THÁNG TD', 'thangTD');
@@ -281,11 +290,29 @@ export async function POST(request: NextRequest) {
           const thangHLStr = getVal(row, 'THÁNG HL', 'thangHL');
           // Cột "TÍNH LƯỢT 3 tr" — cột duy nhất trong file user
           const tinhLuot3trStr = getVal(row, 'TÍNH LƯỢT 3 tr', 'TÍNH LƯỢT 3TR', 'TÍNH LƯỢT 3tr', 'Tính lượt 3tr', 'Tính lượt 3 tr', 'tinhLuot3tr');
-          const maDaiLyTD = getVal(row, 'MÃ ĐL TD', 'Mã đại lý tuyển dụng', 'Mã NTD', 'MÃ ĐLTD', 'maDaiLyTD');
+          let maDaiLyTD = getVal(row, 'MÃ ĐL TD', 'Mã đại lý tuyển dụng', 'Mã NTD', 'MÃ ĐLTD', 'maDaiLyTD');
           const danhDauTVV = getVal(row, 'ĐÁNH DẤU TVVm TUYỂN DỤNG QUÝ 1', 'danhDauTVV');
-          const chucVu2 = getVal(row, 'Chức vụ', 'Chức vụ 2', 'chucVu2');
-          const recruiterCode = getVal(row, 'Mã tuyển dụng', 'MÃ TUYỂN DỤNG', 'recruiterCode');
+          let chucVu2 = getVal(row, 'Chức vụ', 'Chức vụ 2', 'chucVu2');
+          let recruiterCode = getVal(row, 'Mã tuyển dụng', 'MÃ TUYỂN DỤNG', 'recruiterCode');
           const sttStr = getVal(row, 'STT', 'stt');
+
+          const structure = revenueStructureLookup.get(agentCode.trim().toUpperCase());
+          const enriched = enrichRevenueRowFromStructure({
+            agentCode, agentName, position, ban, nhom, maNhom, maBanNhom: '', ad,
+            recruiterCode, maDaiLyTD, chucVu2, startDate: startDateStr,
+            ngayBatDauLamViec: startDateStr,
+          }, structure);
+          agentName = String(enriched.agentName || '');
+          position = String(enriched.position || '');
+          ban = String(enriched.ban || '');
+          nhom = String(enriched.nhom || '');
+          maNhom = String(enriched.maNhom || '');
+          ad = String(enriched.ad || '');
+          maDaiLyTD = String(enriched.maDaiLyTD || '');
+          recruiterCode = String(enriched.recruiterCode || '');
+          chucVu2 = String(enriched.chucVu2 || '');
+          startDateStr = String(enriched.startDate || '');
+          const mappedMaBanNhom = String(enriched.maBanNhom || '');
 
           if (!authoritativeReplacement && !agentCode) return;
           if (!authoritativeReplacement && !effectiveDateStr) return;
@@ -314,10 +341,15 @@ export async function POST(request: NextRequest) {
 
           if (authoritativeReplacement) {
             contractsToCreate.push({
+              // Keep the imported contract in the selected business year.
+              // Contract.year defaults to 2026 in Prisma for legacy imports;
+              // omitting it would put the first 2027 Data Hub snapshot into
+              // the 2026 archive.
+              year: Number(currentMonth.slice(0, 4)) || new Date().getUTCFullYear(),
               stt: parseInt(sttStr) || 0,
               contractNumber: contractNumber || null,
               agentCode, agentName, position, ban, nhom, maNhom, leaderAgentCode,
-              maTruongBan, maBanNhom: '', maTruongBanNhom: '', maDL: '',
+              maTruongBan, maBanNhom: mappedMaBanNhom, maTruongBanNhom: '', maDL: '',
               ngayBatDauLamViec: startDate, recruiterCode: recruiterCode || '', startDate,
               effectiveDate, issueDate, contractStatus, pdt10DT: parseNumber(pdt10DTStr), fyp,
               nguonDuLieu: replaceDataHubCurrentRevenueMonth
@@ -366,7 +398,7 @@ export async function POST(request: NextRequest) {
                 stt: parseInt(sttStr) || 0,
                 contractNumber: finalContractNumber,
                 agentCode, agentName, position, ban, nhom, maNhom, leaderAgentCode,
-                maTruongBan, maBanNhom: '', maTruongBanNhom: '', maDL: '',
+                maTruongBan, maBanNhom: mappedMaBanNhom, maTruongBanNhom: '', maDL: '',
                 ngayBatDauLamViec: startDate,
                 recruiterCode: recruiterCode || '',
                 startDate,
@@ -430,7 +462,10 @@ export async function POST(request: NextRequest) {
             if (replaceDataHubCurrentRevenueMonth && currentMonthWindow) {
               const window = currentMonthWindow;
               const removed = await tx.contract.deleteMany({ where: { OR: [
-                { nguonDuLieu: { startsWith: TAMTHU_SOURCE_PREFIX } },
+                // Replace only the active Tamthu snapshot. A broad
+                // `NMC_TAMTHU:` delete would erase the frozen December 2026
+                // data as soon as the first 2027 snapshot is imported.
+                { nguonDuLieu: { startsWith: `${TAMTHU_SOURCE_PREFIX}${currentMonth}` } },
                 { AND: [
                   { nguonDuLieu: { not: { startsWith: DOANHSO_SOURCE_PREFIX } } },
                   { OR: [

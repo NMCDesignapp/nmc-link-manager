@@ -5598,6 +5598,10 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
     const requestedYear = Number(new URLSearchParams(window.location.search).get('year'));
     return requestedYear === 2027 ? 2027 : 2026;
   });
+  // The 2027 rule changes only the normal activity-round threshold.
+  // Keep the 2026 rule intact while allowing every KPI view to follow the
+  // selected data year instead of the browser's current calendar year.
+  const activityRoundThreshold = calYear === 2027 ? 5_000_000 : 3_000_000;
   const selectYear = useCallback((year: 2026 | 2027) => {
     setCalYear(year);
     const url = new URL(window.location.href);
@@ -6420,7 +6424,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
         if (bancaPaPhong) {
           bancaPaPhong.afyp += newContracts.reduce((s, c) => s + num(c.afyp), 0);
           bancaPaIpSum += newContracts.reduce((s, c) => s + num(c.pdt10DT), 0);
-          bancaPaPhong.lhd += newContracts.filter(c => num(c.tinhLuot3tr) >= 3000000).length;
+          bancaPaPhong.lhd += newContracts.filter(c => num(c.tinhLuot3tr) >= activityRoundThreshold).length;
           bancaPaPhong.hdChuan += newContracts.filter(c => num(c.tinhLuot3tr) >= 12000000).length;
           bancaPaPhong.td += tvvInPeriodByPhong.get(phongStruct.maPhong) || 0;
           bancaPaPhong.tyTrong = bancaPaPhong.afyp > 0 ? (bancaPaIpSum / bancaPaPhong.afyp * 100) : 0;
@@ -6469,7 +6473,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
 
         const afyp = adContracts.reduce((s, c) => s + num(c.afyp), 0);
         const ip = adContracts.reduce((s, c) => s + num(c.pdt10DT), 0);
-        const lhd = adContracts.filter(c => num(c.tinhLuot3tr) >= 3000000).length;
+        const lhd = adContracts.filter(c => num(c.tinhLuot3tr) >= activityRoundThreshold).length;
         const td = tvvInPeriodByAD.get(adStruct.maAD) || 0;
         const hdChuan = adContracts.filter(c => num(c.tinhLuot3tr) >= 12000000).length;
         const tyTrong = afyp > 0 ? (ip / afyp * 100) : 0;
@@ -6501,7 +6505,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
     // Không cộng tổng theo AD/phòng vì một HĐ có thể match nhiều nhãn AD.
     const totalAFYP = periodContracts.reduce((sum, c) => sum + num(c.afyp), 0);
     const totalKH = phongs.reduce((s, p) => s + p.kh, 0);
-    const totalLhd = periodContracts.filter(c => num(c.tinhLuot3tr) >= 3000000).length;
+    const totalLhd = periodContracts.filter(c => num(c.tinhLuot3tr) >= activityRoundThreshold).length;
     const totalTd = phongs.reduce((s, p) => s + p.td, 0);
     const totalHdChuan = periodContracts.filter(c => num(c.tinhLuot3tr) >= 12000000).length;
 
@@ -6651,7 +6655,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
       : getPeriodLabel(overviewPeriod);
     const popupYearContracts = rawData.contracts.filter(c => {
       const d = getDoanhSoMonth(c);
-      return !isNaN(d.getTime()) && d.getFullYear() === CUR_YEAR && popupMonths.includes(d.getMonth() + 1);
+      return !isNaN(d.getTime()) && d.getFullYear() === calYear && popupMonths.includes(d.getMonth() + 1);
     });
 
     // Contracts của nhóm đang chọn — match bằng maBanNhom || maNhom (đồng bộ với dashboard).
@@ -6663,7 +6667,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
 
     // Group metrics
     const afyp = finalContracts.reduce((s, c) => s + num(c.afyp), 0);
-    const lhd = finalContracts.filter(c => num(c.tinhLuot3tr) >= 3000000).length;
+    const lhd = finalContracts.filter(c => num(c.tinhLuot3tr) >= activityRoundThreshold).length;
     const hdChuan = finalContracts.filter(c => num(c.tinhLuot3tr) >= 12000000).length;
     const slHD = finalContracts.length;
     const nangSuat = lhd > 0 ? slHD / lhd : 0;
@@ -6771,7 +6775,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
       tvvTable,
       months37,
     };
-  }, [adPopup, adPopupNhom, dashboard, rawData, banNhomStructList, tvvStructList, onlineSettings, readYearPlanSetting, calYear, view, detailMonth, overviewPeriod]);
+  }, [adPopup, adPopupNhom, dashboard, rawData, banNhomStructList, tvvStructList, onlineSettings, readYearPlanSetting, activityRoundThreshold, calYear, view, detailMonth, overviewPeriod]);
 
 
   /* ============= BANCA-PA detail popup data ============= */
@@ -6825,7 +6829,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
       : getPeriodMonths(overviewPeriod);
     const popupYearContracts = rawData.contracts.filter(c => {
       const d = getDoanhSoMonth(c);
-      return !isNaN(d.getTime()) && d.getFullYear() === CUR_YEAR && popupMonths.includes(d.getMonth() + 1);
+      return !isNaN(d.getTime()) && d.getFullYear() === calYear && popupMonths.includes(d.getMonth() + 1);
     });
 
     const months37 = popupMonths;
@@ -6855,7 +6859,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
       months37,
       totalTvv: sortedTvv.length,
     };
-  }, [dashboard, rawData, tvvStructList, CUR_YEAR, view, detailMonth, overviewPeriod]);
+  }, [dashboard, rawData, tvvStructList, calYear, view, detailMonth, overviewPeriod]);
 
 
   /* Monthly AFYP chart data */
@@ -7032,7 +7036,17 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   /* Render helpers */
   const pct = dashboard ? (dashboard.total.kh ? (dashboard.total.afyp / dashboard.total.kh * 100) : 0) : 0;
   const cp = Math.min(pct, 100);
-  const currentMonthKey = `${CUR_YEAR}-${CUR_MONTH}`;
+  // The selected data year controls historical views. After the calendar
+  // rolls into 2027, viewing 2026 must still expose all twelve 2026 months.
+  const selectedMonthNumber = calYear === CUR_YEAR ? Number(CUR_MONTH) : 12;
+  const currentMonthKey = `${calYear}-${String(selectedMonthNumber).padStart(2, '0')}`;
+  useEffect(() => {
+    if (tamthuMonthKey !== 'carryover' && !tamthuMonthKey.startsWith(`${calYear}-`)) {
+      setTamthuMonthKey(currentMonthKey);
+      setTamthuNhomFilter('');
+      setTamthuNameFilter('');
+    }
+  }, [calYear, currentMonthKey, tamthuMonthKey]);
   const kpiContracts = rawData?.contracts || [];
   const tamthuIsCarryover = tamthuMonthKey === 'carryover';
   const carryoverMonthNumber = Number(CUR_MONTH) === 1 ? 12 : Number(CUR_MONTH) - 1;
@@ -7078,7 +7092,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   }, [tamthuDetailRows, banNhomStructList, tvvStructList]);
   const tamthuHistoricalRows = useMemo(() => {
     if (tamthuMonthKey === currentMonthKey || tamthuIsCarryover) return [] as Array<TamthuDetailRow & { resolvedNhom: string }>;
-    const targetMonth = new Date(CUR_YEAR, Number(tamthuMonthKey.slice(5)) - 1, 1);
+    const targetMonth = new Date(calYear, Number(tamthuMonthKey.slice(5)) - 1, 1);
     const dateText = (value: string | null | undefined) => value ? new Date(value).toLocaleDateString('vi-VN') : '';
     return kpiContracts
       .filter((contract) => { const month = getDoanhSoMonth(contract); return month.getFullYear() === targetMonth.getFullYear() && month.getMonth() === targetMonth.getMonth(); })
@@ -7087,7 +7101,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
         agentCode: contract.agentCode || '', agentName: contract.agentName || '', effectiveDate: dateText(contract.effectiveDate), issueDate: dateText(contract.issueDate),
         pdt: Number(contract.pdt10DT || 0), afyp: Number(contract.afyp || 0), contractStatus: contract.contractStatus || '', nguonDuLieu: contract.nguonDuLieu || '', resolvedNhom: contract.nhom || 'Chưa phân nhóm',
       }));
-  }, [kpiContracts, tamthuMonthKey, currentMonthKey, CUR_YEAR, tamthuIsCarryover]);
+  }, [kpiContracts, tamthuMonthKey, currentMonthKey, calYear, tamthuIsCarryover]);
   const tamthuCarryoverRows = useMemo(() => (appData?.carryoverContracts || [])
     .filter((contract: any) => String(contract.carryoverMonth || '') === currentMonthKey)
     .map((contract: any, index: number) => ({
@@ -7159,10 +7173,10 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
     setDetailExporting(true);
     // Snapshot the visible period/filter before loading the Excel module.
     const rows = filteredDetailData;
-    const period = detailMonth === 'Y' ? `NĂM ${CUR_YEAR}`
-      : detailMonth === 'H1' ? `6T ĐẦU ${CUR_YEAR}`
-      : detailMonth.startsWith('Q') ? `${detailMonth}/${CUR_YEAR}`
-      : `T${parseInt(detailMonth, 10)}/${CUR_YEAR}`;
+    const period = detailMonth === 'Y' ? `NĂM ${calYear}`
+      : detailMonth === 'H1' ? `6T ĐẦU ${calYear}`
+      : detailMonth.startsWith('Q') ? `${detailMonth}/${calYear}`
+      : `T${parseInt(detailMonth, 10)}/${calYear}`;
     try {
       const XLSX = await import('xlsx-js-style');
       const sheet = XLSX.utils.aoa_to_sheet([
@@ -8929,7 +8943,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                   <button type="button" className={`tamthu-month-trigger ${tamthuIsCurrentMonth ? 'is-current' : ''}`} onClick={() => setTamthuMonthPopupOpen((open) => !open)} aria-haspopup="listbox" aria-expanded={tamthuMonthPopupOpen}>{tamthuIsCarryover ? `HĐ tồn tháng ${carryoverMonthNumber}` : tamthuIsCurrentMonth ? `TT ${Number(CUR_MONTH)}` : `PH ${Number(tamthuMonthKey.slice(5))}`} <span>▾</span></button>
                   {tamthuMonthPopupOpen && <div className="tamthu-month-menu" role="listbox">
                     <button type="button" onClick={() => { setTamthuMonthKey('carryover'); setTamthuMonthPopupOpen(false); setTamthuNhomFilter(''); setTamthuNameFilter(''); }}>HĐ tồn tháng {carryoverMonthNumber}</button>
-                    {Array.from({ length: Number(CUR_MONTH) }, (_, index) => index + 1).map((month) => { const monthKey = `${CUR_YEAR}-${String(month).padStart(2, '0')}`; return <button type="button" key={monthKey} className={monthKey === currentMonthKey ? 'is-current' : ''} onClick={() => { setTamthuMonthKey(monthKey); setTamthuMonthPopupOpen(false); setTamthuNhomFilter(''); setTamthuNameFilter(''); }}>{monthKey === currentMonthKey ? `TT ${month}` : `PH ${month}`}</button>; })}
+                    {Array.from({ length: selectedMonthNumber }, (_, index) => index + 1).map((month) => { const monthKey = `${calYear}-${String(month).padStart(2, '0')}`; return <button type="button" key={monthKey} className={monthKey === currentMonthKey ? 'is-current' : ''} onClick={() => { setTamthuMonthKey(monthKey); setTamthuMonthPopupOpen(false); setTamthuNhomFilter(''); setTamthuNameFilter(''); }}>{monthKey === currentMonthKey ? `TT ${month}` : `PH ${month}`}</button>; })}
                   </div>}
                 </div>
                 <select value={tamthuNhomFilter} onChange={(event) => setTamthuNhomFilter(event.target.value)} aria-label="Lọc theo nhóm">
