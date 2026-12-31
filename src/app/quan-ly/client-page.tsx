@@ -11241,7 +11241,7 @@ export default function QuanLyPage() {
   ) => {
     const item = CLBSV_ITEMS.find(i => i.key === program);
     if (!item) return null;
-    const posterUrl = clbsvPosters[program] || (program === 'tien-do' ? '/posters/clb-sao-viet-tien-do-80tr.webp' : '');
+    const posterUrl = program === 'tien-do' ? '/posters/clb-sao-viet-tien-do-80tr.webp' : (clbsvPosters[program] || '');
     const isUploading = !!clbsvPosterUploading[program];
 
     // Shared compact filter row JSX (mobile + desktop use same filters, different container styling)
@@ -12330,7 +12330,7 @@ export default function QuanLyPage() {
       <div className="nmc-linked-program-grid grid grid-cols-1 sm:grid-cols-3 gap-4 p-1.5">
         {(isEmbedded ? visibleClbSaoVietItems : CLBSV_ITEMS).map(item => {
           const IIcon = item.icon;
-          const posterUrl = clbsvPosters[item.key] || (item.key === 'tien-do' ? '/posters/clb-sao-viet-tien-do-80tr.webp' : '');
+          const posterUrl = item.key === 'tien-do' ? '/posters/clb-sao-viet-tien-do-80tr.webp' : (clbsvPosters[item.key] || '');
           return (
             <React.Fragment key={item.key}>
               {item.key === 'tien-do' && savedContestsList.some(isClbTransferredContest) && (
