@@ -4,6 +4,7 @@ import { Link } from '@/lib/types'
 import { ExternalLink, Download, FileText, File } from 'lucide-react'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { cn } from '@/lib/utils'
+import { LoadingSurface } from '@/components/loading-surface'
 import { BackButton } from '@/components/back-button'
 import { motion, AnimatePresence } from '@/lib/animations'
 
@@ -128,20 +129,10 @@ export function IframeModal({ link, onClose }: IframeModalProps) {
           style={{ cursor: 'pointer' }}
         />
 
-        {/* Compact silver loader shared by internal Main App popups. */}
+        {/* Same KPI loading surface; iframe onLoad/onError still owns readiness. */}
         {isLoading && isWebLink && (
-          <div className="nmc-iframe-loader" role="status" aria-label="Đang mở nội dung">
-            <div className="nmc-compact-loader-plate">
-              <span className="nmc-compact-loader-bolt b1" aria-hidden="true" />
-              <span className="nmc-compact-loader-bolt b2" aria-hidden="true" />
-              <span className="nmc-compact-loader-bolt b3" aria-hidden="true" />
-              <span className="nmc-compact-loader-bolt b4" aria-hidden="true" />
-              <div className="nmc-compact-loader-logo" aria-hidden="true">NMC</div>
-              <div className="nmc-compact-loader-progress">
-                <div className="nmc-compact-loader-track"><span className="nmc-compact-loader-fill nmc-compact-loader-indeterminate" /></div>
-                <div className="nmc-compact-loader-label"><span>Đang mở nội dung...</span></div>
-              </div>
-            </div>
+          <div className="nmc-program-loading nmc-program-loading--overlay nmc-link-content-loading">
+            <LoadingSurface compact message="Đang mở nội dung..." />
           </div>
         )}
 

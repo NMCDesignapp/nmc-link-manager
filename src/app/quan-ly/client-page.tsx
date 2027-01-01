@@ -3159,7 +3159,6 @@ export default function QuanLyPage() {
       return;
     }
 
-    const startedAt = performance.now();
     const requestId = ++sheetLoadRequestRef.current;
     setSheetLoadCompleted(false);
     setLoadingMessage(sheet === 'report' ? 'Đang tải dữ liệu chính sách...' : sheet === 'saoviet' ? 'Đang tải dữ liệu thi đua...' : sheet === 'clb-saoviet' ? 'Đang tải dữ liệu CLB Sao Việt...' : sheet === 'cskk-2026' ? 'Đang tải dữ liệu chính sách khuyến khích...' : 'Đang tải dữ liệu...');
@@ -3182,12 +3181,9 @@ export default function QuanLyPage() {
     setIsLoading(true);
     window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
       void loaders[sheet]().finally(() => {
-        const remaining = Math.max(0, 420 - (performance.now() - startedAt));
-        window.setTimeout(() => {
-          if (requestId !== sheetLoadRequestRef.current) return;
-          setIsLoading(false);
-          setSheetLoadCompleted(true);
-        }, remaining);
+        if (requestId !== sheetLoadRequestRef.current) return;
+        setIsLoading(false);
+        setSheetLoadCompleted(true);
       });
     }));
   }, [appDataReady, fetchAllData, fetchLeaders, fetchRevenue, fetchContracts, fetchStaff, fetchRecruiters, fetchTuyenNgang, fetchPhong, fetchAD, fetchBanNhom, fetchTvvStruct, fetchClbMembers, fetchPendingMembers]);
