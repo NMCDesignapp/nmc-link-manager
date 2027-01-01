@@ -1,3 +1,4 @@
+import { describeDatabaseConnection } from './database-diagnostics';
 import { PrismaClient } from '@prisma/client'
 
 const globalForPrisma = globalThis as unknown as {
@@ -61,6 +62,11 @@ function resolveDatabaseUrl(): string {
 }
 
 const resolvedUrl = resolveDatabaseUrl()
+
+// Describe the exact URL resolved for this Prisma instance, not another env fallback.
+export function getDatabaseConnectionInfo() {
+  return describeDatabaseConnection(resolvedUrl)
+}
 
 export const db = globalForPrisma.prisma ?? new PrismaClient({
   log: process.env.NODE_ENV === 'development' ? ['error', 'warn'] : ['error'],

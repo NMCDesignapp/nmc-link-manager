@@ -1,4 +1,5 @@
 'use client';
+import { DatabaseDiagnosticsButton } from '@/components/database-diagnostics-button';
 
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
@@ -13609,6 +13610,10 @@ export default function QuanLyPage() {
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-5 mt-2">
+            <section className="rounded-lg border border-sky-500/30 p-3">
+              <p className="mb-2 text-sm text-slate-200">Xác định app đang nối Supabase hay Neon và kiểm tra tách năm Cấu trúc.</p>
+              <DatabaseDiagnosticsButton />
+            </section>
             {/* Section 1: Kế hoạch Năm */}
             <div className="space-y-1">
               <h3 className="text-sm font-bold text-emerald-300 flex items-center gap-1.5">
