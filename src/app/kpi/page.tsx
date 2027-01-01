@@ -7244,6 +7244,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   };
 
   const renderDailyNews = (visibilityClass: string) => {
+    if (!dailyNews.hasSales) return null;
     const medal = ['①', '②', '③'];
     return (
       <section className={`daily-news ${visibilityClass}`} aria-label="Vinh danh trong ngày">
@@ -7261,9 +7262,6 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
               <span className="daily-news-medal">★</span><span title={item.group ? `${item.name} · ${item.group}` : item.name}>{item.name}</span><span className="daily-news-value">{fmt(item.afyp)} đ</span>
             </div>)}
           </div>}
-          {!dailyNews.hasSales && (
-            <div className="daily-news-empty">Hôm nay chưa có dữ liệu vinh danh.</div>
-          )}
         </div>
       </section>
     );
@@ -7308,7 +7306,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
       {kpiSheet !== 'home' && (
         <div className="kpi-embed-overlay" role="dialog" aria-modal="true">
           <KpiEmbeddedHeader
-            title={kpiSheet === 'saoviet' ? 'Thi đua' : kpiSheet === 'report' ? 'Chính Sách 2026' : kpiSheet === 'cskk-2026' ? 'Chính Sách Khuyến Khích 2026' : kpiSheet === 'clb-saoviet' ? 'CLB Sao Việt' : kpiLinkTitle}
+            title={kpiSheet === 'saoviet' ? 'Thi đua' : kpiSheet === 'report' ? `Chính Sách ${calYear}` : kpiSheet === 'cskk-2026' ? 'Chính Sách Khuyến Khích 2026' : kpiSheet === 'clb-saoviet' ? 'CLB Sao Việt' : kpiLinkTitle}
             icon={kpiSheet === 'saoviet' ? <Flag size={16} /> : kpiSheet === 'report' || kpiSheet === 'cskk-2026' ? <BookOpen size={16} /> : kpiSheet === 'clb-saoviet' ? <Star size={16} /> : <span aria-hidden="true">↗</span>}
             onBack={closeKpiSheet}
             showOpenButton={!standalone}
@@ -7332,7 +7330,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
               ref={kpiIframeRef}
               key={kpiSheet}
               src={kpiSheet === 'link' ? kpiLinkUrl : buildMainUrl('/quan-ly?sheet=' + kpiSheet + (standalone ? '&from=kpi' : '&admin=1&from=kpi') + `&year=${calYear}`, standalone)}
-              title={kpiSheet === 'link' ? kpiLinkTitle : kpiSheet === 'saoviet' ? 'Thi đua' : kpiSheet === 'report' ? 'Chính Sách 2026' : kpiSheet === 'cskk-2026' ? 'Chính Sách Khuyến Khích 2026' : 'CLB Sao Việt'}
+              title={kpiSheet === 'link' ? kpiLinkTitle : kpiSheet === 'saoviet' ? 'Thi đua' : kpiSheet === 'report' ? `Chính Sách ${calYear}` : kpiSheet === 'cskk-2026' ? 'Chính Sách Khuyến Khích 2026' : 'CLB Sao Việt'}
               className="kpi-embed-iframe"
               loading="eager"
               allow="fullscreen"
@@ -7488,20 +7486,20 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
 
               {/* Navigation Grid — mobile: 3 nút hàng đầu, 2 nút hàng sau */}
               <nav className="nav-grid mobile-only" aria-label="Điều hướng">
-                <button className="nav-btn nav-detail" onClick={() => { setDetailAdFilter('all'); setDetailAdDropdownOpen(false); setView('detail'); window.scrollTo({ top: 0, behavior: 'auto' }); }}>
-                  <span className="nav-icon"><BarChart3 size={14} /></span> <span className="nav-label">Chi tiết nhóm</span>
-                </button>
-                <button type="button" className="nav-btn nav-target-reg" onClick={() => { setView('tamthu-detail'); window.scrollTo({ top: 0, behavior: 'auto' }); }}>
-                  <span className="nav-icon"><Clipboard size={14} /></span> <span className="nav-label">Chi Tiết Tạm Thu</span>
+                <button type="button" className="nav-btn nav-race" onClick={() => openKpiSheet('saoviet')}>
+                  <span className="nav-icon"><Flag size={14} /></span> <span className="nav-label">Thi đua</span>
                 </button>
                 <button type="button" className="nav-btn nav-policy nav-policy-year" onClick={() => openKpiSheet('report')}>
-                  <span className="nav-icon"><CalendarDays size={14} /></span> <span className="nav-label">Chính sách 2026</span>
+                  <span className="nav-icon"><CalendarDays size={14} /></span> <span className="nav-label">Chính sách {calYear}</span>
                 </button>
                 <button type="button" className="nav-btn nav-clb" onClick={() => openKpiSheet('clb-saoviet')}>
                   <span className="nav-icon"><Star size={14} /></span> <span className="nav-label">CLB Sao Việt</span>
                 </button>
-                <button type="button" className="nav-btn nav-race" onClick={() => openKpiSheet('saoviet')}>
-                  <span className="nav-icon"><Flag size={14} /></span> <span className="nav-label">Thi đua</span>
+                <button type="button" className="nav-btn nav-target-reg" onClick={() => { setView('tamthu-detail'); window.scrollTo({ top: 0, behavior: 'auto' }); }}>
+                  <span className="nav-icon"><Clipboard size={14} /></span> <span className="nav-label">Chi Tiết Tạm Thu</span>
+                </button>
+                <button className="nav-btn nav-detail" onClick={() => { setDetailAdFilter('all'); setDetailAdDropdownOpen(false); setView('detail'); window.scrollTo({ top: 0, behavior: 'auto' }); }}>
+                  <span className="nav-icon"><BarChart3 size={14} /></span> <span className="nav-label">Chi tiết nhóm</span>
                 </button>
               </nav>
 
@@ -7805,22 +7803,22 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
               <div className="desktop-split">
                 <div className="split-left" id="split-company" />
                 <div className="split-center" id="split-chart">
-                  {/* Navigation Grid — 5 nút đều nhau trên desktop */}
+                  {/* Navigation Grid — desktop/mobile: Thi đua, Chính sách, CLB trên; Tạm thu, Nhóm dưới */}
                   <nav className="nav-grid dsk-nav" aria-label="Điều hướng">
-                    <button className="nav-btn nav-detail" onClick={() => { setDetailAdFilter('all'); setDetailAdDropdownOpen(false); setView('detail'); window.scrollTo({ top: 0, behavior: 'auto' }); }}>
-                      <span className="nav-icon"><BarChart3 size={14} /></span> Chi tiết nhóm
-                    </button>
-                    <button type="button" className="nav-btn nav-target-reg" onClick={() => { setView('tamthu-detail'); window.scrollTo({ top: 0, behavior: 'auto' }); }} style={{ background: 'linear-gradient(135deg,#0e6988,#0a405f)', color: '#fff' }}>
-                      <span className="nav-icon"><Clipboard size={14} /></span> Chi Tiết Tạm Thu
+                    <button type="button" className="nav-btn nav-race" onClick={() => openKpiSheet('saoviet')}>
+                      <span className="nav-icon"><Flag size={14} /></span> Thi đua
                     </button>
                     <button type="button" className="nav-btn nav-policy nav-policy-year" onClick={() => openKpiSheet('report')}>
-                      <span className="nav-icon"><CalendarDays size={14} /></span> Chính sách 2026
+                      <span className="nav-icon"><CalendarDays size={14} /></span> Chính sách {calYear}
                     </button>
                     <button type="button" className="nav-btn nav-clb" onClick={() => openKpiSheet('clb-saoviet')}>
                       <span className="nav-icon"><Star size={14} /></span> CLB Sao Việt
                     </button>
-                    <button type="button" className="nav-btn nav-race" onClick={() => openKpiSheet('saoviet')}>
-                      <span className="nav-icon"><Flag size={14} /></span> Thi đua
+                    <button type="button" className="nav-btn nav-target-reg" onClick={() => { setView('tamthu-detail'); window.scrollTo({ top: 0, behavior: 'auto' }); }}>
+                      <span className="nav-icon"><Clipboard size={14} /></span> Chi Tiết Tạm Thu
+                    </button>
+                    <button className="nav-btn nav-detail" onClick={() => { setDetailAdFilter('all'); setDetailAdDropdownOpen(false); setView('detail'); window.scrollTo({ top: 0, behavior: 'auto' }); }}>
+                      <span className="nav-icon"><BarChart3 size={14} /></span> Chi tiết nhóm
                     </button>
                     <button type="button" className="region-divider-title nav-desktop-secondary nav-region-progress" onClick={requestKhuVucToggle} aria-expanded={!khuVucCollapsed} aria-controls="kpi-region-desktop">
                       <span className="region-chevron" aria-hidden="true" /> TIẾN ĐỘ KHU VỰC
