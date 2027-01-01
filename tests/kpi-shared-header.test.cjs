@@ -44,3 +44,15 @@ test('main header leaves explicit space before Company without changing card/dat
   assert.equal(rulesFor('#view-main > header')['margin-bottom'], '24px');
   assert.doesNotMatch(css.toString(), /\.kpi-cty|display:\s*none/);
 });
+
+test('dashboard does not trap sticky headers inside a non-scrolling overflow ancestor', () => {
+  const declarations = {};
+  css.walkRules(rule => {
+    if (rule.parent.type !== 'root' || !rule.selectors.includes('html body .kpi-app.kpi-app')) return;
+    rule.walkDecls(decl => { declarations[decl.prop] = { value: decl.value, important: decl.important }; });
+  });
+  assert.equal(declarations['overflow-x'].value, 'clip');
+  assert.equal(declarations['overflow-y'].value, 'visible');
+  assert.ok(declarations['overflow-x'].important);
+  assert.ok(declarations['overflow-y'].important);
+});
