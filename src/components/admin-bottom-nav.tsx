@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
+import Link from 'next/link'
 import { BarChart3, Database, Flag, Home, Trophy } from 'lucide-react'
 
 const ITEMS = [
@@ -40,10 +41,11 @@ export function AdminBottomNav() {
   return (
     <nav className="admin-bottom-nav" aria-label="Điều hướng quản trị">
       {ITEMS.map(({ label, href, icon: Icon }) => (
-        <a key={label} href={href} title={label}>
+        <Link key={label} href={href} prefetch={false} title={label}
+          aria-current={pathname === href.split('?')[0] || (label === 'KPI' && pathname === '/kpi') ? 'page' : undefined}>
           <Icon size={16} aria-hidden="true" />
           <span>{label}</span>
-        </a>
+        </Link>
       ))}
     </nav>
   )

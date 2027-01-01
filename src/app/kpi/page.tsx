@@ -10,6 +10,7 @@ import {
   ArrowLeft, ChevronDown, Clipboard, Award, Crown, Medal, X, Settings, Plus, LockKeyhole, Download
 } from 'lucide-react';
 import { BackButton } from '@/components/back-button';
+import { LoadingSurface } from '@/components/loading-surface';
 import { AppLoader } from '@/components/app-loader';
 import { KpiContestNotice } from '@/components/kpi-contest-notice';
 import { KpiEmbeddedHeader } from '@/components/kpi-embedded-header';
@@ -7318,13 +7319,8 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
           />
           <div className="kpi-embed-body">
             {kpiEmbedLoading && (
-              <div className="kpi-embed-loader" role="status" aria-live="polite" aria-label="Đang tải nội dung">
-                <div className="kpi-embed-loader-card">
-                  <div className="kpi-embed-loader-mark" aria-hidden="true"><span /><span /><span /><span /></div>
-                  <strong>ĐANG TẢI DỮ LIỆU</strong>
-                  <span>{kpiEmbedSlow ? 'Máy chủ đang xử lý, vui lòng chờ thêm...' : 'Đang tải, vui lòng chờ...'}</span>
-                  <div className="kpi-embed-loader-progress" aria-hidden="true"><span /></div>
-                </div>
+              <div className="kpi-embed-loader">
+                <LoadingSurface compact message={kpiEmbedSlow ? 'Máy chủ đang xử lý, vui lòng chờ thêm...' : 'Đang tải, vui lòng chờ...'} />
               </div>
             )}
             <iframe

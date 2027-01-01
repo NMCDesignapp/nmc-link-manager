@@ -667,3 +667,8 @@ html body .kpi-app.kpi-app .region-divider.mobile-only.is-collapse-btn > button:
     background-position: 0% 50% !important;
   }
 }
+
+/* Short opacity-only transitions don't move text/sticky headers during input. */
+.kpi-app.kpi-app .view { animation: kpi-view-fade .16s ease-out; }
+@keyframes kpi-view-fade { from { opacity: .65; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .kpi-app.kpi-app .view { animation: none; } }

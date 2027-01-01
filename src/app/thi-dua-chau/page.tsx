@@ -5535,9 +5535,7 @@ function ThiDuaPageInner() {
               <ProgramLoading message="Đang tải dữ liệu chương trình..." tone="emerald" overlay />
             ) : null}
             {isEmbedMode && !embedDataReady && (
-              <div className="absolute inset-0 z-20 flex min-h-[240px] items-center justify-center bg-white text-sm font-bold text-emerald-700">
-                <Loader2 className="mr-2 h-5 w-5 animate-spin text-emerald-600" /> Đang tải số liệu chương trình...
-              </div>
+              <ProgramLoading message="Đang tải số liệu chương trình..." overlay />
             )}
             <div ref={printRef}>
               {/* Poster image - full width, 21:9 aspect ratio, no gaps */}

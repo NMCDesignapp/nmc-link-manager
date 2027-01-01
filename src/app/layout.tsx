@@ -17,6 +17,7 @@ import '@fontsource/roboto-condensed/latin-ext-400.css'
 import '@fontsource/roboto-condensed/latin-ext-700.css'
 import '@fontsource/roboto-condensed/latin-ext-900.css'
 import './globals.css'
+import '@/components/loading-surface.css'
 
 export const metadata: Metadata = {
   title: 'KPI AN GIANG - Design by NC',

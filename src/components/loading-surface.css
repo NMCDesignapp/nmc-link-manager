@@ -1,0 +1,43 @@
+/* KPI is the shared application shell; no route, hostname or fake percentage. */
+.nmc-loading-overlay {
+  position: fixed; inset: 0; z-index: 1000;
+  display: grid; place-items: center; padding: 20px;
+  background: rgba(3, 12, 25, .78);
+}
+.nmc-loading-surface {
+  box-sizing: border-box; width: min(350px, 100%); padding: 30px 24px;
+  border: 1px solid #68baef70; border-radius: 20px;
+  background: linear-gradient(145deg, #0a233e, #0b1931);
+  color: #f1f5f9; text-align: center;
+  box-shadow: 0 20px 60px #0007, inset 0 1px 0 #ffffff14;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  animation: nmc-loading-enter .14s ease-out;
+}
+.nmc-loading-logo { width: 96px; height: 96px; margin: 0 auto 20px; border-radius: 50%; box-shadow: 0 0 24px #5fd6ff50; }
+.nmc-loading-logo img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+.nmc-loading-copy { min-width: 0; }
+.nmc-loading-copy h2 { margin: 0; font-size: 23px; font-weight: 900; line-height: 1.25; }
+.nmc-loading-brand { margin: 8px 0 22px; color: #f4ca62; font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.nmc-loading-track { width: 100%; height: 5px; overflow: hidden; border-radius: 999px; background: #68d8ff26; }
+.nmc-loading-track span { display: block; width: 40%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #38bdf8, #34d399, #facc15); animation: nmc-loading-sweep 1.3s ease-in-out infinite; }
+.nmc-loading-message { margin: 12px 0 0; font-size: 13px; font-weight: 700; line-height: 1.5; color: #cbd5e1; overflow-wrap: anywhere; }
+.nmc-loading-error { display: grid; justify-items: center; gap: 10px; color: #fde68a; font-size: 13px; }
+.nmc-loading-error button { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 6px 16px; border-radius: 8px; color: #fff; background: #087d49; cursor: pointer; }
+.nmc-loading-error button:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 3px; }
+.nmc-loading-surface--compact { display: flex; align-items: center; gap: 16px; width: min(400px, 100%); padding: 18px 20px; text-align: left; }
+.nmc-loading-surface--compact .nmc-loading-logo { flex: 0 0 48px; width: 48px; height: 48px; margin: 0; }
+.nmc-loading-surface--compact .nmc-loading-copy { flex: 1; }
+.nmc-loading-surface--compact .nmc-loading-message { font-size: 12px; margin-top: 8px; }
+.nmc-program-loading { display: grid; place-items: center; min-height: 160px; padding: 16px; }
+.nmc-program-loading--overlay { position: absolute; inset: 0; z-index: 9999; min-height: 0; background: #030c19b3; }
+@keyframes nmc-loading-sweep { from { transform: translateX(-110%); } to { transform: translateX(360%); } }
+@keyframes nmc-loading-enter { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .nmc-loading-surface, .nmc-loading-track span { animation: none; }
+  .nmc-loading-track span { width: 100%; opacity: .7; }
+}
+/* Immediate orientation feedback without remounting the application shell. */
+.admin-bottom-nav a[aria-current='page'] { color: #a7f3d0; background: #103f35; border-radius: 10px; }
+
+/* Keep NC-Link's Back/Open controls (z-index 100) usable during a slow iframe. */
+.nmc-link-content-loading { z-index: 80; }

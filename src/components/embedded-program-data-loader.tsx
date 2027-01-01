@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 
 const DETAIL_SELECTOR = [
   '[data-policy-table]',
@@ -11,7 +12,7 @@ const DETAIL_SELECTOR = [
 const INTERACTIVE_TRIGGER_SELECTOR = 'button, a, [role="button"]';
 const OVERLAY_ID = 'nmc-program-data-loader';
 const PAGE_CLASS = 'nmc-kpi-linked-page';
-const MIN_VISIBLE_MS = 420;
+const MIN_VISIBLE_MS = 0;
 const EMPTY_STATE_GRACE_MS = 3_500;
 const MAX_VISIBLE_MS = 15_000;
 const EMPTY_STATE_PATTERN = /(chưa có|không có dữ liệu|không tìm thấy|dữ liệu trống|đang tải|vui lòng nhập|vui lòng cập nhật)/i;
@@ -80,26 +81,38 @@ function createOverlay(): HTMLElement {
   overlay.setAttribute('aria-live', 'polite');
   overlay.setAttribute('aria-label', 'Đang tải dữ liệu');
 
-  const simple = document.createElement('div');
-  simple.className = 'nmc-program-loader-simple';
-
-  const spinner = document.createElement('span');
-  spinner.className = 'nmc-program-loader-spinner';
-  spinner.setAttribute('aria-hidden', 'true');
-
-  const text = document.createElement('span');
-  text.className = 'nmc-program-loader-text';
+  // Imperative table observer uses the same CSS surface as React loaders.
+  const surface = document.createElement('div');
+  surface.className = 'nmc-loading-surface nmc-loading-surface--compact';
+  const logo = document.createElement('div');
+  logo.className = 'nmc-loading-logo';
+  logo.setAttribute('aria-hidden', 'true');
+  const image = document.createElement('img');
+  image.src = '/kpi-tech-logo.webp';
+  image.alt = '';
+  image.width = 48;
+  image.height = 48;
+  logo.appendChild(image);
+  const copy = document.createElement('div');
+  copy.className = 'nmc-loading-copy';
+  const track = document.createElement('div');
+  track.className = 'nmc-loading-track';
+  track.setAttribute('aria-hidden', 'true');
+  track.appendChild(document.createElement('span'));
+  const text = document.createElement('p');
+  text.className = 'nmc-loading-message';
   text.textContent = 'Đang tải dữ liệu...';
-
-  simple.append(spinner, text);
-  overlay.appendChild(simple);
+  copy.append(track, text);
+  surface.append(logo, copy);
+  overlay.appendChild(surface);
   document.body.appendChild(overlay);
   return overlay;
 }
 
 export function EmbeddedProgramDataLoader(): null {
+  const pathname = usePathname();
   useEffect(() => {
-    if (window.location.pathname !== '/quan-ly') return;
+    if (pathname !== '/quan-ly') return;
 
     let isIframe = false;
     try {
@@ -307,7 +320,7 @@ export function EmbeddedProgramDataLoader(): null {
       document.documentElement.classList.remove(PAGE_CLASS);
       document.body.classList.remove(PAGE_CLASS);
     };
-  }, []);
+  }, [pathname]);
 
   return null;
 }
