@@ -7486,13 +7486,10 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                 {/* Desktop Company Strip đã được chuyển vào trong .split-center (cột trái của desktop-split) */}
               </div>
 
-              {/* Navigation Grid — mobile: 2 rows × 3 cols = 6 buttons */}
+              {/* Navigation Grid — mobile: 3 nút hàng đầu, 2 nút hàng sau */}
               <nav className="nav-grid mobile-only" aria-label="Điều hướng">
                 <button className="nav-btn nav-detail" onClick={() => { setDetailAdFilter('all'); setDetailAdDropdownOpen(false); setView('detail'); window.scrollTo({ top: 0, behavior: 'auto' }); }}>
                   <span className="nav-icon"><BarChart3 size={14} /></span> <span className="nav-label">Chi tiết nhóm</span>
-                </button>
-                <button type="button" className="nav-btn nav-policy nav-incentive" onClick={() => openKpiSheet('cskk-2026')}>
-                  <span className="nav-icon"><BookOpen size={14} /></span> <span className="nav-label">Chính sách khuyến khích</span>
                 </button>
                 <button type="button" className="nav-btn nav-target-reg" onClick={() => { setView('tamthu-detail'); window.scrollTo({ top: 0, behavior: 'auto' }); }}>
                   <span className="nav-icon"><Clipboard size={14} /></span> <span className="nav-label">Chi Tiết Tạm Thu</span>
@@ -7808,13 +7805,10 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
               <div className="desktop-split">
                 <div className="split-left" id="split-company" />
                 <div className="split-center" id="split-chart">
-                  {/* Navigation Grid — 6 nút đều nhau trên desktop */}
+                  {/* Navigation Grid — 5 nút đều nhau trên desktop */}
                   <nav className="nav-grid dsk-nav" aria-label="Điều hướng">
                     <button className="nav-btn nav-detail" onClick={() => { setDetailAdFilter('all'); setDetailAdDropdownOpen(false); setView('detail'); window.scrollTo({ top: 0, behavior: 'auto' }); }}>
                       <span className="nav-icon"><BarChart3 size={14} /></span> Chi tiết nhóm
-                    </button>
-                    <button type="button" className="nav-btn nav-policy nav-incentive" onClick={() => openKpiSheet('cskk-2026')}>
-                      <span className="nav-icon"><BookOpen size={14} /></span> Chính sách khuyến khích
                     </button>
                     <button type="button" className="nav-btn nav-target-reg" onClick={() => { setView('tamthu-detail'); window.scrollTo({ top: 0, behavior: 'auto' }); }} style={{ background: 'linear-gradient(135deg,#0e6988,#0a405f)', color: '#fff' }}>
                       <span className="nav-icon"><Clipboard size={14} /></span> Chi Tiết Tạm Thu

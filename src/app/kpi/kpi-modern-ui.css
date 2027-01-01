@@ -648,3 +648,14 @@
 @media (max-width: 767px) {
   .kpi-app.kpi-app .nav-grid .nav-btn { backdrop-filter: none; }
 }
+
+/* Five actions: desktop one equal row; mobile a balanced 3 + 2 grid.
+   Keep the two region/calendar actions on their own equal-width row. */
+.kpi-app.kpi-app .nav-grid.mobile-only { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.kpi-app.kpi-app .nav-grid.mobile-only > .nav-btn { grid-column: span 2; }
+.kpi-app.kpi-app .nav-grid.mobile-only > .nav-btn:nth-child(n + 4) { grid-column: span 3; }
+@media (min-width: 900px) {
+  .kpi-app.kpi-app .split-center > .nav-grid.dsk-nav { grid-template-columns: repeat(10, minmax(0, 1fr)) !important; }
+  .kpi-app.kpi-app .split-center > .nav-grid.dsk-nav > .nav-btn:not(.nav-desktop-secondary) { grid-column: span 2; }
+  .kpi-app.kpi-app .split-center > .nav-grid.dsk-nav > .nav-desktop-secondary { grid-column: span 5; }
+}
