@@ -1,3 +1,4 @@
+import { isLegacyStructureYearConflict, STRUCTURE_YEAR_MIGRATION_MESSAGE } from '@/lib/structure-year-error';
 import { resolveDataYear } from "@/lib/business-year";
 import { db } from '@/lib/db';
 import { NextRequest, NextResponse } from 'next/server';
@@ -57,6 +58,7 @@ export async function POST(request: NextRequest) {
     });
     return NextResponse.json(item, { status: 201 });
   } catch (error: any) {
+    if (isLegacyStructureYearConflict(error, 'maBanNhom')) return NextResponse.json({ error: STRUCTURE_YEAR_MIGRATION_MESSAGE, code: 'STRUCTURE_YEAR_MIGRATION_REQUIRED' }, { status: 503 });
     if (error?.code === 'P2002') return NextResponse.json({ error: 'Mã Ban/Nhóm đã tồn tại' }, { status: 409 });
     console.error('Error creating BanNhom:', error);
     return NextResponse.json({ error: 'Không thể thêm Ban/Nhóm' }, { status: 500 });
