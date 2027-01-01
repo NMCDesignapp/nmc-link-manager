@@ -1,5 +1,10 @@
 /* Component-scoped, not route/hostname-scoped: / and /kpi share this surface. */
+/* hidden on one axis computes the other axis to auto, creating a scroll
+   container that traps sticky headers although the document actually scrolls.
+   clip keeps horizontal paint bounded without creating that scroll container. */
 html body .kpi-app.kpi-app {
+  overflow-x: clip !important;
+  overflow-y: visible !important;
   --kpi-header-surface: linear-gradient(180deg, rgba(2, 16, 34, .86) 0%, rgba(2, 16, 34, .78) 72%, rgba(2, 16, 34, .70) 100%);
   --kpi-header-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 8px 20px rgba(0, 0, 0, .34);
 }
