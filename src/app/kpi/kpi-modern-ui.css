@@ -109,38 +109,40 @@
   backdrop-filter: blur(10px);
 }
 
-/* ---------- Sáu nút chức năng: mỗi chức năng một màu đặc ---------- */
-.kpi-app.kpi-app .nav-btn.nav-detail { --kpi-action-color: #2563eb; }
-.kpi-app.kpi-app .nav-btn.nav-incentive { --kpi-action-color: #b45309; }
-.kpi-app.kpi-app .nav-btn.nav-target-reg { --kpi-action-color: #0e7490; }
-.kpi-app.kpi-app .nav-btn.nav-policy-year { --kpi-action-color: #7c3aed; }
-.kpi-app.kpi-app .nav-btn.nav-clb { --kpi-action-color: #be185d; }
-.kpi-app.kpi-app .nav-btn.nav-race { --kpi-action-color: #c2410c; }
-.kpi-app.kpi-app .nav-grid.dsk-nav .nav-btn,
-.kpi-app.kpi-app .split-center > .nav-grid.dsk-nav .nav-btn,
-.kpi-app.kpi-app .nav-grid.mobile-only .nav-btn {
-  background: var(--kpi-action-color) !important;
-  border: 1px solid #ffffff66;
-  border-radius: 14px;
-  color: #fff;
+/* ---------- Năm chức năng + hai hành động: bảng màu xanh/bạc ánh kim ---------- */
+.kpi-app.kpi-app .nav-race { --metal-low: #063c40; --metal-mid: #126166; --metal-high: #367778; --metal-ink: #f3fffc; }
+.kpi-app.kpi-app .nav-policy-year { --metal-low: #1d3357; --metal-mid: #315f87; --metal-high: #426f96; --metal-ink: #f7fbff; }
+.kpi-app.kpi-app .nav-clb { --metal-low: #083c30; --metal-mid: #20624d; --metal-high: #35725a; --metal-ink: #f2fff8; }
+.kpi-app.kpi-app .nav-target-reg { --metal-low: #78979c; --metal-mid: #718f93; --metal-high: #dae9e5; --metal-ink: #061e27; }
+.kpi-app.kpi-app .nav-detail { --metal-low: #829ab4; --metal-mid: #829ab4; --metal-high: #e0e9f0; --metal-ink: #071c32; }
+.kpi-app.kpi-app .region-divider-title { --metal-low: #123d54; --metal-mid: #205b70; --metal-high: #2b7186; --metal-ink: #f3fdff; }
+.kpi-app.kpi-app .cskk-region-btn { --metal-low: #7ba698; --metal-mid: #9dc2b5; --metal-high: #d9e9df; --metal-ink: #071f1b; }
+html body .kpi-app.kpi-app .nav-grid .nav-btn.nav-btn,
+html body .kpi-app.kpi-app .nav-grid.dsk-nav .nav-desktop-secondary.nav-desktop-secondary,
+html body .kpi-app.kpi-app .region-divider.mobile-only.is-collapse-btn > button {
+  background: linear-gradient(115deg, var(--metal-low) 0%, var(--metal-mid) 30%, var(--metal-high) 48%, var(--metal-mid) 65%, var(--metal-low) 100%) !important;
+  background-size: 240% 100% !important;
+  background-position: 0% 50% !important;
+  color: var(--metal-ink) !important;
+  border: 1px solid #bdd8d566 !important;
+  border-radius: 12px !important;
+  box-shadow: inset 0 1px 0 #ffffff66, inset 0 -1px 0 #001b2c66, 0 4px 12px #00000040 !important;
   font-weight: 800;
-  letter-spacing: 0.02em;
-  box-shadow: 0 4px 12px #00000033;
-  backdrop-filter: none;
+  text-shadow: none !important;
+  letter-spacing: .02em;
   opacity: 1;
-  transition: transform 0.18s ease, filter 0.18s ease, box-shadow 0.18s ease;
+  backdrop-filter: none;
+  transition: background-position .65s ease, box-shadow .2s ease, transform .2s ease;
 }
-.kpi-app.kpi-app .nav-grid.dsk-nav .nav-btn:hover,
-.kpi-app.kpi-app .split-center > .nav-grid.dsk-nav .nav-btn:hover,
-.kpi-app.kpi-app .nav-grid.mobile-only .nav-btn:hover {
-  background: var(--kpi-action-color) !important;
-  border-color: #fff;
-  filter: brightness(1.1);
-  box-shadow: 0 6px 18px #00000044;
+html body .kpi-app.kpi-app .nav-grid .nav-btn.nav-btn:hover,
+html body .kpi-app.kpi-app .nav-grid.dsk-nav .nav-desktop-secondary.nav-desktop-secondary:hover,
+html body .kpi-app.kpi-app .region-divider.mobile-only.is-collapse-btn > button:hover {
+  background-position: 100% 50% !important;
+  filter: none;
 }
-.kpi-app.kpi-app .nav-btn:active {
-  transform: translateY(0) scale(0.985);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 6px 14px rgba(2, 10, 22, 0.4);
+.kpi-app.kpi-app .nav-grid .nav-btn:active,
+.kpi-app.kpi-app .region-divider.is-collapse-btn > button:active {
+  transform: translateY(1px);
 }
 .kpi-app.kpi-app .nav-btn .nav-icon {
   width: 26px;
@@ -384,34 +386,6 @@
   color: #f0c96a;
   letter-spacing: 0.16em;
 }
-/* Hai nút lớn ở desktop/mobile: màu đặc, sáng và tách biệt chức năng. */
-.kpi-app.kpi-app .region-divider.is-collapse-btn .region-divider-title,
-.kpi-app.kpi-app .nav-grid.dsk-nav .nav-desktop-secondary.nav-region-progress {
-  background: #38bdf8 !important;
-  border: 1px solid #7dd3fc !important;
-  color: #052e3b !important;
-  text-shadow: none !important;
-  opacity: 1;
-  box-shadow: 0 4px 14px #00000033 !important;
-}
-.kpi-app.kpi-app .region-divider.is-collapse-btn .cskk-region-btn,
-.kpi-app.kpi-app .nav-grid.dsk-nav .nav-desktop-secondary.nav-frame-plan {
-  background: #34d399 !important;
-  border: 1px solid #6ee7b7 !important;
-  color: #052e3b !important;
-  text-shadow: none !important;
-  opacity: 1;
-  box-shadow: 0 4px 14px #00000033 !important;
-}
-.kpi-app.kpi-app .region-divider.is-collapse-btn .region-divider-title:hover,
-.kpi-app.kpi-app .nav-grid.dsk-nav .nav-desktop-secondary.nav-region-progress:hover {
-  background: #7dd3fc !important;
-}
-.kpi-app.kpi-app .region-divider.is-collapse-btn .cskk-region-btn:hover,
-.kpi-app.kpi-app .nav-grid.dsk-nav .nav-desktop-secondary.nav-frame-plan:hover {
-  background: #6ee7b7 !important;
-}
-
 /* ---------- Thẻ khu vực trên mobile ---------- */
 .kpi-app.kpi-app .rg-card {
   border-radius: 16px;
@@ -625,10 +599,28 @@
   opacity: 1;
   transition: background .16s ease, box-shadow .16s ease;
 }
-.kpi-app.kpi-app .kpi-contract-mode-btn.tamthu { background: #fff1dc; border-color: #d99428; color: #713b0b; }
-.kpi-app.kpi-app .kpi-contract-mode-btn.phathanh { background: #e2f6fa; border-color: #2995a8; color: #0b4d60; }
-.kpi-app.kpi-app .kpi-contract-mode-btn.tamthu.active { background: #f7c565; color: #3b1f02; box-shadow: 0 0 0 2px #f7c56555; }
-.kpi-app.kpi-app .kpi-contract-mode-btn.phathanh.active { background: #6fd6e6; color: #032e3b; box-shadow: 0 0 0 2px #6fd6e655; }
+.kpi-app.kpi-app .kpi-contract-mode-btn.tamthu,
+.kpi-app.kpi-app .kpi-contract-mode-btn.phathanh {
+  background: linear-gradient(135deg, #b4bfc7, #d1d8de 45%, #9aa8b3);
+  border-color: transparent;
+  color: #394854;
+  opacity: .72;
+  box-shadow: none;
+  transform: none;
+  filter: none;
+  animation: none;
+}
+.kpi-app.kpi-app .kpi-contract-mode-btn.tamthu.active,
+.kpi-app.kpi-app .kpi-contract-mode-btn.phathanh.active {
+  background: #16834b;
+  border-color: transparent;
+  color: #fff;
+  opacity: 1;
+  box-shadow: none;
+  transform: none;
+  animation: none;
+}
+.kpi-app.kpi-app .kpi-contract-mode-btn:hover { filter: brightness(1.06); }
 .kpi-app.kpi-app .kpi-contract-mode-btn:focus-visible { outline: 2px solid var(--kpi-ring); outline-offset: 3px; }
 .kpi-app.kpi-app .desktop-period-filter .ctrl-select { height: 30px; min-height: 30px; padding: 0 10px; border-radius: 8px; }
 .kpi-app.kpi-app .company-period-pin .ctrl-select,
@@ -649,13 +641,29 @@
   .kpi-app.kpi-app .nav-grid .nav-btn { backdrop-filter: none; }
 }
 
-/* Five actions: desktop one equal row; mobile a balanced 3 + 2 grid.
-   Keep the two region/calendar actions on their own equal-width row. */
-.kpi-app.kpi-app .nav-grid.mobile-only { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.kpi-app.kpi-app .nav-grid.mobile-only > .nav-btn { grid-column: span 2; }
-.kpi-app.kpi-app .nav-grid.mobile-only > .nav-btn:nth-child(n + 4) { grid-column: span 3; }
-@media (min-width: 900px) {
-  .kpi-app.kpi-app .split-center > .nav-grid.dsk-nav { grid-template-columns: repeat(10, minmax(0, 1fr)) !important; }
-  .kpi-app.kpi-app .split-center > .nav-grid.dsk-nav > .nav-btn:not(.nav-desktop-secondary) { grid-column: span 2; }
-  .kpi-app.kpi-app .split-center > .nav-grid.dsk-nav > .nav-desktop-secondary { grid-column: span 5; }
+/* Both viewports: 3 actions first row, 2 second row; region/calendar below. */
+.kpi-app.kpi-app .nav-grid.mobile-only,
+.kpi-app.kpi-app .split-center > .nav-grid.dsk-nav {
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+}
+.kpi-app.kpi-app .nav-grid.mobile-only > .nav-btn,
+.kpi-app.kpi-app .split-center > .nav-grid.dsk-nav > .nav-btn:not(.nav-desktop-secondary) { grid-column: span 2; }
+.kpi-app.kpi-app .nav-grid.mobile-only > .nav-btn:nth-child(n + 4),
+.kpi-app.kpi-app .split-center > .nav-grid.dsk-nav > .nav-btn:nth-child(4),
+.kpi-app.kpi-app .split-center > .nav-grid.dsk-nav > .nav-btn:nth-child(5),
+.kpi-app.kpi-app .split-center > .nav-grid.dsk-nav > .nav-desktop-secondary { grid-column: span 3; }
+.kpi-app.kpi-app .nav-grid .nav-btn .nav-icon { background: #ffffff14; color: inherit; box-shadow: none; }
+@media (prefers-reduced-motion: reduce) {
+  html body .kpi-app.kpi-app .nav-grid .nav-btn.nav-btn,
+  html body .kpi-app.kpi-app .nav-grid.dsk-nav .nav-desktop-secondary.nav-desktop-secondary,
+  html body .kpi-app.kpi-app .region-divider.mobile-only.is-collapse-btn > button {
+    transition: none;
+    background-position: 0% 50% !important;
+    transform: none;
+  }
+  html body .kpi-app.kpi-app .nav-grid .nav-btn.nav-btn:hover,
+  html body .kpi-app.kpi-app .nav-grid.dsk-nav .nav-desktop-secondary.nav-desktop-secondary:hover,
+  html body .kpi-app.kpi-app .region-divider.mobile-only.is-collapse-btn > button:hover {
+    background-position: 0% 50% !important;
+  }
 }
