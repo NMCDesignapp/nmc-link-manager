@@ -17,6 +17,7 @@ import { useAppData } from '@/lib/app-data-context';
 import { bangkokMonth } from '@/lib/carryover-contracts';
 // nmc-kpi-modern-ui-v1: lớp giao diện hiện đại, chỉ đổi trình bày, không đổi dữ liệu/logic.
 import './kpi-modern-ui.css';
+import './kpi-shared-header.css';
 import { FIRST_DATA_YEAR, getActivityRoundThreshold, getCurrentBusinessYear, getDataYearOptions, readYearFromLocation, yearScopedSettingKey } from '@/lib/business-year';
 
 // Keep embedded sheets same-origin so they can reuse the app's session cache.
