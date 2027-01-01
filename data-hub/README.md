@@ -102,3 +102,9 @@ KPI04 bổ sung Chức vụ, Ngày bắt đầu, AD và Mã ĐL tuyển dụng b
 - Đối chiếu tối thiểu: tổng số dòng, IP, AFYP, mã TVV, ngày thu, 4 trạng thái TRỪ HỦY; phân biệt `Tamthu` hiện hành với dữ liệu `Doanhso` lịch sử. Cần đối chiếu số liệu thực tế trên Main App trước khi cho phép thay snapshot.
 - Nếu Excel mới chỉ được tải xuống máy nhưng Data Hub local chưa chạy hoặc nguồn active là Google, NC-Link **chưa có dữ liệu mới**. Xác nhận heartbeat, last-sync và kết quả từng nguồn trước khi kết luận đã tự động.
 
+
+## Chuyển năm cấu trúc (v2.6.1)
+
+Data Hub gửi năm đích theo Asia/Bangkok cho cấu trúc TVV/TN/TTN/tuyển ngang và tự gửi lại khi năm thay đổi dù file chưa sửa. Server phải xác nhận đúng năm mới đánh dấu đồng bộ thành công. Dữ liệu thành viên CLB vẫn dùng chung, không tự nhân bản theo năm.
+
+Trước lần chạy đầu 2027 cần giữ bản APM01 cuối 2026 và backup database, xác minh bộ Phòng/AD/Ban-Nhóm 2027, rồi kiểm tra file/cấu hình trên máy quản trị. Không có cơ chế tự sao lưu APM01 hoặc tự copy bộ khung giữa hai năm trong thay đổi này. Xem `docs/YEAR_ROLLOVER_2027.md`. Deploy ứng dụng Vercel không tự cập nhật Data Hub local.
