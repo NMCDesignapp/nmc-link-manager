@@ -41,7 +41,6 @@ import { CarryoverContractsTable } from '@/components/carryover-contracts-table'
 import { TVVNotesExcelImport } from '@/components/tvv-notes-excel-import';
 import { calculateRevenueTVVmAFYP } from '@/lib/revenue-tvvm';
 import { getQuarterlyAwardCount } from '@/lib/quarterly-award-counts-2026';
-import { Cskk2026 } from '@/components/cskk-2026';
 import { getActivityRoundThreshold, getCurrentBusinessYear, getDataYearOptions, readYearFromLocation, resolveDataYear, yearScopedSettingKey } from '@/lib/business-year';
 
 // nmc-sao-viet-exclude-chot-v1
@@ -392,7 +391,6 @@ const SHEETS: { key: SheetKey; label: string; icon: React.ElementType; synced: b
   { key: 'revenue', label: 'Doanh thu', icon: DollarSign, synced: false, hasSub: true },
   { key: 'kehoach', label: 'Kế hoạch', icon: Target, synced: false },
   { key: 'report', label: 'Chính sách đại lý', icon: BookOpen, synced: false, hasSub: true },
-  { key: 'cskk-2026', label: 'CHÍNH SÁCH KHUYẾN KHÍCH 2026', icon: ShieldCheck, synced: false },
   { key: 'structure', label: 'Cấu trúc', icon: Network, synced: false, hasSub: true },
 ];
 
@@ -12746,7 +12744,12 @@ export default function QuanLyPage() {
       case 'revenue': return renderRevenue();
       case 'kehoach': return renderKeHoach();
       case 'report': return renderPolicy();
-      case 'cskk-2026': return <Cskk2026 contracts={contracts} leaders={leaders} tvvMembers={tvvStructList} groups={banNhomList} />;
+      case 'cskk-2026': return (
+        <section className="p-4 text-center text-slate-200" role="status">
+          <p>Mục Chính sách khuyến khích hiện đang ẩn.</p>
+          <button type="button" className="mt-3 rounded-lg bg-blue-700 px-4 py-2 text-sm font-bold text-white" onClick={() => navigateTo({ sheet: 'report' })}>Xem Chính sách đại lý</button>
+        </section>
+      );
       case 'saoviet': return renderSaoViet();
       case 'clb-saoviet': return renderCLBSaoViet();
       case 'vinh-danh': return renderVinhDanh();

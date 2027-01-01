@@ -1,3 +1,4 @@
+import { resolveActivityRoundThreshold } from '@/lib/contest-calculator';
 import { decodeRegisteredProgram } from '@/lib/contest-registered-targets';
 import { db } from '@/lib/db';
 import { NextRequest, NextResponse } from 'next/server';
@@ -481,7 +482,7 @@ export async function POST(request: NextRequest) {
       hideNotAchieved: hideNotAchieved ?? false,
       includeIndividualNTD: includeIndividualNTD ?? false,
       includeIndividualTN: includeIndividualTN ?? false,
-      luotHDThreshold: luotHDThreshold ?? 3_000_000,
+      luotHDThreshold: resolveActivityRoundThreshold(luotHDThreshold),
       luotHDCTThreshold: luotHDCTThreshold ?? 12_000_000,
       tvv90MaxMonths: tvv90MaxMonths ?? 3,
       tvv90MinIP: tvv90MinIP ?? 12_000_000,

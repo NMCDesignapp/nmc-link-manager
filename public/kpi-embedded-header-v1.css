@@ -6,7 +6,7 @@
   align-items: center;
   gap: 8px;
   padding: env(safe-area-inset-top, 0px) 10px 0;
-  background: linear-gradient(135deg, #0f2040, #15264a);
+  background: #10243d;
   border-bottom: 1px solid #2a5a8a;
   box-shadow: 0 2px 8px rgba(0,0,0,.4);
 }
@@ -25,7 +25,7 @@
   font-weight: 800;
   font-size: 12px;
   cursor: pointer;
-  transition: all .15s;
+  transition: background .15s, border-color .15s;
 }
 .kpi-embed-back:hover {
   background: rgba(108,199,138,.18);
@@ -61,7 +61,7 @@
   background: rgba(108,168,232,.08);
   color: #6ca8e8;
   cursor: pointer;
-  transition: all .15s;
+  transition: background .15s, border-color .15s;
 }
 .kpi-embed-open:hover {
   background: rgba(108,168,232,.18);
@@ -78,3 +78,8 @@
   .kpi-embed-title { font-size: 12px; gap: 4px; }
   .kpi-embed-open { width: 30px; height: 30px; }
 }
+
+.kpi-embed-header { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.kpi-embed-title > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kpi-embed-back:focus-visible,
+.kpi-embed-open:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 2px; }

@@ -184,7 +184,7 @@ export function CLBDuyTriTVVSection({ year, month, refreshToken }: Props) {
 
       {detailOpen && data && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#020706] p-2 sm:p-3">
-          <div className="flex h-[82vh] w-[min(96vw,1380px)] flex-col overflow-hidden border border-[#c9dfd4] bg-[#f6fbf8] shadow-none nmc-clb-detail-solid-v1">
+          <div data-nmc-ui-detail="club" className="flex h-[84vh] w-[min(96vw,1380px)] flex-col overflow-hidden border border-[#c9dfd4] bg-[#f6fbf8] shadow-none nmc-clb-detail-solid-v1">
             <div className="flex flex-col gap-2 border-b border-[#c9dfd4] bg-white px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
               <div><h3 className="text-sm font-black text-[#174c37]">XÉT DUY TRÌ - TVV</h3><p className="mt-0.5 text-[10px] text-[#4b6558]">{assessmentLabel(data.assessment.month, data.assessment.year)} • {data.rule.description}</p></div>
               <div className="flex flex-wrap items-center gap-2">

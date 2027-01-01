@@ -59,6 +59,8 @@ import {
   isChotContestTitle,
 } from '@/lib/contest-archive';
 import {
+  DEFAULT_ACTIVITY_ROUND_THRESHOLD,
+  resolveActivityRoundThreshold,
   calculateEntityPhaseOutcome,
   calculateLuot as calculateContestLuot,
   filterContractsByContest,
@@ -861,7 +863,7 @@ function ThiDuaPageInner() {
   const [includeIndividualNTD, setIncludeIndividualNTD] = useState(false);
   const [includeIndividualTN, setIncludeIndividualTN] = useState(false);
   // Configurable thresholds
-  const [luotHDThreshold, setLuotHDThreshold] = useState(3_000_000);
+  const [luotHDThreshold, setLuotHDThreshold] = useState(DEFAULT_ACTIVITY_ROUND_THRESHOLD);
   const [luotHDCTThreshold, setLuotHDCTThreshold] = useState(12_000_000);
   const [tvv90MaxMonths, setTvv90MaxMonths] = useState(3);
   const [tvv90MinIP, setTvv90MinIP] = useState(12_000_000);
@@ -2510,7 +2512,7 @@ function ThiDuaPageInner() {
     setIncludeIndividualNTD(contest.includeIndividualNTD ?? false);
     setIncludeIndividualTN(contest.includeIndividualTN ?? false);
     // Thresholds
-    setLuotHDThreshold(contest.luotHDThreshold ?? 3_000_000);
+    setLuotHDThreshold(resolveActivityRoundThreshold(contest.luotHDThreshold));
     setLuotHDCTThreshold(contest.luotHDCTThreshold ?? 12_000_000);
     setTvv90MaxMonths(contest.tvv90MaxMonths ?? 3);
     setTvv90MinIP(contest.tvv90MinIP ?? 12_000_000);
@@ -4741,7 +4743,7 @@ function ThiDuaPageInner() {
                   <p className="text-[10px] text-emerald-300/70 font-medium uppercase tracking-wider">Lượt hoạt động</p>
                   <button type="button" onClick={() => setConditionType(conditionType === 'activity_round_tvvm' ? 'activity_round_tvvm' : 'activity_round')}
                     className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer w-full ${conditionType === 'activity_round' || conditionType === 'activity_round_tvvm' ? 'bg-amber-600 text-white shadow-lg brightness-110 ring-2 ring-white/30' : 'bg-amber-600/50 text-emerald-200 hover:brightness-110 hover:text-white/90'}`}
-                  ><Users className="w-3 h-3 shrink-0" /><span>Lượt HĐ</span><span className="text-[9px] opacity-60">(TÍNH LƯỢT 3tr≥{vndToNgan(luotHDThreshold)}kđ/tháng)</span></button>
+                  ><Users className="w-3 h-3 shrink-0" /><span>Lượt HĐ</span><span className="text-[9px] opacity-60">(Giá trị tính lượt≥{vndToNgan(luotHDThreshold)}kđ/HĐ)</span></button>
                   {(conditionType === 'activity_round' || conditionType === 'activity_round_tvvm') && (
                     <div className="space-y-1.5 pl-3 border-l-2 border-amber-500/30">
                       <div className="grid grid-cols-2 gap-1.5">
@@ -4754,8 +4756,8 @@ function ThiDuaPageInner() {
                       </div>
                       <div className="grid grid-cols-1 gap-1.5">
                         <div className="space-y-0.5">
-                          <Label className="text-[9px] text-amber-400/70">Ngưỡng IP/tháng (nđ) cho Lượt HĐ</Label>
-                          <Input type="number" inputMode="decimal" placeholder="3" value={vndToNgan(luotHDThreshold) || ''} onChange={(e) => setLuotHDThreshold(nganToVnd(parseFloat(e.target.value) || 0))} className="h-6 text-xs border-amber-500/30 bg-gray-800 text-white" />
+                          <Label className="text-[9px] text-amber-400/70">Ngưỡng giá trị tính lượt/HĐ (nđ) cho Lượt HĐ</Label>
+                          <Input type="number" inputMode="decimal" placeholder="5000" value={vndToNgan(luotHDThreshold) || ''} onChange={(e) => setLuotHDThreshold(nganToVnd(parseFloat(e.target.value) || 0))} onBlur={() => setLuotHDThreshold(resolveActivityRoundThreshold(luotHDThreshold))} className="h-6 text-xs border-amber-500/30 bg-gray-800 text-white" />
                         </div>
                       </div>
                     </div>
@@ -4765,7 +4767,7 @@ function ThiDuaPageInner() {
                 <div className="space-y-1.5">
                   <button type="button" onClick={() => setConditionType(conditionType === 'activity_round_standard_tvvm' ? 'activity_round_standard_tvvm' : 'activity_round_standard')}
                     className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer w-full ${conditionType === 'activity_round_standard' || conditionType === 'activity_round_standard_tvvm' ? 'bg-orange-600 text-white shadow-lg brightness-110 ring-2 ring-white/30' : 'bg-orange-600/50 text-emerald-200 hover:brightness-110 hover:text-white/90'}`}
-                  ><Award className="w-3 h-3 shrink-0" /><span>Lượt HĐ Chuẩn</span><span className="text-[9px] opacity-60">(TÍNH LƯỢT 3tr≥{vndToNgan(luotHDCTThreshold)}kđ/tháng)</span></button>
+                  ><Award className="w-3 h-3 shrink-0" /><span>Lượt HĐ Chuẩn</span><span className="text-[9px] opacity-60">(Giá trị tính lượt≥{vndToNgan(luotHDCTThreshold)}kđ/HĐ)</span></button>
                   {(conditionType === 'activity_round_standard' || conditionType === 'activity_round_standard_tvvm') && (
                     <div className="space-y-1.5 pl-3 border-l-2 border-orange-500/30">
                       <div className="grid grid-cols-2 gap-1.5">
@@ -4778,7 +4780,7 @@ function ThiDuaPageInner() {
                       </div>
                       <div className="grid grid-cols-1 gap-1.5">
                         <div className="space-y-0.5">
-                          <Label className="text-[9px] text-orange-400/70">Ngưỡng IP/tháng (nđ) cho Lượt HĐC</Label>
+                          <Label className="text-[9px] text-orange-400/70">Ngưỡng giá trị tính lượt/HĐ (nđ) cho Lượt HĐC</Label>
                           <Input type="number" inputMode="decimal" placeholder="12" value={vndToNgan(luotHDCTThreshold) || ''} onChange={(e) => setLuotHDCTThreshold(nganToVnd(parseFloat(e.target.value) || 0))} className="h-6 text-xs border-orange-500/30 bg-gray-800 text-white" />
                         </div>
                       </div>
@@ -4789,7 +4791,7 @@ function ThiDuaPageInner() {
                 <div className="space-y-1.5">
                   <button type="button" onClick={() => setConditionType('activity_round_tvv90')}
                     className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer w-full ${conditionType === 'activity_round_tvv90' ? 'bg-rose-600 text-white shadow-lg brightness-110 ring-2 ring-white/30' : 'bg-rose-600/50 text-emerald-200 hover:brightness-110 hover:text-white/90'}`}
-                  ><Users className="w-3 h-3 shrink-0" /><span>Lượt TVV90</span><span className="text-[9px] opacity-60">(≤{tvv90MaxMonths}t + TÍNH LƯỢT 3tr≥{vndToNgan(tvv90MinIP)}kđ)</span></button>
+                  ><Users className="w-3 h-3 shrink-0" /><span>Lượt TVV90</span><span className="text-[9px] opacity-60">(≤{tvv90MaxMonths}t + Giá trị tính lượt≥{vndToNgan(tvv90MinIP)}kđ)</span></button>
                   {conditionType === 'activity_round_tvv90' && (
                     <div className="space-y-1.5 pl-3 border-l-2 border-rose-500/30">
                       <div className="grid grid-cols-2 gap-1.5">
@@ -5260,7 +5262,7 @@ function ThiDuaPageInner() {
 
             {isActivityRoundMode(conditionType) && targetType === 'nhom' && groupedData.length > 0 && (
               <div className="rounded-lg bg-gradient-to-r from-orange-900/40 to-amber-900/40 border border-orange-500/30 p-3">
-                <div className="flex items-center gap-2"><Users className="w-4 h-4 text-orange-400" /><div className="flex-1"><p className="text-xs font-bold text-orange-300">{conditionType === 'activity_round' ? 'Lượt HĐ' : conditionType === 'activity_round_standard' ? 'Lượt HĐ Chuẩn' : conditionType === 'activity_round_tvv90' ? 'Lượt TVV90' : 'Lượt HĐ'}: TÍNH LƯỢT 3tr ≥ {formatNumber(isStandardMode(conditionType) ? luotHDCTThreshold : luotHDThreshold)}/tháng = 1 lượt{conditionType === 'activity_round_tvv90' ? ` (TVV90 ≤${tvv90MaxMonths}T)` : ''}</p></div><div className="text-right"><p className="text-[10px] text-orange-400/60">Tổng thưởng</p><p className="text-base font-extrabold text-orange-400">{formatCurrency(arTotalBonus)}</p></div></div>
+                <div className="flex items-center gap-2"><Users className="w-4 h-4 text-orange-400" /><div className="flex-1"><p className="text-xs font-bold text-orange-300">{conditionType === 'activity_round' ? 'Lượt HĐ' : conditionType === 'activity_round_standard' ? 'Lượt HĐ Chuẩn' : conditionType === 'activity_round_tvv90' ? 'Lượt TVV90' : 'Lượt HĐ'}: Giá trị tính lượt ≥ {formatNumber(isStandardMode(conditionType) ? luotHDCTThreshold : luotHDThreshold)}/HĐ; tối đa 1 lượt/TVV trong kỳ{conditionType === 'activity_round_tvv90' ? ` (TVV90 ≤${tvv90MaxMonths}T)` : ''}</p></div><div className="text-right"><p className="text-[10px] text-orange-400/60">Tổng thưởng</p><p className="text-base font-extrabold text-orange-400">{formatCurrency(arTotalBonus)}</p></div></div>
               </div>
             )}
             {isTotalMode(conditionType) && targetType !== 'nhom' && (
@@ -5270,7 +5272,7 @@ function ThiDuaPageInner() {
             )}
             {targetType === 'nyd' && (nydData.length > 0 || recruitmentRows.length > 0) && (
               <div className="rounded-lg bg-gradient-to-r from-violet-900/40 to-purple-900/40 border border-violet-500/20 p-3">
-                <div className="flex items-center gap-2"><UserPlus className="w-4 h-4 text-violet-400" /><div className="flex-1"><p className="text-xs font-bold text-violet-300">{getContestMetricLabel(conditionType, topNValueType, 'nyd')} (NTD)</p><p className="text-[10px] text-violet-400/60">{isActivityRoundMode(conditionType) ? `TVV có TÍNH LƯỢT 3tr ≥ ${formatNumber(isStandardMode(conditionType) ? luotHDCTThreshold : luotHDThreshold)}/tháng = 1 lượt${isStandardMode(conditionType) ? ' (Chuẩn)' : ''}${includeIndividualNTD ? ` + ${getIndividualMetricLabel(conditionType)}` : ''}` : `${getContestMetricLabel(conditionType, topNValueType, 'nyd')}${includeIndividualNTD ? ` + ${getIndividualMetricLabel(conditionType)}` : ''}`}</p></div><div className="text-right"><p className="text-[10px] text-violet-400/60">Tổng thưởng</p><p className="text-base font-extrabold text-violet-400">{formatCurrency(nydTotalBonus)}</p></div></div>
+                <div className="flex items-center gap-2"><UserPlus className="w-4 h-4 text-violet-400" /><div className="flex-1"><p className="text-xs font-bold text-violet-300">{getContestMetricLabel(conditionType, topNValueType, 'nyd')} (NTD)</p><p className="text-[10px] text-violet-400/60">{isActivityRoundMode(conditionType) ? `TVV có Giá trị tính lượt ≥ ${formatNumber(isStandardMode(conditionType) ? luotHDCTThreshold : luotHDThreshold)}/HĐ; tối đa 1 lượt/TVV trong kỳ${isStandardMode(conditionType) ? ' (Chuẩn)' : ''}${includeIndividualNTD ? ` + ${getIndividualMetricLabel(conditionType)}` : ''}` : `${getContestMetricLabel(conditionType, topNValueType, 'nyd')}${includeIndividualNTD ? ` + ${getIndividualMetricLabel(conditionType)}` : ''}`}</p></div><div className="text-right"><p className="text-[10px] text-violet-400/60">Tổng thưởng</p><p className="text-base font-extrabold text-violet-400">{formatCurrency(nydTotalBonus)}</p></div></div>
               </div>
             )}
           </div>

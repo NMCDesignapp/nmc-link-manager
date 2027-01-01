@@ -10,6 +10,12 @@ import { selectContestSourceRows } from './carryover-contracts.ts';
  * pure helpers + types so they always agree on how results are computed.
  */
 
+/** Ngưỡng lượt thường mới; giữ các ngưỡng tùy chỉnh khác và HĐ chuẩn độc lập. */
+export const DEFAULT_ACTIVITY_ROUND_THRESHOLD = 5_000_000;
+export function resolveActivityRoundThreshold(value?: number | null): number {
+  return value == null || value === 3_000_000 ? DEFAULT_ACTIVITY_ROUND_THRESHOLD : value;
+}
+
 // ===== Types =====
 export interface Contract {
   id: string;
@@ -494,7 +500,10 @@ export function isQualifyingActivityContract(
   }
 
   // Không cộng IP/AFYP: so trực tiếp với cột TÍNH LƯỢT 3tr đã xử lý sẵn.
-  return contract.tinhLuot3tr >= luotThreshold;
+  const threshold = isStandardMode(conditionType)
+    ? luotThreshold
+    : resolveActivityRoundThreshold(luotThreshold);
+  return contract.tinhLuot3tr >= threshold;
 }
 
 export function filterQualifyingActivityContracts(
@@ -603,7 +612,7 @@ export function evaluateSecondaryConditions(
     : 'activity_round_standard';
   const luotHD = calculateLuot(
     contracts,
-    options.luotHDThreshold ?? 3_000_000,
+    resolveActivityRoundThreshold(options.luotHDThreshold),
     luotHDMode,
     undefined,
     undefined,
@@ -1053,7 +1062,7 @@ export function parseContestConfig(raw: any): ContestConfig {
     hideNotAchieved: raw.hideNotAchieved ?? false,
     includeIndividualNTD: raw.includeIndividualNTD ?? false,
     includeIndividualTN: raw.includeIndividualTN ?? false,
-    luotHDThreshold: raw.luotHDThreshold ?? 3_000_000,
+    luotHDThreshold: resolveActivityRoundThreshold(raw.luotHDThreshold),
     luotHDCTThreshold: raw.luotHDCTThreshold ?? 12_000_000,
     tvv90MaxMonths: raw.tvv90MaxMonths ?? 3,
     tvv90MinIP: raw.tvv90MinIP ?? 12_000_000,
@@ -2231,7 +2240,7 @@ export function computeNYDData(
   if (config.targetType !== 'nyd') return [];
   const conditionType = config.conditionType;
   const subjectCodes = config.participants;
-  const luotHDThreshold = config.luotHDThreshold ?? 3_000_000;
+  const luotHDThreshold = resolveActivityRoundThreshold(config.luotHDThreshold);
   const luotHDCTThreshold = config.luotHDCTThreshold ?? 12_000_000;
   const tvv90MaxMonths = config.tvv90MaxMonths ?? 3;
   const tvv90MinIP = config.tvv90MinIP ?? 12_000_000;

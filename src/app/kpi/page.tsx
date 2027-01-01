@@ -4755,8 +4755,6 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   const [dailyNewsMarkedEventIds, setDailyNewsMarkedEventIds] = useState<number[]>([]);
   const calendarEventsCacheRef = useRef<Map<string, CalendarEvent[]>>(new Map());
   const calendarRequestRef = useRef<Map<string, Promise<CalendarEvent[]>>>(new Map());
-  const calMonthRef = useRef(calMonth);
-  useEffect(() => { calMonthRef.current = calMonth; }, [calMonth]);
   // Calendar edit popup state (settings button locked with password)
   const [calAuthed, setCalAuthed] = useState(false);
   const [calAuthScope, setCalAuthScope] = useState<string | null>(null);
@@ -5593,9 +5591,14 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   const NOW = useMemo(() => new Date(), []);
   const CUR_YEAR = getCurrentBusinessYear(NOW);
   const CUR_MONTH = String(NOW.getMonth() + 1).padStart(2, '0');
-  // Năm đang xem trong Kế hoạch khung — cho phép xem trước 2027, không ảnh hưởng dữ liệu 2026.
+  // Năm bộ lọc KPI — độc lập với năm lịch Kế hoạch khung bên dưới.
   // Mặc định là năm hiện tại; ?year=2026 mở lại đúng bộ khung của năm cũ.
   const [calYear, setCalYear] = useState<number>(() => readYearFromLocation());
+  // Năm Kế hoạch khung độc lập: không đổi URL hoặc năm bộ lọc doanh số KPI.
+  const [calendarYear, setCalendarYear] = useState<number>(() => readYearFromLocation());
+  const calendarMonthKey = `${calendarYear}-${calMonth}`;
+  const calendarMonthKeyRef = useRef(calendarMonthKey);
+  useEffect(() => { calendarMonthKeyRef.current = calendarMonthKey; }, [calendarMonthKey]);
   // The 2027 rule changes only the normal activity-round threshold.
   // Keep the 2026 rule intact while allowing every KPI view to follow the
   // selected data year instead of the browser's current calendar year.
@@ -5906,24 +5909,24 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   }, []);
 
   const refreshCalendarEvents = useCallback(async (force = false) => {
-    const month = `${calYear}-${calMonth}`;
+    const month = calendarMonthKey;
     const events = await loadCalendarMonth(month, force);
-    if (`${calYear}-${calMonthRef.current}` === month) setCalendarEvents(events);
+    if (calendarMonthKeyRef.current === month) setCalendarEvents(events);
     return events;
-  }, [calMonth, calYear, loadCalendarMonth]);
+  }, [calendarMonthKey, loadCalendarMonth]);
 
   // Tải nền riêng tháng hiện tại ngay khi KPI mount để mở Kế hoạch khung gần như tức thì.
   useEffect(() => {
     const month = `${CUR_YEAR}-${CUR_MONTH}`;
     void loadCalendarMonth(month).then(events => {
-      if (`${CUR_YEAR}-${calMonthRef.current}` === month) setCalendarEvents(events);
+      if (calendarMonthKeyRef.current === month) setCalendarEvents(events);
     });
   }, [CUR_YEAR, CUR_MONTH, loadCalendarMonth]);
 
   // Các tháng khác chỉ được tải khi người dùng đang xem và chọn đúng tháng đó.
   useEffect(() => {
     if (view !== 'calendar') return;
-    const month = `${calYear}-${calMonth}`;
+    const month = calendarMonthKey;
     const cached = calendarEventsCacheRef.current.get(month);
     if (cached) {
       setCalendarEvents(cached);
@@ -5931,7 +5934,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
     }
     setCalendarEvents([]);
     void refreshCalendarEvents();
-  }, [view, calMonth, calYear, refreshCalendarEvents]);
+  }, [view, calendarMonthKey, refreshCalendarEvents]);
 
   /* Calendar edit handlers */
   const CAL_PLAN_SCOPES = ['Công ty', 'Phòng PTKD 1', 'Phòng PTKD 2', 'Phòng PTKD 3', 'Phòng HTKD', 'Phòng DVKH'];
@@ -6077,7 +6080,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
         });
         setCalPendingEdit(null);
       } else {
-        setCalEditForm({ id: null, date: `${calYear}-${calMonth}-01`, title: '', owners: [], ownerCustom: '' });
+        setCalEditForm({ id: null, date: `${calendarYear}-${calMonth}-01`, title: '', owners: [], ownerCustom: '' });
       }
       setCalEditError(null);
       setCalEditOpen(true);
@@ -6109,7 +6112,7 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   };
 
   const openCalEditForNew = () => {
-    setCalEditForm({ id: null, date: `${calYear}-${calMonth}-01`, title: '', owners: [], ownerCustom: '' });
+    setCalEditForm({ id: null, date: `${calendarYear}-${calMonth}-01`, title: '', owners: [], ownerCustom: '' });
     setCalEditError(null);
     setCalEditOpen(true);
   };
@@ -6916,23 +6919,23 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
   const calendarRows = useMemo(() => {
     const monthNum = parseInt(calMonth, 10);
     if (!monthNum) return [];
-    const daysInMonth = new Date(calYear, monthNum, 0).getDate();
+    const daysInMonth = new Date(calendarYear, monthNum, 0).getDate();
     const rows: { day: number; weekday: number; events: CalendarEvent[]; isToday: boolean; isWeekend: boolean; isSunday: boolean }[] = [];
 
     for (let day = 1; day <= daysInMonth; day++) {
-      const dateObj = new Date(calYear, monthNum - 1, day);
+      const dateObj = new Date(calendarYear, monthNum - 1, day);
       const weekday = dateObj.getDay();
-      const dateStr = `${calYear}-${calMonth}-${String(day).padStart(2, '0')}`;
+      const dateStr = `${calendarYear}-${calMonth}-${String(day).padStart(2, '0')}`;
       const dayEvents = calendarEvents.filter(e => e.date === dateStr && eventMatchesCalScope(e, calScope));
       rows.push({
         day, weekday, events: dayEvents,
-        isToday: calYear === CUR_YEAR && day === NOW.getDate() && calMonth === CUR_MONTH,
+        isToday: calendarYear === CUR_YEAR && day === NOW.getDate() && calMonth === CUR_MONTH,
         isWeekend: weekday === 6,
         isSunday: weekday === 0,
       });
     }
     return rows;
-  }, [calMonth, calScope, calYear, CUR_YEAR, CUR_MONTH, calendarEvents, NOW]);
+  }, [calMonth, calScope, calendarYear, CUR_YEAR, CUR_MONTH, calendarEvents, NOW]);
 
   const toggleDailyNewsCalendarEvent = useCallback(async (eventId: number) => {
     if (!adminAuthed) return;
@@ -7483,18 +7486,15 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
                 {/* Desktop Company Strip đã được chuyển vào trong .split-center (cột trái của desktop-split) */}
               </div>
 
-              {/* Navigation Grid — mobile: 2 rows × 3 cols = 6 buttons */}
+              {/* Navigation Grid — mobile: 3 nút hàng đầu, 2 nút hàng sau */}
               <nav className="nav-grid mobile-only" aria-label="Điều hướng">
                 <button className="nav-btn nav-detail" onClick={() => { setDetailAdFilter('all'); setDetailAdDropdownOpen(false); setView('detail'); window.scrollTo({ top: 0, behavior: 'auto' }); }}>
                   <span className="nav-icon"><BarChart3 size={14} /></span> <span className="nav-label">Chi tiết nhóm</span>
                 </button>
-                <button type="button" className="nav-btn nav-policy" onClick={() => openKpiSheet('cskk-2026')}>
-                  <span className="nav-icon"><BookOpen size={14} /></span> <span className="nav-label">Chính sách khuyến khích</span>
-                </button>
                 <button type="button" className="nav-btn nav-target-reg" onClick={() => { setView('tamthu-detail'); window.scrollTo({ top: 0, behavior: 'auto' }); }}>
                   <span className="nav-icon"><Clipboard size={14} /></span> <span className="nav-label">Chi Tiết Tạm Thu</span>
                 </button>
-                <button type="button" className="nav-btn nav-policy" onClick={() => openKpiSheet('report')}>
+                <button type="button" className="nav-btn nav-policy nav-policy-year" onClick={() => openKpiSheet('report')}>
                   <span className="nav-icon"><CalendarDays size={14} /></span> <span className="nav-label">Chính sách 2026</span>
                 </button>
                 <button type="button" className="nav-btn nav-clb" onClick={() => openKpiSheet('clb-saoviet')}>
@@ -7805,18 +7805,15 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
               <div className="desktop-split">
                 <div className="split-left" id="split-company" />
                 <div className="split-center" id="split-chart">
-                  {/* Navigation Grid — 6 nút đều nhau trên desktop */}
+                  {/* Navigation Grid — 5 nút đều nhau trên desktop */}
                   <nav className="nav-grid dsk-nav" aria-label="Điều hướng">
                     <button className="nav-btn nav-detail" onClick={() => { setDetailAdFilter('all'); setDetailAdDropdownOpen(false); setView('detail'); window.scrollTo({ top: 0, behavior: 'auto' }); }}>
                       <span className="nav-icon"><BarChart3 size={14} /></span> Chi tiết nhóm
                     </button>
-                    <button type="button" className="nav-btn nav-policy" onClick={() => openKpiSheet('cskk-2026')}>
-                      <span className="nav-icon"><BookOpen size={14} /></span> Chính sách khuyến khích
-                    </button>
                     <button type="button" className="nav-btn nav-target-reg" onClick={() => { setView('tamthu-detail'); window.scrollTo({ top: 0, behavior: 'auto' }); }} style={{ background: 'linear-gradient(135deg,#0e6988,#0a405f)', color: '#fff' }}>
                       <span className="nav-icon"><Clipboard size={14} /></span> Chi Tiết Tạm Thu
                     </button>
-                    <button type="button" className="nav-btn nav-policy" onClick={() => openKpiSheet('report')}>
+                    <button type="button" className="nav-btn nav-policy nav-policy-year" onClick={() => openKpiSheet('report')}>
                       <span className="nav-icon"><CalendarDays size={14} /></span> Chính sách 2026
                     </button>
                     <button type="button" className="nav-btn nav-clb" onClick={() => openKpiSheet('clb-saoviet')}>
@@ -8475,9 +8472,10 @@ export function KPIDashboard({ standalone = false }: { standalone?: boolean } = 
               <button
                 key={y}
                 type="button"
-                className={`cal-fbtn ${calYear === y ? 'on' : ''}`}
+                className={`cal-fbtn ${calendarYear === y ? 'on' : ''}`}
+                aria-pressed={calendarYear === y}
                 onClick={() => {
-                  selectYear(y);
+                  setCalendarYear(y);
                 }}
                 title={`Xem kế hoạch khung năm ${y}`}
               >

@@ -7,7 +7,7 @@ import XLSX from 'xlsx';
 import { isDmsSource, isKpi04Source, readDmsSource, readKpi04Source } from './dms-auto-source.mjs';
 import { auditAll } from './source-audit.mjs';
 
-const AGENT_VERSION = '2.6.0-20261112';
+const AGENT_VERSION = '2.6.1-20270101';
 const root = path.dirname(fileURLToPath(import.meta.url));
 const configPath = process.env.NMC_DATA_HUB_CONFIG || path.join(root, 'data-hub.config.json');
 const statePath = path.join(root, '.nmc-data-hub-state.json');
@@ -330,8 +330,13 @@ function validateRevenuePayload(source, input, payload) {
   }
 }
 
-async function importOne(config, rawSource, state, forceImport) {
+async function importOne(config, rawSource, state, forceImport, now = new Date()) {
   const source = normalizeSource(rawSource);
+  // Capture the destination once, so a request crossing midnight cannot be
+  // recorded as synced for a different year. Club membership is not year-scoped.
+  const structureYear = source.kind === 'structure' && source.collection !== 'clb-members'
+    ? Number(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric' }).format(now))
+    : null;
   // Fail closed: DMS transformations may replace live structure/revenue snapshots.
   // A configured DMS source is readable by --dms-shadow, but NEVER writable
   // until both the global and the per-source guard are explicitly enabled.
@@ -356,7 +361,8 @@ async function importOne(config, rawSource, state, forceImport) {
     : ['revenue', 'revenue-history', 'revenue-carryover'].includes(source.kind)
     ? 'authoritative-sheet-month-v2'
     : 'unchanged';
-  const checksum = sha256(`${sourceSchemaVersion}|${checksumPayload}`);
+  const destinationSchema = structureYear === null ? sourceSchemaVersion : `${sourceSchemaVersion}|structure-year:${structureYear}`;
+  const checksum = sha256(`${destinationSchema}|${checksumPayload}`);
   if (!forceImport && state.sources?.[source.id]?.checksum === checksum) {
     return { id: source.id, changed: false, ok: true, count: state.sources[source.id].count ?? null };
   }
@@ -384,7 +390,13 @@ async function importOne(config, rawSource, state, forceImport) {
   } else if (source.kind === 'saoviet') {
     payload = await postJson(config, '/api/saoviet-data/sync', { source: 'nmc-data-hub', program: source.program, csv: input });
   } else if (source.kind === 'structure') {
-    payload = await postJson(config, '/api/structure/sync', { source: 'nmc-data-hub', collection: source.collection, rows: input });
+    payload = await postJson(config, '/api/structure/sync', {
+      source: 'nmc-data-hub', collection: source.collection, rows: input,
+      ...(structureYear === null ? {} : { year: structureYear }),
+    });
+    if (structureYear !== null && payload?.year !== structureYear) {
+      throw new Error(`Máy chủ xác nhận sai năm Cấu trúc: cần ${structureYear}, nhận ${payload?.year ?? 'trống'}. Không ghi nhận đã đồng bộ.`);
+    }
   } else if (source.kind === 'tamthu-detail') {
     const monthKey = new Date().toISOString().slice(0, 7);
     payload = await postJson(config, '/api/tamthu-detail', { source: 'nmc-data-hub', monthKey, rows: input });
@@ -399,6 +411,7 @@ async function importOne(config, rawSource, state, forceImport) {
     count: payload.count ?? payload.contracts ?? null,
     sourceFile: source.file,
     agentVersion: AGENT_VERSION,
+    ...(structureYear === null ? {} : { year: structureYear }),
   };
   console.log(`✓ ${source.id}: đã đồng bộ`, payload.count ?? payload.contracts ?? '');
   return { id: source.id, changed: true, ok: true, count: payload.count ?? payload.contracts ?? null };
