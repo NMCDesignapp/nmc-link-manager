@@ -41,6 +41,8 @@ import { CarryoverContractsTable } from '@/components/carryover-contracts-table'
 import { TVVNotesExcelImport } from '@/components/tvv-notes-excel-import';
 import { calculateRevenueTVVmAFYP } from '@/lib/revenue-tvvm';
 import { getQuarterlyAwardCount } from '@/lib/quarterly-award-counts-2026';
+import { adPlanKey, groupPlanKey, persistPlanChanges, annualActivityPlan, type PlanMetric } from '@/lib/plan-settings';
+import { createStructureRecord } from '@/lib/structure-write';
 import { getActivityRoundThreshold, getCurrentBusinessYear, getDataYearOptions, readYearFromLocation, resolveDataYear, yearScopedSettingKey } from '@/lib/business-year';
 
 // nmc-sao-viet-exclude-chot-v1
@@ -2232,6 +2234,38 @@ export default function QuanLyPage() {
   const yearSettingKey = useCallback((key: string) => yearScopedSettingKey(dataYear, key), [dataYear]);
   const getPlanSetting = useCallback((key: string) => onlineSettings[yearSettingKey(key)] || '', [onlineSettings, yearSettingKey]);
   const savePlanSetting = useCallback((key: string, value: string) => saveSetting(yearSettingKey(key), value), [saveSetting, yearSettingKey]);
+  const [planDraft, setPlanDraft] = useState<Record<string, string>>({});
+  const [planSaving, setPlanSaving] = useState(false);
+  const planSavingRef = useRef(false);
+  const [planSaveError, setPlanSaveError] = useState('');
+  const [planSaveStatus, setPlanSaveStatus] = useState('');
+  const [planMetric, setPlanMetric] = useState<PlanMetric>('afyp');
+  const currentPlanDraft = Object.fromEntries(Object.entries(planDraft).filter(([key]) =>
+    dataYear === 2026 ? !key.startsWith('nmc-year-') : key.startsWith(`nmc-year-${dataYear}:`)));
+  const readDraftPlanSetting = (key: string) => planDraft[yearSettingKey(key)] ?? getPlanSetting(key);
+  const stagePlanSetting = (key: string, value: string) => {
+    setPlanSaveError(''); setPlanSaveStatus('');
+    setPlanDraft(previous => ({ ...previous, [yearSettingKey(key)]: value }));
+  };
+  const confirmPlanSettings = async () => {
+    if (planSavingRef.current) return;
+    // Include a ratio still focused when the user clicks confirmation.
+    const changes = { ...currentPlanDraft, ...(khEditRatio ? { [yearSettingKey(`nmc-kh-ratio-${khEditRatio}`)]: khEditRatioVal } : {}) };
+    if (Object.keys(changes).length === 0) { setPlanSaveStatus(`Không có thay đổi chưa lưu cho năm ${dataYear}.`); return; }
+    planSavingRef.current = true; setPlanSaving(true); setPlanSaveError(''); setPlanSaveStatus('');
+    const savedYear = dataYear;
+    try {
+      await persistPlanChanges(changes);
+      setOnlineSettings(previous => ({ ...previous, ...changes }));
+      setPlanDraft(previous => Object.fromEntries(Object.entries(previous).filter(([key, value]) => !(key in changes) || changes[key] !== value)));
+      setKhEditRatio(null);
+      setPlanSaveStatus(`Đã lưu và xác nhận kế hoạch năm ${savedYear}.`);
+      toast({ title: 'Đã lưu kế hoạch', description: `Năm ${savedYear}: ${Object.keys(changes).length} ô đã được máy chủ xác nhận.` });
+    } catch (error) {
+      setPlanSaveError(error instanceof Error ? error.message : 'Không thể kết nối máy chủ. Bản nháp vẫn được giữ.');
+    } finally { planSavingRef.current = false; setPlanSaving(false); }
+  };
+
 
   // Chỉ một nguồn tự động được hoạt động: Data Hub trên máy tính hoặc Google Sheets.
   // syncEnabled giữ true để dữ liệu nguồn tự động luôn ở chế độ chỉ xem.
@@ -2409,6 +2443,10 @@ export default function QuanLyPage() {
   const [selectedPhong, setSelectedPhong] = useState<string>('');
   const [selectedAD, setSelectedAD] = useState<string>('');
   const [selectedBanNhom, setSelectedBanNhom] = useState<string>('');
+
+  const [structureSaving, setStructureSaving] = useState(false);
+  const structureSavingRef = useRef(false);
+  const [structureError, setStructureError] = useState('');
 
   // Add dialog state per tier
   const [addPhongOpen, setAddPhongOpen] = useState(false);
@@ -3326,20 +3364,95 @@ export default function QuanLyPage() {
 
   // ========== CRUD: Structure (4-tier) ==========
   const handleAddPhong = useCallback(async () => {
-    if (!newPhong.maPhong || !newPhong.tenPhong) return;
-    try { const res = await fetch(`/api/structure/phong?year=${dataYear}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newPhong) }); if (res.ok) { setAddPhongOpen(false); setNewPhong({ maPhong: '', tenPhong: '', note: '' }); fetchPhong(); toast({ title: 'Đã thêm Phòng' }); } } catch { toast({ title: 'Lỗi', variant: 'destructive' }); }
+    if (structureSavingRef.current) return;
+    setStructureError('');
+    if (!newPhong.maPhong.trim() || !newPhong.tenPhong.trim()) {
+      setStructureError('Vui lòng nhập đầy đủ mã và tên Phòng.');
+      return;
+    }
+    structureSavingRef.current = true;
+    setStructureSaving(true);
+    try {
+      await createStructureRecord('phong', dataYear, { ...newPhong, maPhong: newPhong.maPhong.trim(), tenPhong: newPhong.tenPhong.trim() });
+      setAddPhongOpen(false);
+      setNewPhong({ maPhong: '', tenPhong: '', note: '' });
+      await fetchPhong();
+      toast({ title: 'Đã lưu Phòng', description: `Cấu trúc năm ${dataYear} đã được cập nhật.` });
+    } catch (error) {
+      setStructureError(error instanceof Error ? error.message : 'Không thể kết nối máy chủ. Nội dung đang nhập vẫn được giữ.');
+    } finally {
+      structureSavingRef.current = false;
+      setStructureSaving(false);
+    }
   }, [newPhong, fetchPhong, dataYear]);
+
   const handleAddAD = useCallback(async () => {
-    if (!newAD.maAD || !newAD.tenAD) return;
-    try { const res = await fetch(`/api/structure/ad?year=${dataYear}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newAD) }); if (res.ok) { setAddADOpen(false); setNewAD({ maAD: '', tenAD: '', maPhong: '', note: '' }); fetchAD(); toast({ title: 'Đã thêm AD' }); } } catch { toast({ title: 'Lỗi', variant: 'destructive' }); }
+    if (structureSavingRef.current) return;
+    setStructureError('');
+    if (!newAD.maAD.trim() || !newAD.tenAD.trim()) {
+      setStructureError('Vui lòng nhập đầy đủ mã và tên AD.');
+      return;
+    }
+    structureSavingRef.current = true;
+    setStructureSaving(true);
+    try {
+      await createStructureRecord('ad', dataYear, { ...newAD, maAD: newAD.maAD.trim(), tenAD: newAD.tenAD.trim() });
+      setAddADOpen(false);
+      setNewAD({ maAD: '', tenAD: '', maPhong: '', note: '' });
+      await fetchAD();
+      toast({ title: 'Đã lưu AD', description: `Cấu trúc năm ${dataYear} đã được cập nhật.` });
+    } catch (error) {
+      setStructureError(error instanceof Error ? error.message : 'Không thể kết nối máy chủ. Nội dung đang nhập vẫn được giữ.');
+    } finally {
+      structureSavingRef.current = false;
+      setStructureSaving(false);
+    }
   }, [newAD, fetchAD, dataYear]);
+
   const handleAddBanNhom = useCallback(async () => {
-    if (!newBanNhom.maBanNhom || !newBanNhom.tenBanNhom) return;
-    try { const res = await fetch(`/api/structure/bannhom?year=${dataYear}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newBanNhom) }); if (res.ok) { setAddBanNhomOpen(false); setNewBanNhom({ maBanNhom: '', tenBanNhom: '', maAD: '', ngayBatDau: '', note: '' }); fetchBanNhom(); toast({ title: 'Đã thêm Ban/Nhóm' }); } } catch { toast({ title: 'Lỗi', variant: 'destructive' }); }
+    if (structureSavingRef.current) return;
+    setStructureError('');
+    if (!newBanNhom.maBanNhom.trim() || !newBanNhom.tenBanNhom.trim()) {
+      setStructureError('Vui lòng nhập đầy đủ mã và tên Ban/Nhóm.');
+      return;
+    }
+    structureSavingRef.current = true;
+    setStructureSaving(true);
+    try {
+      await createStructureRecord('bannhom', dataYear, { ...newBanNhom, maBanNhom: newBanNhom.maBanNhom.trim(), tenBanNhom: newBanNhom.tenBanNhom.trim() });
+      setAddBanNhomOpen(false);
+      setNewBanNhom({ maBanNhom: '', tenBanNhom: '', maAD: '', ngayBatDau: '', note: '' });
+      await fetchBanNhom();
+      toast({ title: 'Đã lưu Ban/Nhóm', description: `Cấu trúc năm ${dataYear} đã được cập nhật.` });
+    } catch (error) {
+      setStructureError(error instanceof Error ? error.message : 'Không thể kết nối máy chủ. Nội dung đang nhập vẫn được giữ.');
+    } finally {
+      structureSavingRef.current = false;
+      setStructureSaving(false);
+    }
   }, [newBanNhom, fetchBanNhom, dataYear]);
+
   const handleAddTvv = useCallback(async () => {
-    if (!newTvv.agentCode || !newTvv.agentName) return;
-    try { const res = await fetch(`/api/structure/tvv?year=${dataYear}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newTvv) }); if (res.ok) { setAddTvvOpen(false); setNewTvv({ agentCode: '', agentName: '', maBanNhom: '', chucVu: '', ngayBatDau: '', maTVVTuyendung: '', note: '', ghiChu: '' }); fetchTvvStruct(); toast({ title: 'Đã thêm TVV' }); } } catch { toast({ title: 'Lỗi', variant: 'destructive' }); }
+    if (structureSavingRef.current) return;
+    setStructureError('');
+    if (!newTvv.agentCode.trim() || !newTvv.agentName.trim()) {
+      setStructureError('Vui lòng nhập đầy đủ mã và tên TVV.');
+      return;
+    }
+    structureSavingRef.current = true;
+    setStructureSaving(true);
+    try {
+      await createStructureRecord('tvv', dataYear, { ...newTvv, agentCode: newTvv.agentCode.trim(), agentName: newTvv.agentName.trim() });
+      setAddTvvOpen(false);
+      setNewTvv({ agentCode: '', agentName: '', maBanNhom: '', chucVu: '', ngayBatDau: '', maTVVTuyendung: '', note: '', ghiChu: '' });
+      await fetchTvvStruct();
+      toast({ title: 'Đã lưu TVV', description: `Cấu trúc năm ${dataYear} đã được cập nhật.` });
+    } catch (error) {
+      setStructureError(error instanceof Error ? error.message : 'Không thể kết nối máy chủ. Nội dung đang nhập vẫn được giữ.');
+    } finally {
+      structureSavingRef.current = false;
+      setStructureSaving(false);
+    }
   }, [newTvv, fetchTvvStruct, dataYear]);
 
   const handleDeletePhong = useCallback(async (id: string) => {
@@ -4061,8 +4174,8 @@ export default function QuanLyPage() {
   // Other indicators: display only, no plan from KẾ HOẠCH
   const targetTongIP = 0; // IP has no plan
   const targetTongSLHD = 0;
-  const targetLuotHD = 0;
-  const targetLuotHDChuan = 0;
+  const targetLuotHD = annualActivityPlan(onlineSettings, dataYear, adList.map(ad => ad.maAD));
+  const targetLuotHDChuan = Number(getPlanSetting('nmc-target-luot-hd-chuan')) || 0;
   const targetNangSuat = 0;
   const targetDLHD = 0;
   const targetSLTBTN = 0;
@@ -4746,18 +4859,20 @@ export default function QuanLyPage() {
 
   // ========== RENDER: Kế hoạch ==========
   const renderKeHoach = () => {
+    const metric: PlanMetric = dataYear >= 2027 ? planMetric : 'afyp';
+    const metricLabel = metric === 'activity' ? 'lượt HĐ (5tr)' : 'AFYP';
+    const formatPlanValue = (value: number) => metric === 'activity' ? `${formatNumber(value)} lượt` : formatSmartCurrency(value);
     // Monthly ratio from settings (tỷ lệ % từng tháng)
     const monthlyRatios = Array.from({ length: 12 }, (_, i) => {
       const m = String(i + 1).padStart(2, '0');
-      return parseFloat(getPlanSetting(`nmc-kh-ratio-${m}`) || '0') || 0;
+      return parseFloat(readDraftPlanSetting(`nmc-kh-ratio-${m}`) || '0') || 0;
     });
 
     // ===== AD plan: 12 monthly values per AD =====
     // Storage keys: nmc-kh-ad-${maAD}-t01 ... nmc-kh-ad-${maAD}-t12
     // AD annual = sum of 12 months. Phong = sum of ADs. Công ty = sum of Phòng.
     const readAdMonthlyPlan = (maAD: string, month: number): number => {
-      const mm = String(month).padStart(2, '0');
-      return parseFloat(getPlanSetting(`nmc-kh-ad-${maAD}-t${mm}`) || '0') || 0;
+      return parseFloat(readDraftPlanSetting(adPlanKey(metric, maAD, month)) || '0') || 0;
     };
     const readAdAnnualPlan = (maAD: string): number => {
       let sum = 0;
@@ -4780,7 +4895,7 @@ export default function QuanLyPage() {
     // AFYP plan per Nhóm (from settings — unchanged, annual scalar)
     const nhomPlans = new Map<string, number>();
     banNhomList.forEach(bn => {
-      const val = parseFloat(getPlanSetting(`nmc-kh-nhom-${bn.maBanNhom}`) || '0') || 0;
+      const val = parseFloat(readDraftPlanSetting(groupPlanKey(metric, bn.maBanNhom)) || '0') || 0;
       nhomPlans.set(bn.maBanNhom, val);
     });
 
@@ -4803,29 +4918,28 @@ export default function QuanLyPage() {
     const totalRatio = monthlyRatios.reduce((s, r) => s + r, 0);
 
     const saveRatio = (m: string, val: string) => {
-      savePlanSetting(`nmc-kh-ratio-${m}`, val);
+      stagePlanSetting(`nmc-kh-ratio-${m}`, val);
       setKhEditRatio(null);
     };
 
     const saveADPlanMonth = (maAD: string, month: number, val: number) => {
-      const mm = String(month).padStart(2, '0');
-      savePlanSetting(`nmc-kh-ad-${maAD}-t${mm}`, String(val));
+      stagePlanSetting(adPlanKey(metric, maAD, month), String(val));
     };
 
     const saveNhomPlan = (maBanNhom: string, val: number) => {
-      savePlanSetting(`nmc-kh-nhom-${maBanNhom}`, String(val));
+      stagePlanSetting(groupPlanKey(metric, maBanNhom), String(val));
     };
 
     // Helper: format plan value — hiển thị đầy đủ đơn vị đ (theo yêu cầu user)
     const fmtPlan = (val: number) => {
       if (val <= 0) return '—';
-      return formatCurrency(val);
+      return metric === 'activity' ? formatPlanValue(val) : formatCurrency(val);
     };
 
     return (
       <div className="space-y-1">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-extrabold text-emerald-400 neon-text drop-shadow-[0_0_6px_rgba(0,255,136,0.3)]">Kế hoạch AFYP năm {currentYear}</h2>
+          <h2 className="text-lg font-extrabold text-emerald-400 neon-text drop-shadow-[0_0_6px_rgba(0,255,136,0.3)]">Kế hoạch {metricLabel} năm {currentYear}</h2>
           <Popover open={khSettingsOpen} onOpenChange={setKhSettingsOpen}>
             <PopoverTrigger asChild>
               <Button variant="ghost" className="h-8 px-3 text-xs text-amber-400 hover:text-amber-300 hover:bg-amber-500/10 border border-amber-500/30">
@@ -4835,7 +4949,7 @@ export default function QuanLyPage() {
             <PopoverContent className="bg-[#1a2332]/98 backdrop-blur-xl border-amber-500/30 w-[95vw] max-w-[800px] p-4 max-h-[85vh] overflow-y-auto" align="end" sideOffset={4}>
               <div className="space-y-4">
                 <h4 className="text-sm font-bold text-amber-300 flex items-center gap-1.5">
-                  <Target className="w-4 h-4" /> Cài đặt Kế hoạch AFYP
+                  <Target className="w-4 h-4" /> Cài đặt Kế hoạch {metricLabel} — {dataYear}
                 </h4>
 
                 {/* 12 monthly ratio boxes */}
@@ -4850,7 +4964,7 @@ export default function QuanLyPage() {
                           <p className="text-[9px] text-gray-500 font-bold mb-0.5">T{i + 1}</p>
                           {isEditing ? (
                             <input
-                              type="number"
+                              type="number" min="0" max="100" disabled={planSaving}
                               value={khEditRatioVal}
                               onChange={e => setKhEditRatioVal(e.target.value)}
                               onBlur={() => saveRatio(m, khEditRatioVal)}
@@ -4861,7 +4975,7 @@ export default function QuanLyPage() {
                           ) : (
                             <div
                               className="h-8 flex items-center justify-center bg-gray-800 border border-gray-700 rounded cursor-pointer hover:border-amber-500/50"
-                              onClick={() => { setKhEditRatio(m); setKhEditRatioVal(String(ratio)); }}
+                              onClick={() => { if (planSaving) return; setKhEditRatio(m); setKhEditRatioVal(String(ratio)); }}
                             >
                               <span className={`text-xs font-bold ${ratio > 0 ? 'text-amber-400' : 'text-gray-600'}`}>{ratio > 0 ? `${ratio}%` : '—'}</span>
                             </div>
@@ -4877,7 +4991,7 @@ export default function QuanLyPage() {
 
                 {/* AD plans — 12 monthly inputs per AD */}
                 <div>
-                  <p className="text-[10px] text-gray-400 mb-1">Kế hoạch AFYP — AD (12 tháng/năm; Tổng năm = Σ 12 tháng; Phòng = Σ AD)</p>
+                  <p className="text-[10px] text-gray-400 mb-1">Kế hoạch {metricLabel} — AD (12 tháng/năm; Tổng năm = Σ 12 tháng; Phòng = Σ AD)</p>
                   {phongList.map(p => {
                     const adsOfPhong = adList.filter(ad => ad.maPhong === p.maPhong);
                     const phongTotal = phongPlans.get(p.maPhong) || 0;
@@ -4885,7 +4999,7 @@ export default function QuanLyPage() {
                       <div key={p.maPhong} className="mb-3">
                         <div className="flex items-center justify-between bg-amber-500/10 px-2 py-1 rounded-t border-b border-amber-500/20">
                           <span className="text-[10px] text-amber-300 font-bold">{p.tenPhong}</span>
-                          <span className="text-[10px] text-amber-200 font-bold">Σ năm: {phongTotal > 0 ? formatSmartCurrency(phongTotal) : '—'}</span>
+                          <span className="text-[10px] text-amber-200 font-bold">Σ năm: {phongTotal > 0 ? formatPlanValue(phongTotal) : '—'}</span>
                         </div>
                         {adsOfPhong.map(ad => {
                           const monthly = adMonthlyPlans.get(ad.maAD) || Array.from({ length: 12 }, () => 0);
@@ -4894,14 +5008,14 @@ export default function QuanLyPage() {
                             <div key={ad.maAD} className="px-2 py-1 border-b border-gray-800 hover:bg-gray-800/50">
                               <div className="flex items-center justify-between mb-1">
                                 <span className="text-[10px] text-sky-300 font-bold flex-1 truncate">├ {ad.tenAD}</span>
-                                <span className="text-[9px] text-amber-400 font-bold ml-2 whitespace-nowrap">Σ: {annual > 0 ? formatSmartCurrency(annual) : '—'}</span>
+                                <span className="text-[9px] text-amber-400 font-bold ml-2 whitespace-nowrap">Σ: {annual > 0 ? formatPlanValue(annual) : '—'}</span>
                               </div>
                               <div className="grid grid-cols-6 sm:grid-cols-12 gap-1">
                                 {monthly.map((val, i) => (
                                   <div key={i} className="text-center">
                                     <p className="text-[8px] text-gray-500 font-bold mb-0.5">T{i + 1}</p>
                                     <input
-                                      type="number"
+                                      type="number" min="0" step={metric === 'activity' ? 1 : 'any'} disabled={planSaving}
                                       value={val || ''}
                                       onChange={e => saveADPlanMonth(ad.maAD, i + 1, parseFloat(e.target.value) || 0)}
                                       placeholder="—"
@@ -4936,7 +5050,7 @@ export default function QuanLyPage() {
                               <div key={bn.maBanNhom} className="flex items-center gap-2 px-2 py-0.5 border-b border-gray-800/50 hover:bg-gray-800/30">
                                 <span className="text-[10px] text-gray-400 flex-1 truncate">├ {bn.tenBanNhom}</span>
                                 <input
-                                  type="number"
+                                  type="number" min="0" step={metric === 'activity' ? 1 : 'any'} disabled={planSaving}
                                   value={plan || ''}
                                   onChange={e => saveNhomPlan(bn.maBanNhom, parseFloat(e.target.value) || 0)}
                                   placeholder="KH năm..."
@@ -4951,6 +5065,11 @@ export default function QuanLyPage() {
                   })}
                 </div>
 
+                <div className="sticky bottom-0 z-10 space-y-2 border-t border-slate-600 bg-[#1a2332] py-3">
+                  {planSaveError && <p role="alert" className="text-sm text-rose-300">{planSaveError}</p>}
+                  <p role="status" className="text-xs text-emerald-300">{planSaveStatus || `${Object.keys(currentPlanDraft).length} ô chưa lưu cho năm ${dataYear}`}</p>
+                  <Button type="button" disabled={planSaving} onClick={confirmPlanSettings} className="w-full bg-emerald-600 text-white hover:bg-emerald-500">{planSaving ? 'Đang lưu...' : 'Xác nhận lưu kế hoạch'}</Button>
+                </div>
                 <div className="text-[9px] text-gray-500 pt-2 border-t border-gray-800">
                   AD: nhập KH 12 tháng trực tiếp • Phòng = Σ AD • Công ty = Σ Phòng • Nhóm: KH năm × tỷ lệ tháng
                 </div>
@@ -4959,6 +5078,11 @@ export default function QuanLyPage() {
           </Popover>
         </div>
 
+        {dataYear >= 2027 && <div role="group" aria-label="Chỉ tiêu kế hoạch" className="flex gap-2 py-2">
+          <Button type="button" aria-pressed={metric === 'afyp'} variant={metric === 'afyp' ? 'default' : 'outline'} onClick={() => setPlanMetric('afyp')}>Kế hoạch AFYP</Button>
+          <Button type="button" aria-pressed={metric === 'activity'} variant={metric === 'activity' ? 'default' : 'outline'} onClick={() => setPlanMetric('activity')}>Kế hoạch lượt HĐ (5tr)</Button>
+        </div>}
+        <p className="text-xs text-slate-300">Các ô chỉnh sửa là bản nháp (chưa lưu). Bấm “Xác nhận lưu kế hoạch” để lưu vào đúng năm {dataYear}.</p>
         {/* Minimap: Công ty — KH năm tổng */}
         <div className="rounded-sm p-2.5 sm:p-3" style={{ backgroundColor: '#1E293B', boxShadow: '0 8px 24px rgba(0,0,0,0.45), 0 2px 6px rgba(0,0,0,0.3)' }}>
           <div className="flex items-center gap-2 mb-1">
@@ -4967,7 +5091,7 @@ export default function QuanLyPage() {
             </div>
             <div className="flex-1">
               <p className="text-[9px] text-gray-400 font-bold uppercase tracking-wider">Công ty — Kế hoạch năm</p>
-              <p className="text-amber-400 text-base sm:text-lg font-black">{congTyPlan > 0 ? formatSmartCurrency(congTyPlan) : '—'}</p>
+              <p className="text-amber-400 text-base sm:text-lg font-black">{congTyPlan > 0 ? formatPlanValue(congTyPlan) : '—'}</p>
             </div>
           </div>
           {congTyPlan > 0 && (
@@ -4981,7 +5105,7 @@ export default function QuanLyPage() {
             <div className="w-7 h-7 flex items-center justify-center rounded-sm" style={{ backgroundColor: '#0F172A', boxShadow: 'inset 0 -1px 0 rgba(255,255,255,0.05), 0 2px 4px rgba(0,0,0,0.2)' }}>
               <Calendar className="w-3.5 h-3.5 text-amber-400" />
             </div>
-            <h3 className="text-[10px] sm:text-xs font-bold text-white/80 uppercase tracking-wider">KH AFYP từng tháng</h3>
+            <h3 className="text-[10px] sm:text-xs font-bold text-white/80 uppercase tracking-wider">KH {metricLabel} từng tháng</h3>
           </div>
           <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-12 gap-1 sm:gap-1.5">
             {Array.from({ length: 12 }, (_, i) => {
@@ -5000,7 +5124,7 @@ export default function QuanLyPage() {
               );
             })}
           </div>
-          <p className="text-[8px] sm:text-[9px] text-white/30 mt-1.5">KH tháng (công ty) = Σ KH tháng của tất cả AD | Tổng KH năm: {formatSmartCurrency(congTyPlan)}</p>
+          <p className="text-[8px] sm:text-[9px] text-white/30 mt-1.5">KH tháng (công ty) = Σ KH tháng của tất cả AD | Tổng KH năm: {formatPlanValue(congTyPlan)}</p>
         </div>
 
         {/* Minimap: Phòng → AD → Nhóm hierarchy — chỉ KH */}
@@ -5016,7 +5140,7 @@ export default function QuanLyPage() {
                   <span className="text-[10px] sm:text-xs font-bold text-amber-300">{p.tenPhong}</span>
                 </div>
                 <div className="flex items-baseline gap-1.5">
-                  <span className="text-amber-400 text-xs sm:text-sm font-black">{phongPlan > 0 ? formatSmartCurrency(phongPlan) : '—'}</span>
+                  <span className="text-amber-400 text-xs sm:text-sm font-black">{phongPlan > 0 ? formatPlanValue(phongPlan) : '—'}</span>
                   <span className="text-[8px] text-gray-500 font-semibold">KH năm</span>
                 </div>
               </div>
@@ -5029,7 +5153,7 @@ export default function QuanLyPage() {
                     <div className="px-2.5 py-1 sm:px-3 flex items-center justify-between border-t border-gray-800/50 hover:bg-gray-800/30">
                       <span className="text-[9px] sm:text-[10px] text-sky-300 font-bold">AD: {ad.tenAD}</span>
                       <div className="flex items-baseline gap-1.5">
-                        <span className="text-amber-400/90 text-[9px] sm:text-[10px] font-bold">{adPlan > 0 ? formatSmartCurrency(adPlan) : '—'}</span>
+                        <span className="text-amber-400/90 text-[9px] sm:text-[10px] font-bold">{adPlan > 0 ? formatPlanValue(adPlan) : '—'}</span>
                         <span className="text-[7px] text-gray-600">KH năm</span>
                       </div>
                     </div>
@@ -5040,7 +5164,7 @@ export default function QuanLyPage() {
                         <div key={bn.maBanNhom} className="px-2.5 py-0.5 sm:px-5 flex items-center justify-between border-t border-gray-800/20 hover:bg-gray-800/20">
                           <span className="text-[8px] sm:text-[9px] text-gray-400 truncate max-w-[50%]">├ {bn.tenBanNhom}</span>
                           <div className="flex items-baseline gap-1">
-                            <span className="text-amber-400/70 text-[8px] sm:text-[9px] font-bold">{bnPlan > 0 ? formatSmartCurrency(bnPlan) : '—'}</span>
+                            <span className="text-amber-400/70 text-[8px] sm:text-[9px] font-bold">{bnPlan > 0 ? formatPlanValue(bnPlan) : '—'}</span>
                             <span className="text-[6px] text-gray-600">KH</span>
                           </div>
                         </div>
@@ -5313,7 +5437,7 @@ export default function QuanLyPage() {
           }
         </div>
         <div className="flex items-center gap-2 mb-3 flex-wrap">
-          <Button onClick={() => setAddTvvOpen(true)} className="bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/30 text-emerald-300 h-8 text-xs"><Plus className="w-3.5 h-3.5 mr-1" /> Thêm</Button>
+          <Button onClick={() => { setStructureError(''); setAddTvvOpen(true); } } className="bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/30 text-emerald-300 h-8 text-xs"><Plus className="w-3.5 h-3.5 mr-1" /> Thêm</Button>
           {/* Upsert TVV từ file Excel */}
           <input
             type="file"
@@ -9805,7 +9929,7 @@ export default function QuanLyPage() {
           {phongList.length === 0 ? (
             <div className="p-6 text-center">
               <p className="text-white/30 text-xs italic">Chưa có cấu trúc. Thêm Phòng hoặc Import để bắt đầu.</p>
-              <Button variant="ghost" size="sm" onClick={() => setAddPhongOpen(true)} className="text-emerald-400 hover:text-emerald-300 mt-2 text-[10px] h-6"><Plus className="w-3 h-3 mr-1" /> Thêm Phòng</Button>
+              <Button variant="ghost" size="sm" onClick={() => { setStructureError(''); setAddPhongOpen(true); } } className="text-emerald-400 hover:text-emerald-300 mt-2 text-[10px] h-6"><Plus className="w-3 h-3 mr-1" /> Thêm Phòng</Button>
             </div>
           ) : [...phongList].map((p, idx) => ({ ...p, _origIdx: idx }))
             .sort((a, b) => {
@@ -9830,7 +9954,7 @@ export default function QuanLyPage() {
                   </div>
                   <div className="flex items-center gap-0.5 flex-shrink-0">
                     <span className="text-[9px] text-gray-500 mr-2">{p.maPhong} • {pADs.length} AD</span>
-                    <Button variant="ghost" size="sm" onClick={() => { setNewAD(prev => ({ ...prev, maPhong: p.maPhong })); setAddADOpen(true); }} className="h-5 w-5 p-0 text-white/70 hover:text-white" title="Thêm AD"><Plus className="w-2.5 h-2.5" /></Button>
+                    <Button variant="ghost" size="sm" onClick={() => { setNewAD(prev => ({ ...prev, maPhong: p.maPhong })); setStructureError(''); setAddADOpen(true); }} className="h-5 w-5 p-0 text-white/70 hover:text-white" title="Thêm AD"><Plus className="w-2.5 h-2.5" /></Button>
                     <Button variant="ghost" size="sm" onClick={() => setEditingPhong(p)} className="h-5 w-5 p-0 text-white/30 hover:text-emerald-400"><Edit2 className="w-2.5 h-2.5" /></Button>
                     <Button variant="ghost" size="sm" onClick={() => handleDeletePhong(p.id)} className="h-5 w-5 p-0 text-white/30 hover:text-red-400"><Trash2 className="w-2.5 h-2.5" /></Button>
                   </div>
@@ -9855,7 +9979,7 @@ export default function QuanLyPage() {
                             <span className="text-[9px] text-white/70">{a.maAD} • {aBNs.length} nhóm</span>
                           </div>
                           <div className="flex items-center gap-0.5 flex-shrink-0">
-                            <Button variant="ghost" size="sm" onClick={() => { setNewBanNhom(prev => ({ ...prev, maAD: a.maAD })); setAddBanNhomOpen(true); }} className="h-4 w-4 p-0 text-white/70 hover:text-white" title="Thêm Nhóm"><Plus className="w-2 h-2" /></Button>
+                            <Button variant="ghost" size="sm" onClick={() => { setNewBanNhom(prev => ({ ...prev, maAD: a.maAD })); setStructureError(''); setAddBanNhomOpen(true); }} className="h-4 w-4 p-0 text-white/70 hover:text-white" title="Thêm Nhóm"><Plus className="w-2 h-2" /></Button>
                             <Button variant="ghost" size="sm" onClick={() => setEditingAD(a)} className="h-4 w-4 p-0 text-white/50 hover:text-white"><Edit2 className="w-2 h-2" /></Button>
                             <Button variant="ghost" size="sm" onClick={() => handleDeleteAD(a.id)} className="h-4 w-4 p-0 text-white/50 hover:text-red-300"><Trash2 className="w-2 h-2" /></Button>
                           </div>
@@ -9902,7 +10026,7 @@ export default function QuanLyPage() {
                                   <div className="flex items-center gap-1 flex-shrink-0">
                                     <span className="text-[9px] text-white bg-emerald-700 px-1.5 py-0.5 rounded-full whitespace-nowrap font-semibold">{bnTVVs.length} TVV</span>
                                     {tdCount > 0 && <span className="text-[9px] text-emerald-800 bg-emerald-200 px-1.5 py-0.5 rounded-full whitespace-nowrap font-semibold">{tdCount} TD</span>}
-                                    <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); setNewTvv(prev => ({ ...prev, maBanNhom: b.maBanNhom })); setAddTvvOpen(true); }} className="h-4 w-4 p-0 text-emerald-400 hover:text-emerald-600" title="Thêm TVV"><Plus className="w-2 h-2" /></Button>
+                                    <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); setNewTvv(prev => ({ ...prev, maBanNhom: b.maBanNhom })); setStructureError(''); setAddTvvOpen(true); }} className="h-4 w-4 p-0 text-emerald-400 hover:text-emerald-600" title="Thêm TVV"><Plus className="w-2 h-2" /></Button>
                                     <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); setEditingBanNhom(b); }} className="h-4 w-4 p-0 text-gray-300 hover:text-emerald-500"><Edit2 className="w-2 h-2" /></Button>
                                     <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); handleDeleteBanNhom(b.id); }} className="h-4 w-4 p-0 text-gray-300 hover:text-red-500"><Trash2 className="w-2 h-2" /></Button>
                                   </div>
@@ -9968,7 +10092,7 @@ export default function QuanLyPage() {
       </div>
 
       {/* Add Phong Dialog */}
-      <Dialog open={addPhongOpen} onOpenChange={setAddPhongOpen}>
+      <Dialog open={addPhongOpen} onOpenChange={open => { if (!structureSaving) { setStructureError(''); setAddPhongOpen(open); } }}>
         <DialogContent className="bg-[#1a2332]/95 backdrop-blur-xl border-emerald-500/30">
           <DialogHeader><DialogTitle className="text-emerald-400">Thêm Phòng</DialogTitle></DialogHeader>
           <div className="space-y-2">
@@ -9976,12 +10100,13 @@ export default function QuanLyPage() {
             <div><Label className="text-xs text-emerald-200/70">Tên Phòng</Label><Input value={newPhong.tenPhong} onChange={e => setNewPhong(p => ({ ...p, tenPhong: e.target.value }))} className="bg-white/5 border-emerald-500/20 text-white" /></div>
             <div><Label className="text-xs text-emerald-200/70">Ghi chú</Label><Input value={newPhong.note} onChange={e => setNewPhong(p => ({ ...p, note: e.target.value }))} className="bg-white/5 border-emerald-500/20 text-white" /></div>
           </div>
-          <DialogFooter><Button onClick={handleAddPhong} className="bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/30 text-emerald-300">Thêm</Button></DialogFooter>
+          {structureError && <p role="alert" className="text-sm text-rose-300">{structureError}</p>}
+          <DialogFooter><Button disabled={structureSaving} onClick={handleAddPhong} className="bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/30 text-emerald-300">{structureSaving ? 'Đang lưu...' : 'Thêm'}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
 
       {/* Add AD Dialog */}
-      <Dialog open={addADOpen} onOpenChange={setAddADOpen}>
+      <Dialog open={addADOpen} onOpenChange={open => { if (!structureSaving) { setStructureError(''); setAddADOpen(open); } }}>
         <DialogContent className="bg-[#1a2332]/95 backdrop-blur-xl border-emerald-500/30">
           <DialogHeader><DialogTitle className="text-emerald-400">Thêm AD</DialogTitle></DialogHeader>
           <div className="space-y-2">
@@ -9990,12 +10115,13 @@ export default function QuanLyPage() {
             <div><Label className="text-xs text-emerald-200/70">Mã Phòng</Label><Input value={newAD.maPhong} onChange={e => setNewAD(p => ({ ...p, maPhong: e.target.value }))} className="bg-white/5 border-emerald-500/20 text-white" placeholder="VD: P001" /></div>
             <div><Label className="text-xs text-emerald-200/70">Ghi chú</Label><Input value={newAD.note} onChange={e => setNewAD(p => ({ ...p, note: e.target.value }))} className="bg-white/5 border-emerald-500/20 text-white" /></div>
           </div>
-          <DialogFooter><Button onClick={handleAddAD} className="bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/30 text-emerald-300">Thêm</Button></DialogFooter>
+          {structureError && <p role="alert" className="text-sm text-rose-300">{structureError}</p>}
+          <DialogFooter><Button disabled={structureSaving} onClick={handleAddAD} className="bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/30 text-emerald-300">{structureSaving ? 'Đang lưu...' : 'Thêm'}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
 
       {/* Add BanNhom Dialog */}
-      <Dialog open={addBanNhomOpen} onOpenChange={setAddBanNhomOpen}>
+      <Dialog open={addBanNhomOpen} onOpenChange={open => { if (!structureSaving) { setStructureError(''); setAddBanNhomOpen(open); } }}>
         <DialogContent className="bg-[#1a2332]/95 backdrop-blur-xl border-emerald-500/30">
           <DialogHeader><DialogTitle className="text-sky-400">Thêm Ban/Nhóm</DialogTitle></DialogHeader>
           <div className="space-y-2">
@@ -10005,12 +10131,13 @@ export default function QuanLyPage() {
             <div><Label className="text-xs text-emerald-200/70">Ngày bắt đầu</Label><Input type="date" value={newBanNhom.ngayBatDau} onChange={e => setNewBanNhom(p => ({ ...p, ngayBatDau: e.target.value }))} className="bg-white/5 border-emerald-500/20 text-white" /></div>
             <div><Label className="text-xs text-emerald-200/70">Ghi chú</Label><Input value={newBanNhom.note} onChange={e => setNewBanNhom(p => ({ ...p, note: e.target.value }))} className="bg-white/5 border-emerald-500/20 text-white" /></div>
           </div>
-          <DialogFooter><Button onClick={handleAddBanNhom} className="bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/30 text-sky-300">Thêm</Button></DialogFooter>
+          {structureError && <p role="alert" className="text-sm text-rose-300">{structureError}</p>}
+          <DialogFooter><Button disabled={structureSaving} onClick={handleAddBanNhom} className="bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/30 text-sky-300">{structureSaving ? 'Đang lưu...' : 'Thêm'}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
 
       {/* Add TVV Dialog */}
-      <Dialog open={addTvvOpen} onOpenChange={setAddTvvOpen}>
+      <Dialog open={addTvvOpen} onOpenChange={open => { if (!structureSaving) { setStructureError(''); setAddTvvOpen(open); } }}>
         <DialogContent className="bg-[#1a2332]/95 backdrop-blur-xl border-emerald-500/30">
           <DialogHeader><DialogTitle className="text-violet-400">Thêm TVV</DialogTitle></DialogHeader>
           <div className="space-y-2">
@@ -10023,7 +10150,8 @@ export default function QuanLyPage() {
             <div><Label className="text-xs text-emerald-200/70">Trạng thái</Label><Input value={newTvv.note} onChange={e => setNewTvv(p => ({ ...p, note: e.target.value }))} className="bg-white/5 border-emerald-500/20 text-white" placeholder="VD: Hoạt động, PA" /></div>
             <div><Label className="text-xs text-emerald-200/70">Ghi chú</Label><Input value={newTvv.ghiChu} onChange={e => setNewTvv(p => ({ ...p, ghiChu: e.target.value }))} className="bg-white/5 border-emerald-500/20 text-white" placeholder="Nhập x để loại khỏi thi đua tuyển dụng" /></div>
           </div>
-          <DialogFooter><Button onClick={handleAddTvv} className="bg-violet-500/20 hover:bg-violet-500/30 border border-violet-500/30 text-violet-300">Thêm</Button></DialogFooter>
+          {structureError && <p role="alert" className="text-sm text-rose-300">{structureError}</p>}
+          <DialogFooter><Button disabled={structureSaving} onClick={handleAddTvv} className="bg-violet-500/20 hover:bg-violet-500/30 border border-violet-500/30 text-violet-300">{structureSaving ? 'Đang lưu...' : 'Thêm'}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
 
@@ -12920,8 +13048,11 @@ export default function QuanLyPage() {
               <span className="hidden sm:inline">Năm</span>
               <select
                 value={dataYear}
+                disabled={planSaving || structureSaving}
                 onChange={(event) => {
+                  if ((Object.keys(planDraft).length > 0 || khEditRatio) && !window.confirm('Kế hoạch còn bản nháp chưa lưu. Đổi năm sẽ bỏ bản nháp; bạn có muốn tiếp tục?')) return;
                   const nextYear = resolveDataYear(event.target.value);
+                  setKhEditRatio(null); setPlanSaveStatus(''); setPlanSaveError('');
                   setDataYear(nextYear);
                   const url = new URL(window.location.href);
                   url.searchParams.set('year', String(nextYear));
@@ -13490,7 +13621,7 @@ export default function QuanLyPage() {
               <div className="grid grid-cols-3 gap-3">
                 {[
                   { label: 'AFYP', key: 'nmc-target-tong-afyp', val: targetTongAFYP, fmt: (v: number) => formatCurrency(v), actual: totalRevenueAFYP, color: 'sky' },
-                  { label: 'Lượt HĐ', key: 'nmc-target-luot-hd', val: targetLuotHD, fmt: (v: number) => formatNumber(v), actual: luotHoatDong, color: 'violet' },
+                  { label: `Lượt HĐ (${dataYear >= 2027 ? '5' : '3'}tr)`, key: 'nmc-target-luot-hd', val: targetLuotHD, fmt: (v: number) => formatNumber(v), actual: luotHoatDong, color: 'violet' },
                   { label: 'Lượt HĐ chuẩn', key: 'nmc-target-luot-hd-chuan', val: targetLuotHDChuan, fmt: (v: number) => formatNumber(v), actual: luotHDChuan, color: 'rose' },
                 ].map(item => {
                   const pct = item.val > 0 ? (item.actual / item.val) * 100 : 0;
@@ -13518,13 +13649,15 @@ export default function QuanLyPage() {
                         )}
                       </div>
                       <Input
-                        type="number"
-                        defaultValue={item.val || ''}
+                        type="number" min="0" step="1" disabled={planSaving}
+                        readOnly={item.key !== 'nmc-target-luot-hd-chuan'}
+                        value={item.key === 'nmc-target-luot-hd-chuan' ? (readDraftPlanSetting(item.key) || '') : item.val || ''}
                         placeholder="Nhập kế hoạch..."
                         className={`h-9 text-sm bg-white/5 ${inputColorMap[item.color]} text-white`}
-                        onBlur={(e) => { const v = parseFloat(e.target.value) || 0; saveSetting(item.key, String(v)); }}
-                        onKeyDown={(e) => { if (e.key === 'Enter') { const v = parseFloat((e.target as HTMLInputElement).value) || 0; saveSetting(item.key, String(v)); } }}
+                        onChange={e => stagePlanSetting(item.key, e.target.value || '0')}
+                        onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); void confirmPlanSettings(); } }}
                       />
+                      {item.key !== 'nmc-target-luot-hd-chuan' && <p className="text-[10px] text-slate-300">Tổng hợp từ mục Kế hoạch theo AD/tháng.</p>}
                       {item.val > 0 && (
                         <div className="space-y-1">
                           <div className="flex justify-between text-[9px]">
@@ -13540,6 +13673,9 @@ export default function QuanLyPage() {
                   );
                 })}
               </div>
+              {planSaveError && <p role="alert" className="text-sm text-rose-300">{planSaveError}</p>}
+              <p role="status" className="text-xs text-emerald-300">{planSaveStatus}</p>
+              <Button type="button" disabled={planSaving} onClick={confirmPlanSettings}>{planSaving ? 'Đang lưu...' : 'Xác nhận lưu kế hoạch'}</Button>
             </div>
 
             {/* Section 2: Đồng bộ & Nguồn dữ liệu */}

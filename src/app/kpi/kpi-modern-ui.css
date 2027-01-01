@@ -612,11 +612,11 @@ html body .kpi-app.kpi-app .region-divider.mobile-only.is-collapse-btn > button:
 }
 .kpi-app.kpi-app .kpi-contract-mode-btn.tamthu.active,
 .kpi-app.kpi-app .kpi-contract-mode-btn.phathanh.active {
-  background: #16834b;
+  background: #07863f;
   border-color: transparent;
   color: #fff;
   opacity: 1;
-  box-shadow: none;
+  box-shadow: 0 0 12px #22c55e88, 0 3px 10px #052e1644;
   transform: none;
   animation: none;
 }
