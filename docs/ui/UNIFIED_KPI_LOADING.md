@@ -25,7 +25,7 @@ Giữ logo/nội dung KPI người dùng đang dùng, không thay logo bằng �
 3. **Observer theo route:** EmbeddedProgramDataLoader trước chỉ kiểm tra pathname khi root layout mount. Nay effect phụ thuộc usePathname, có cleanup timer/observer/overlay khi rời Quản lý; cần thiết khi chuyển route không reload document.
 4. **Không chờ 420ms chỉ để trưng loader:** loadSheet vẫn có hai frame để UI báo đang tải trước khi nạp, nhưng dừng ngay khi request hiện tại hoàn tất. Response cũ không tắt loader của request mới. Không đổi tập endpoint/freshness/TTL dữ liệu. Observer chương trình bỏ minimum dwell 420ms nhưng giữ grace cho dữ liệu trống/timeout dự phòng như cũ.
 5. **Chuyển cảnh KPI nhẹ:** fade opacity 160ms thay slide transform 400ms ở màn hình KPI, không đẩy chữ/sticky header trong lúc đổi view. Có prefers-reduced-motion cho fade và thanh tải; nội dung không nhấp nháy theo %.
-6. **Phản hồi điều hướng:** mục đang xem có aria-current và nền chọn, không chỉ dựa vào animation. Không giành focus, không chặn thao tác bằng một loader đã hoàn tất.
+6. **Phản hồi điều hướng:** mục đang xem có aria-current và nền chọn; useLinkStatus (đã đối chiếu types của Next đang cài) đổi nhãn sang Đang mở ngay khi điều hướng pending. Giữ tên đích trong title, không chỉ dựa vào animation. Không giành focus, không chặn thao tác bằng một loader đã hoàn tất.
 
 Đây là thay đổi công việc render/vòng đời trong mã, **không phải** số đo FPS, Core Web Vitals hoặc thời gian mở trang production. Không khẳng định trang nhanh hơn một tỷ lệ cụ thể.
 
@@ -47,7 +47,12 @@ Giữ logo/nội dung KPI người dùng đang dùng, không thay logo bằng �
 
 ## Kiểm chứng trong phiên
 
-- 46/46 test tập trung đạt: rendering loader default/KPI/route fallback, lỗi/thử lại, show→hide→show không kẹt, message/overlay, nav client/active/ẩn khi chưa có phiên, callback loadSheet hoàn tất ngay và chống stale response, NC-Link iframe onLoad/onError và nút Back nằm trên loader; thêm hồi quy sticky/header/nav/KPI/bảng/Excel.
+- 47/47 test tập trung đạt: rendering loader default/KPI/route fallback, lỗi/thử lại, show→hide→show không kẹt, message/overlay, nav client/active/ẩn khi chưa có phiên, callback loadSheet hoàn tất ngay và chống stale response, NC-Link iframe onLoad/onError và nút Back nằm trên loader; thêm hồi quy sticky/header/nav/KPI/bảng/Excel.
 - Build Vercel local đạt sau thay đổi cuối, CSS parse và diff whitespace đạt. Script build vẫn tự đổi background-position template không liên quan; đã loại phần đó khỏi commit.
 - Lint các component loader/observer/nav mới, fallback và test đạt. IframeModal có 1 lỗi set-state-in-effect đã xác nhận trên Git trước sửa; không thêm/sửa effect đó trong đợt này. Không tuyên bố lint toàn repository hoặc mọi chức năng đã đạt.
 - Chưa đo runtime với dataset/admin thực; trạng thái Preview cụ thể được ghi ở PR.
+
+
+### Cơ sở framework
+
+[Next.js Linking and Navigating](https://nextjs.org/docs/app/getting-started/linking-and-navigating) xác nhận Link chuyển phía client và giữ shared layout; loading.tsx cung cấp fallback khi server route đang chờ. Tài liệu cũng nêu trade-off: prefetch=false chỉ bắt đầu tải khi click, nên nhãn pending được dùng để phản hồi thao tác ngay thay vì ngầm hứa luôn chuyển tức thì. Không bật các tùy chọn prefetch mới khi types Next 16.1.3 hiện cài chỉ hỗ trợ boolean/auto/null.

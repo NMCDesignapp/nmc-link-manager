@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
-import Link from 'next/link'
+import Link, { useLinkStatus } from 'next/link'
 import { BarChart3, Database, Flag, Home, Trophy } from 'lucide-react'
 
 const ITEMS = [
@@ -12,6 +12,11 @@ const ITEMS = [
   { label: 'KPI', href: '/', icon: Flag },
   { label: 'DataHub', href: '/data-hub', icon: Database },
 ]
+
+export function AdminNavLabel({ label }: { label: string }) {
+  const { pending } = useLinkStatus()
+  return <span aria-live="polite" aria-busy={pending}>{pending ? 'Đang mở...' : label}</span>
+}
 
 export function AdminBottomNav() {
   const [authenticated, setAuthenticated] = useState(false)
@@ -44,7 +49,7 @@ export function AdminBottomNav() {
         <Link key={label} href={href} prefetch={false} title={label}
           aria-current={pathname === href.split('?')[0] || (label === 'KPI' && pathname === '/kpi') ? 'page' : undefined}>
           <Icon size={16} aria-hidden="true" />
-          <span>{label}</span>
+          <AdminNavLabel label={label} />
         </Link>
       ))}
     </nav>

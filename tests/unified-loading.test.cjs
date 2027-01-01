@@ -65,7 +65,7 @@ test('shared CSS supports reduced motion and paint-friendly loading/transition s
 });
 test('admin navigation is client-side and keeps existing destinations/auth checks', () => {
   const src = fs.readFileSync('src/components/admin-bottom-nav.tsx', 'utf8');
-  assert.match(src, /import Link from 'next\/link'/);
+  assert.match(src, /import Link, \{ useLinkStatus \} from 'next\/link'/);
   assert.doesNotMatch(src, /<a /);
   for (const path of ['/quan-ly?admin=1', '/nc-link', '/thi-dua-chau', '/data-hub']) assert.ok(src.includes(path));
   assert.match(src, /if \(!authenticated\) return null/);
@@ -118,7 +118,7 @@ test('authenticated navigation exposes active route while anonymous navigation s
     return compile('src/components/admin-bottom-nav.tsx', {
       react: { useState: () => [authenticated], useEffect: () => {} },
       'next/navigation': { usePathname: () => pathname },
-      'next/link': { default: ({ href, children, prefetch: _prefetch, ...props }) => React.createElement('a', { href, ...props }, children) },
+      'next/link': { useLinkStatus: () => ({ pending: false }), default: ({ href, children, prefetch: _prefetch, ...props }) => React.createElement('a', { href, ...props }, children) },
     }).AdminBottomNav;
   }
   assert.equal(html(Nav(false, '/'), {}), '');
@@ -171,4 +171,15 @@ test('NC-Link iframe finishes loading on load/error and keeps Back controls abov
   let z;
   css.walkRules('.nmc-link-content-loading', rule => rule.walkDecls('z-index', decl => { z = Number(decl.value); }));
   assert.ok(z < 100, 'Back/Open buttons must remain above the loading layer');
+});
+
+test('pending navigation label responds without a fake timer or hiding the destination', () => {
+  for (const pending of [false, true]) {
+    const { AdminNavLabel } = compile('src/components/admin-bottom-nav.tsx', {
+      'next/navigation': {}, 'next/link': { useLinkStatus: () => ({ pending }) },
+    });
+    const output = html(AdminNavLabel, { label: 'Quản lý' });
+    assert.match(output, pending ? /Đang mở/ : /Quản lý/);
+    assert.match(output, new RegExp(`aria-busy="${pending}"`));
+  }
 });
