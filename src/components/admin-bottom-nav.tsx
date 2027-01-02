@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
+import { DatabaseDiagnosticsButton } from '@/components/database-diagnostics-button'
 import Link, { useLinkStatus } from 'next/link'
 import { BarChart3, Database, Flag, Home, Trophy } from 'lucide-react'
 
@@ -52,6 +53,7 @@ export function AdminBottomNav() {
           <AdminNavLabel label={label} />
         </Link>
       ))}
+      <DatabaseDiagnosticsButton compact />
     </nav>
   )
 }

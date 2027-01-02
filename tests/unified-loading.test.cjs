@@ -118,6 +118,7 @@ test('authenticated navigation exposes active route while anonymous navigation s
     return compile('src/components/admin-bottom-nav.tsx', {
       react: { useState: () => [authenticated], useEffect: () => {} },
       'next/navigation': { usePathname: () => pathname },
+      '@/components/database-diagnostics-button': { DatabaseDiagnosticsButton: () => null },
       'next/link': { useLinkStatus: () => ({ pending: false }), default: ({ href, children, prefetch: _prefetch, ...props }) => React.createElement('a', { href, ...props }, children) },
     }).AdminBottomNav;
   }
@@ -176,6 +177,7 @@ test('NC-Link iframe finishes loading on load/error and keeps Back controls abov
 test('pending navigation label responds without a fake timer or hiding the destination', () => {
   for (const pending of [false, true]) {
     const { AdminNavLabel } = compile('src/components/admin-bottom-nav.tsx', {
+      '@/components/database-diagnostics-button': { DatabaseDiagnosticsButton: () => null },
       'next/navigation': {}, 'next/link': { useLinkStatus: () => ({ pending }) },
     });
     const output = html(AdminNavLabel, { label: 'Quản lý' });
